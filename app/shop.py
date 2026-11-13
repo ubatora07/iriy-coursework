@@ -1,0 +1,183 @@
+"""Одинаковые операции для JSON API и HTML-форм учебного магазина."""
+from math import ceil
+from uuid import uuid4
+
+from fastapi import HTTPException
+from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
+
+from .auth import hash_password
+from .models import CartItem, Order, OrderItem, TrainingCategory, TrainingProduct, User
+
+
+def commit(db):
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Такая запись уже существует или используется другими данными")
+
+
+def register(db, data):
+    user = User(username=data.username, password_hash=hash_password(data.password), role="buyer")
+    db.add(user)
+    commit(db)
+    return user
+
+
+def categories(db):
+    return list(db.scalars(select(TrainingCategory).order_by(TrainingCategory.name)))
+
+
+def category(db, identifier):
+    row = db.get(TrainingCategory, identifier)
+    if not row:
+        raise HTTPException(404, "Учебная категория не найдена")
+    return row
+
+
+def create_category(db, data):
+    row = TrainingCategory(**data.model_dump())
+    db.add(row)
+    commit(db)
+    return row
+
+
+def update_category(db, identifier, data):
+    row = category(db, identifier)
+    row.name = data.name
+    commit(db)
+    return row
+
+
+def delete_category(db, identifier):
+    row = category(db, identifier)
+    if db.scalar(select(func.count()).select_from(TrainingProduct).where(TrainingProduct.category_id == identifier)):
+        raise HTTPException(409, "Сначала переместите или удалите товары этой категории")
+    db.delete(row)
+    commit(db)
+
+
+def product(db, identifier):
+    row = db.get(TrainingProduct, identifier)
+    if not row:
+        raise HTTPException(404, "Учебный товар не найден")
+    return row
+
+
+def products(db, query):
+    statement = select(TrainingProduct)
+    if query.q:
+        # SQLite lower() не умеет всю кириллицу; нормализация Python сохраняет русский поиск.
+        matching = [row.id for row in db.scalars(select(TrainingProduct)) if query.q.casefold() in row.name.casefold()]
+        statement = statement.where(TrainingProduct.id.in_(matching))
+    if query.category != "all":
+        statement = statement.where(TrainingProduct.category_id == query.category)
+    if query.min_price is not None:
+        statement = statement.where(TrainingProduct.price_tiyn >= query.min_price)
+    if query.max_price is not None:
+        statement = statement.where(TrainingProduct.price_tiyn <= query.max_price)
+    total = db.scalar(select(func.count()).select_from(statement.subquery()))
+    rows = db.scalars(statement.order_by(TrainingProduct.id).offset((query.page - 1) * query.page_size).limit(query.page_size))
+    return {"items": list(rows), "total": total, "page": query.page, "page_size": query.page_size,
+            "pages": max(1, ceil(total / query.page_size))}
+
+
+def create_product(db, data):
+    category(db, data.category_id)
+    row = TrainingProduct(id="training-" + uuid4().hex, **data.model_dump(), snapshot={})
+    db.add(row)
+    commit(db)
+    return row
+
+
+def update_product(db, identifier, data):
+    row = product(db, identifier)
+    values = data.model_dump(exclude_unset=True)
+    if "category_id" in values:
+        category(db, values["category_id"])
+    for key, value in values.items():
+        setattr(row, key, value)
+    commit(db)
+    return row
+
+
+def delete_product(db, identifier):
+    db.delete(product(db, identifier))
+    commit(db)
+
+
+def cart(db, user):
+    rows = db.execute(select(CartItem, TrainingProduct).join(TrainingProduct).where(CartItem.user_id == user.id).order_by(CartItem.id))
+    items = [{"id": line.id, "product": item, "quantity": line.quantity, "subtotal_tiyn": line.quantity * item.price_tiyn}
+             for line, item in rows]
+    return {"items": items, "total_tiyn": sum(item["subtotal_tiyn"] for item in items)}
+
+
+def add_cart_item(db, user, data):
+    product(db, data.product_id)
+    row = db.scalar(select(CartItem).where(CartItem.user_id == user.id, CartItem.product_id == data.product_id))
+    if row:
+        if row.quantity + data.quantity > 99:
+            raise HTTPException(422, "В одной позиции допустимо от 1 до 99 единиц")
+        row.quantity += data.quantity
+    else:
+        db.add(CartItem(user_id=user.id, product_id=data.product_id, quantity=data.quantity))
+    commit(db)
+    return cart(db, user)
+
+
+def cart_item(db, user, identifier):
+    row = db.scalar(select(CartItem).where(CartItem.id == identifier, CartItem.user_id == user.id))
+    if not row:
+        raise HTTPException(404, "Позиция вашей корзины не найдена")
+    return row
+
+
+def update_cart_item(db, user, identifier, data):
+    cart_item(db, user, identifier).quantity = data.quantity
+    commit(db)
+    return cart(db, user)
+
+
+def delete_cart_item(db, user, identifier):
+    db.delete(cart_item(db, user, identifier))
+    commit(db)
+
+
+def checkout(db, user):
+    # SQLite сериализует оформление: повторный запрос после первого увидит пустую корзину.
+    # Чтение пользователя могло открыть транзакцию, поэтому начинаем write-транзакцию явно.
+    user_id = user.id
+    db.rollback()
+    if db.bind.dialect.name == "sqlite":
+        db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+    try:
+        current = cart(db, user)
+        if not current["items"]:
+            raise HTTPException(409, "Корзина пуста")
+        order = Order(user_id=user_id, total_tiyn=current["total_tiyn"])
+        db.add(order)
+        db.flush()
+        for line in current["items"]:
+            item = line["product"]
+            db.add(OrderItem(order_id=order.id, product_id=item.id, name=item.name,
+                             price_tiyn=item.price_tiyn, quantity=line["quantity"]))
+        db.execute(delete(CartItem).where(CartItem.user_id == user_id))
+        db.commit()
+        db.refresh(order)
+        return order
+    except Exception:
+        db.rollback()
+        raise
+
+
+def orders(db, user):
+    return list(db.scalars(select(Order).where(Order.user_id == user.id).order_by(Order.id.desc())))
+
+
+def order(db, user, identifier):
+    row = db.scalar(select(Order).where(Order.id == identifier, Order.user_id == user.id))
+    if not row:
+        raise HTTPException(404, "Ваш учебный заказ не найден")
+    return row
