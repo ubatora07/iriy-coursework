@@ -1,0 +1,14 @@
+{% extends 'study/layout.html' %}
+{% block study_content %}
+<div class="study-auth study-panel"><h2>{{ t('Регистрация') if register else t('Вход в учебный раздел') }}</h2>
+<p>{{ t('Учётная запись нужна только для учебной корзины и истории заказов.') }}</p>
+{% if error %}<p role="alert" class="study-error">{{ error }}</p>{% endif %}
+<form action="{{ '/study/register' if register else '/study/login' }}" method="post" class="study-form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('Логин') }}<input name="username" minlength="{{ 3 if register else 1 }}" maxlength="80" autocomplete="username" {% if register %}pattern="[a-zA-Z0-9_.@\-]+"{% endif %} required></label>
+  {% if register %}<small>{{ t('Латинские буквы, цифры и символы _ . @ -') }}</small>{% endif %}
+  <label>{{ t('Пароль') }}<input name="password" type="password" minlength="{{ 8 if register else 1 }}" maxlength="72" autocomplete="{{ 'new-password' if register else 'current-password' }}" required></label>
+  {% if register %}<small>{{ t('Не менее 8 символов, не более 72 байт UTF-8.') }}</small>{% endif %}
+  <button class="study-button">{{ t('Создать аккаунт') if register else t('Войти') }}</button>
+</form><a href="{{ '/study/login' if register else '/study/register' }}">{{ t('Уже есть аккаунт') if register else t('Создать аккаунт') }}</a></div>
+{% endblock %}

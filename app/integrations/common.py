@@ -6,6 +6,7 @@ import time
 from urllib.parse import urlsplit
 
 import httpx
+from pydantic import BaseModel, Field, StrictStr, ValidationError
 
 
 class IntegrationError(Exception):
@@ -13,6 +14,18 @@ class IntegrationError(Exception):
         super().__init__(message)
         self.status = status
         self.code = code
+
+
+class SourceQuery(BaseModel):
+    """Сначала проверяем форму URL через Pydantic, затем — разрешённый источник."""
+    url: StrictStr = Field(min_length=1, max_length=2048)
+
+
+def source_query(params):
+    try:
+        return SourceQuery.model_validate(dict(params)).url
+    except ValidationError:
+        raise IntegrationError("Этот источник не поддерживается.", 400, "INVALID_SOURCE") from None
 
 
 class RateLimit:

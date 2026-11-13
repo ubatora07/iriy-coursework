@@ -57,10 +57,10 @@ class ProductRead(BaseModel):
 class ProductQuery(InputModel):
     q: str = Field(default="", max_length=200)
     category: str = Field(default="all", max_length=60)
-    page: int = Field(default=1, ge=1)
+    page: int = Field(default=1, ge=1, le=1_000_000)
     page_size: int = Field(default=12, ge=1, le=100)
-    min_price: int | None = Field(default=None, ge=0, le=100_000_000)
-    max_price: int | None = Field(default=None, ge=0, le=100_000_000)
+    min_price: int | None = Field(default=None, ge=0, le=100_000_000, description="Минимальная условная цена в тиын (100 тиын = 1 тенге)")
+    max_price: int | None = Field(default=None, ge=0, le=100_000_000, description="Максимальная условная цена в тиын (100 тиын = 1 тенге)")
 
     @model_validator(mode="after")
     def check_range(self):
@@ -79,7 +79,7 @@ class ProductPage(BaseModel):
 
 class UserCreate(InputModel):
     # Пароль нельзя незаметно обрезать: пробел может быть его частью.
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
     username: str = Field(min_length=3, max_length=80, pattern=r"^[a-zA-Z0-9_.@-]+$")
     password: str = Field(min_length=8, max_length=72)
 
@@ -97,9 +97,16 @@ class UserCreate(InputModel):
 
 
 class LoginInput(InputModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
     username: str = Field(min_length=1, max_length=80)
     password: str = Field(min_length=1, max_length=200)
+
+    @field_validator("password")
+    @classmethod
+    def password_bytes(cls, value):
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Пароль должен занимать не более 72 байт UTF-8")
+        return value
 
 
 class UserRead(BaseModel):

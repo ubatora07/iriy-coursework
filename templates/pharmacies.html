@@ -1,0 +1,13 @@
+<section class="pharmacies-page" aria-labelledby="pharmacies-title">
+  <div class="page-heading"><div><span class="page-eyebrow">{{ t('Аптеки рядом') }}</span><h1 id="pharmacies-title">{{ t('Ваш город. Ваша аптека.') }}</h1><p>{{ t('Адреса, контакты и маршрут — в одном месте.') }}</p></div><span class="page-city">{{ icon('MapPin',18) }}{{ t(city) }}</span></div>
+  <div class="pharmacy-explorer">
+    {% if pharmacy_medicine %}<div class="pharmacy-context"><a href="/medicine/{{ pharmacy_medicine.id }}" class="text-link">{{ icon('ArrowLeft',15) }}{{ t('К описанию') }}</a><strong>{{ pharmacy_medicine.name }}</strong><span>{{ t('Наличие этого средства не подтверждено. Уточните его вместе с ценой в аптеке.') }}</span></div>{% endif %}
+    <form class="location-strip" action="/pharmacies" method="get"><label>{{ icon('MapPin',17) }}<select name="city" aria-label="{{ t('Город') }}">{% for name in cities %}<option {% if name == city %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label><button type="submit">{{ t('Найти аптеку') }}</button></form>
+    <div class="pharmacy-summary"><strong>{{ pharmacy_data.get('total', pharmacy_items|length) }} {{ t('аптек в справочнике') }}</strong></div>
+    <p class="pharmacy-coverage">{{ t('Справочник из открытых данных. Данные могут быть неполными или устаревшими.') }} {{ t('Справочник не обновляется автоматически.') }}</p>
+    <div class="real-pharmacy-list">{% for item in pharmacy_items %}<article class="real-pharmacy"><div class="pharmacy-heading"><span class="pharmacy-letter" aria-hidden="true">{{ item.name[:1] }}</span><span><strong>{{ item.name }}</strong><span>{{ item.address }}</span></span>{{ icon('MapPin',17) }}</div><div class="pharmacy-facts"><span>{{ t('Часы: {0}',item.hours) if item.hours else t('Часы работы не указаны') }}</span></div><div class="pharmacy-row-actions">{% if item.phone %}<a class="pharmacy-phone" href="{{ phone_url(item.phone) }}">{{ icon('Phone',13) }}{{ item.phone }}</a>{% endif %}<a href="{{ item.mapUrl }}" target="_blank" rel="noreferrer">{{ t('В 2ГИС') }}{{ icon('ArrowUpRight',14) }}</a></div></article>{% endfor %}</div>
+    <p class="pharmacy-availability">{{ t('Цены и наличие неизвестны — уточняйте в аптеке. Каталог товаров и справочник аптек загружаются из разных источников.') }}</p>
+    <noscript><p>{{ t('Карта аптек OpenStreetMap') }}: {{ t('Включите JavaScript для интерактивной карты.') }}</p></noscript>
+  </div>
+</section>
+

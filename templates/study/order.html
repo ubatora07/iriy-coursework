@@ -1,0 +1,4 @@
+{% extends 'study/layout.html' %}
+{% block study_content %}<a class="study-back" href="/study/orders">← {{ t('Мои учебные заказы') }}</a><h2>{{ t('Учебный заказ') }} №{{ order.id }}</h2><p>{{ order.created_at.strftime('%d.%m.%Y %H:%M') }} UTC · {{ t('Зафиксирована учебная операция. Оплаты и доставки нет.') }}</p>
+<div class="study-list">{% for item in order.items %}<article class="study-line study-panel"><strong class="study-line-name">{{ item.name }}</strong><span>{{ item.quantity }} × {{ money(item.price_tiyn) }}</span><b>{{ money(item.quantity * item.price_tiyn) }}</b></article>{% endfor %}</div><p class="study-price">{{ t('Условный итог') }}: {{ money(order.total_tiyn) }}</p>
+<p class="study-muted">{{ t('Название и цена сохранены на момент оформления. Изменения каталога не меняют этот заказ.') }}</p>{% endblock %}

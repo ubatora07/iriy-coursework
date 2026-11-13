@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3868f0">
+  <meta name="description" content="Ирий — каталог лекарств и аптек Казахстана. Цены и наличие уточняйте в аптеке.">
+  <title>{{ t('Ирий — лекарства и аптеки Казахстана') }}</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/fonts.css">
+  <link rel="stylesheet" href="/vendor/reset.css">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/vendor/leaflet.css">
+  {% block head %}{% endblock %}
+  {% block styles %}{% endblock %}
+  <script src="/vendor/leaflet.js" defer></script>
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+{% from 'macros.html' import brand with context %}
+<div id="root"><div class="app-shell" data-page="{{ page }}">
+  <a class="skip-link" href="/#results" data-action="skip">{{ t('Перейти к лекарствам') }}</a>
+  <header class="site-header"><div class="container header-inner">
+    {{ brand() }}
+    <div class="header-search">
+      <form class="search-box" action="/" method="get" role="search">
+        {{ icon('Search', 23, 'class="lucide lucide-search search-icon" stroke-width="1.7"') }}
+        <input id="medicine-search" name="q" value="{{ query }}" type="search" autocomplete="off" placeholder="{{ t('Лекарство, вещество или симптом') }}" aria-label="{{ t('Поиск лекарства') }}" role="combobox" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="false">
+        <button type="button" class="search-clear icon-button" data-action="clear-search" aria-label="{{ t('Очистить поиск') }}" {% if not query %}hidden{% endif %}>{{ icon('X', 19) }}</button>
+        <kbd class="search-shortcut">/</kbd><button class="search-button" type="submit" aria-label="{{ t('Найти лекарство') }}"><span>{{ t('Найти лекарство') }}</span>{{ icon('Search', 20) }}</button>
+      </form>
+    </div>
+    <div class="header-actions">
+      <button class="city-button" data-action="city">{{ icon('MapPin', 19) }}<span>{{ t(city) }}</span>{{ icon('ChevronDown', 14) }}</button>
+      <div class="language-picker"><button type="button" class="language-trigger" data-action="language" aria-label="{{ t('Язык интерфейса') }}" aria-haspopup="menu" aria-expanded="false">{{ icon('Globe2', 16) }}<span>{{ {'ru':'RU','kk':'ҚАЗ','en':'EN'}[locale] }}</span>{{ icon('ChevronDown', 11) }}</button></div>
+      <span class="header-divider"></span><button class="favorite-nav" data-action="favorites" aria-label="{{ t('Избранное: {0}', favorites|length) }}">{{ icon('Heart', 21) }}<span>{{ t('Избранное') }}</span></button>
+    </div>
+  </div><nav class="container desktop-nav" aria-label="{{ t('Основная навигация') }}">
+    <a href="/#results" data-action="all">{{ icon('Cross', 15) }}{{ t('Все лекарства и товары') }}</a>
+    <a href="/?category=vitamins#results" data-category="vitamins">{{ t('Витамины и добавки') }}</a>
+    <a href="/?category=care#results" data-category="care">{{ t('Уход и здоровье') }}</a>
+    <a href="/?category=cold#results" data-category="cold">{{ t('От простуды') }}</a>
+    <a href="/pharmacies" class="nav-map" data-action="map">{{ icon('MapPin', 15) }}{{ t('Аптеки') }}{{ icon('ArrowUpRight', 14) }}</a>
+  </nav></header>
+  <main class="container">{% block content %}{% endblock %}</main>
+  <div id="iriy-assistant-widget" class="container assistant-main assistant-surface" hidden></div>
+  <button class="assistant-launcher" data-action="chat" aria-label="{{ t('Чат с помощником') }}" aria-expanded="false" aria-controls="iriy-assistant-widget">{{ icon('MessageCircle', 27, 'stroke-width="1.8"') }}<span>{{ t('Помощник Ирий') }}</span></button>
+  <footer class="footer"><div class="container"><div class="footer-main"><div>{{ brand() }}<p>{{ t('Немного заботы. Каждый день.') }}</p></div><div class="footer-links"><button data-info="about">{{ t('О сервисе') }}</button><button data-info="help">{{ t('Как это работает') }}</button><button data-info="partners">{{ t('Источники данных') }}</button><a href="/pharmacies" data-action="map">{{ t('Аптеки') }}</a><a href="/study">{{ t('Учебный раздел') }}</a></div><span class="footer-demo">{{ t('Сделано для Казахстана') }}<br><span>{{ t('© Ирий, 2026') }}</span></span></div>
+    <div class="coursework-footer"><div class="coursework-author"><span>{{ t('Курсовая работа') }}</span><strong>Красько Павел</strong><a href="mailto:ubatora07@gmail.com">{{ icon('Mail', 14) }}ubatora07@gmail.com</a></div><button class="coursework-download" data-action="coursework"><span class="coursework-file-icon">{{ icon('FileText', 21) }}</span><span><strong>{{ t('Скачать курсовую') }}</strong><small>DOCX · {{ t('Доступ по паролю') }}</small></span>{{ icon('Download', 18) }}</button></div>
+    <div class="footer-note"><span>{{ t('Имеются противопоказания. Необходима консультация специалиста.') }}</span><span>{{ t('Каталог: Europharma. Карта и аптеки: © OpenStreetMap. Цены и остатки не подключены.') }}</span></div>
+  </div></footer>
+  <nav class="mobile-nav" aria-label="{{ t('Мобильная навигация') }}"><a href="/" data-action="home">{{ icon('Home', 21) }}{{ t('Главная') }}</a><a href="/pharmacies" data-action="map">{{ icon('MapPin', 21) }}{{ t('Аптеки') }}</a><button data-action="assistant-page">{{ icon('MessageCircle', 21) }}{{ t('Помощник') }}</button><button data-action="favorites">{{ icon('Heart', 21) }}{{ t('Избранное') }}</button></nav>
+  <div class="toast-region" role="status" aria-live="polite"></div>
+</div></div>
+<script id="iriy-state" type="application/json">{{ initial_state|tojson }}</script>
+{% block scripts %}{% endblock %}
+</body></html>
+
+

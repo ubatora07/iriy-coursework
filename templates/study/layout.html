@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block head %}<link rel="stylesheet" href="/study.css">{% endblock %}
+{% block content %}
+<section class="study">
+  <div class="study-heading"><div><a href="/">{{ t('Справочник Ирий') }}</a><h1>{{ t('Учебный раздел') }}</h1></div><a class="study-docs" href="/docs">Swagger API ↗</a></div>
+  <p class="study-notice">{{ t('Копии справочных карточек для учебной работы. Цены условные. Заказ ничего не покупает и не подтверждает наличие в аптеке.') }}</p>
+  <nav class="study-nav" aria-label="{{ t('Учебный раздел') }}">
+    <a href="/study">{{ t('Учебный каталог') }}</a>
+    {% if user %}<a href="/study/cart">{{ t('Корзина') }}</a><a href="/study/orders">{{ t('Мои учебные заказы') }}</a>
+    {% if user.role == 'admin' %}<a href="/study/admin">{{ t('Управление каталогом') }}</a>{% endif %}
+    <span class="study-account">{{ user.username }}</span><form action="/study/logout" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ t('Выйти') }}</button></form>
+    {% else %}<a href="/study/login">{{ t('Войти') }}</a><a href="/study/register">{{ t('Регистрация') }}</a>{% endif %}
+  </nav>
+  {% block study_content %}{% endblock %}
+</section>
+{% endblock %}

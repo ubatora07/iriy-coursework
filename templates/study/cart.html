@@ -1,0 +1,10 @@
+{% extends 'study/layout.html' %}
+{% block study_content %}
+<h2>{{ t('Учебная корзина') }}</h2>
+{% if cart['items'] %}<div class="study-list">
+{% for line in cart['items'] %}<article class="study-line study-panel"><div class="study-line-name"><a href="/study/products/{{ line.product.id }}">{{ line.product.name }}</a><small>{{ money(line.product.price_tiyn) }} · {{ t('Условная цена') }}</small></div>
+<form class="study-inline" action="/study/cart/items/{{ line.id }}" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><label>{{ t('Количество') }}<input name="quantity" type="number" value="{{ line.quantity }}" min="1" max="99" required></label><button class="study-secondary">{{ t('Обновить') }}</button></form>
+<strong>{{ money(line.subtotal_tiyn) }}</strong><form action="/study/cart/items/{{ line.id }}/delete" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="study-text-button">{{ t('Удалить') }}</button></form></article>{% endfor %}</div>
+<div class="study-checkout study-panel"><h3>{{ t('Условный итог') }}: {{ money(cart.total_tiyn) }}</h3><form class="study-form" action="/study/orders" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="study-checkbox"><input type="checkbox" name="confirm_training" required><span>{{ t('Понимаю: это учебный заказ, покупки и оплаты не будет.') }}</span></label><button class="study-button">{{ t('Оформить учебный заказ') }}</button></form></div>
+{% else %}<p class="study-empty">{{ t('Ваша учебная корзина пуста.') }} <a href="/study">{{ t('Открыть каталог') }}</a></p>{% endif %}
+{% endblock %}

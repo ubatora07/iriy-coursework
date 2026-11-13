@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from starlette.responses import JSONResponse, Response
+from pydantic import BaseModel, Field, StrictStr, ValidationError
 
 from app.config import BASE_DIR
 from .common import IntegrationError, RateLimit, check_origin, read_json
@@ -16,6 +17,11 @@ from .common import IntegrationError, RateLimit, check_origin, read_json
 DOCUMENT_FILE = Path(BASE_DIR) / "private_data" / "coursework.json"
 attempts = RateLimit(6)
 HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Vary": "Origin"}
+
+
+class DownloadInput(BaseModel):
+    # Пробелы пароля сохраняются. При неверной форме ответа не раскрываем введённое значение.
+    password: StrictStr = Field(min_length=1, max_length=128)
 
 
 def fail(code, status):
@@ -41,9 +47,9 @@ async def coursework_download(request, document_file=None):
         return fail("TOO_MANY_ATTEMPTS", 429)
     try:
         body = await read_json(request, 1024)
-        password = body.get("password") if isinstance(body, dict) else None
-        if not isinstance(password, str) or not password or len(password) > 128:
-            return fail("WRONG_PASSWORD", 401)
+        password = DownloadInput.model_validate(body).password
+    except ValidationError:
+        return fail("WRONG_PASSWORD", 401)
     except IntegrationError as error:
         return fail("INVALID_REQUEST", error.status)
     try:

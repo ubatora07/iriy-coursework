@@ -2,7 +2,6 @@
 import argparse
 import getpass
 import json
-import shutil
 from copy import deepcopy
 
 from sqlalchemy import delete, func, select
@@ -21,19 +20,10 @@ def read_import(name):
 
 
 def prepare_imports():
-    IMPORT_DIR.mkdir(parents=True, exist_ok=True)
-    locations = {"catalog.json": "public/data/catalog.json", "catalog-sources.json": "public/data/catalog-sources.json",
-                 "pharmacies-cache.json": "server/data/pharmacies-cache.json",
-                 "kokshetau-user-pharmacies.json": "server/data/kokshetau-user-pharmacies.json"}
-    for name, relative in locations.items():
-        destination = IMPORT_DIR / name
-        if destination.exists():
-            continue
-        # Перенос готового комплекта использует data/imports. Совместимость нужна лишь при первом переходе.
-        source = BASE_DIR / relative
-        if not source.exists():
-            raise RuntimeError(f"Нет файла импорта data/imports/{name}")
-        shutil.copyfile(source, destination)
+    """Исходные снимки передаются с проектом и никогда не берутся из соседнего checkout."""
+    for name in ("catalog.json", "catalog-sources.json", "pharmacies-cache.json", "kokshetau-user-pharmacies.json"):
+        if not (IMPORT_DIR / name).is_file():
+            raise RuntimeError(f"Нет файла импорта data/imports/{name}. Восстановите его из исходного комплекта.")
 
 
 def seed_reference(db):
@@ -88,13 +78,19 @@ def main():
     if args.command == "init":
         print("База готова. Реальный справочник и учебные данные разделены.")
     elif args.command == "admin":
+        from pydantic import ValidationError
         from .auth import hash_password
         from .schemas import UserCreate
         username = input("Логин администратора: ").strip()
         password = getpass.getpass("Новый пароль (не выводится): ")
         if password != getpass.getpass("Повторите пароль: "):
             raise SystemExit("Пароли не совпадают")
-        data = UserCreate(username=username, password=password)
+        try:
+            data = UserCreate(username=username, password=password)
+        except ValidationError as error:
+            # Полный repr ошибки Pydantic содержит введённые значения, в том числе пароль.
+            messages = [str(item["loc"][0]) + ": " + item["msg"] for item in error.errors()]
+            raise SystemExit("; ".join(messages)) from None
         with SessionLocal() as db:
             user = db.scalar(select(User).where(User.username == data.username))
             if user:

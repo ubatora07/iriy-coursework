@@ -1,0 +1,31 @@
+{# Одна карточка для полной страницы, полок и AJAX-выдачи. #}
+{% macro brand() -%}
+<a class="brand" href="/" data-action="home" aria-label="{{ t('Ирий аптеки Казахстана — на главную') }}"><span class="brand-mark" aria-hidden="true">{{ icon('Cross', 25, 'stroke-width="2.6"') }}<i></i></span><span class="brand-copy"><span>{{ t('Ирий') }}</span><small>{{ t('аптеки Казахстана') }}</small></span></a>
+{%- endmacro %}
+
+{% macro card(medicine) -%}
+{% set favorite = medicine.id in favorites %}
+<article class="medicine-card tone-{{ medicine.tone }}">
+  <div class="medicine-image">
+    <a class="art-button" href="/medicine/{{ medicine.id }}" data-open="{{ medicine.id }}" title="{{ t('О средстве: {0}', medicine.name) }}">
+      {% if image_url(medicine.imageUrl) %}<img class="medicine-photo" src="{{ image_url(medicine.imageUrl) }}" alt="{{ t('{0}: упаковка', medicine.name) }}" width="260" height="200" loading="lazy" decoding="async" data-medicine-image="{{ medicine.id }}" data-hero="false" style="display:block;object-fit:contain;width:100%;height:100%">
+      {% else %}<span class="medicine-photo-fallback" data-art="{{ medicine.id }}" role="img" aria-label="{{ t('{0}: иллюстрация упаковки', medicine.name) }}" style="display:grid;place-items:center;width:100%;height:100%">{{ icon('Package', 68) }}</span>{% endif %}
+    </a>
+    {% if medicine.rx == true %}<span class="medicine-tag">{{ t('По рецепту') }}</span>{% endif %}
+    <button class="favorite-button {% if favorite %}saved{% endif %}" data-favorite="{{ medicine.id }}" aria-label="{{ t('{0}: {1}', t('Удалить из избранного') if favorite else t('В избранное'), medicine.name) }}" aria-pressed="{{ 'true' if favorite else 'false' }}">{{ icon('Heart', 19, 'stroke-width="1.6" fill="currentColor"' if favorite else 'stroke-width="1.6" fill="none"') }}</button>
+  </div>
+  <div class="medicine-info">
+    <a class="medicine-name" href="/medicine/{{ medicine.id }}" translate="no" data-open="{{ medicine.id }}">{{ medicine.name }}</a>
+    {% if medicine.subtitle %}<p class="medicine-subtitle">{{ medicine.subtitle }}</p>{% endif %}
+    <span class="medicine-manufacturer">{{ medicine.manufacturer or t('Производитель — в карточке источника') }}</span>
+    <p class="price-unavailable">{{ t('Цену и наличие') }}<br>{{ t('уточняйте в аптеке') }}</p>
+    <a class="compare-button" href="/medicine/{{ medicine.id }}" data-open="{{ medicine.id }}">{{ t('О средстве') }}{{ icon('ArrowUpRight', 17) }}</a>
+    <a class="card-find" href="/pharmacies?medicine={{ medicine.id }}" data-find="{{ medicine.id }}">{{ icon('MapPin', 13) }}{{ t('Найти аптеку') }}</a>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro shelf(group) -%}
+<section class="category-shelf" aria-label="{{ t(group.label) }}"><div class="shelf-heading"><div><h3>{{ t(group.label) }}</h3><span>{{ number(group.total) }}</span></div><div class="shelf-actions"><a class="shelf-all" href="{{ catalog_url(category=group.id) }}#results" data-category="{{ group.id }}">{{ t('Смотреть все') }}{{ icon('ArrowUpRight', 15) }}</a><div class="shelf-arrows"><button disabled data-scroll="-1" aria-label="{{ t('Предыдущие товары: {0}', t(group.label)) }}">{{ icon('ChevronLeft', 19) }}</button><button data-scroll="1" aria-label="{{ t('Следующие товары: {0}', t(group.label)) }}">{{ icon('ChevronRight', 19) }}</button></div></div></div><div class="shelf-track" tabindex="0" role="group" aria-label="{{ t(group.label) }}">{% for medicine in group["items"] %}{{ card(medicine) }}{% endfor %}<a class="shelf-end" href="{{ catalog_url(category=group.id) }}#results" data-category="{{ group.id }}">{{ icon('ArrowRight', 26) }}<strong>{{ t('Смотреть все') }}</strong><span>{{ number(group.total) }}</span></a></div></section>
+{%- endmacro %}
+

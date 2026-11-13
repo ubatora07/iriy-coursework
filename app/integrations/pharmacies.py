@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from urllib.parse import urlencode, urlsplit
 
 from sqlalchemy import delete, select
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, field_validator, model_validator
+from pydantic_core import PydanticCustomError
 
 from app.config import DATA_DIR
 from app.models import Pharmacy
@@ -49,15 +51,47 @@ def numeric(value):
         return math.nan
 
 
+class PharmacyQuery(BaseModel):
+    """Параметры реального справочника. Пустые координаты означают их отсутствие."""
+    model_config = ConfigDict(str_strip_whitespace=True, allow_inf_nan=False)
+    city: StrictStr = Field(min_length=1, max_length=100)
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lon: float | None = Field(default=None, ge=-180, le=180)
+    radius: float | None = Field(default=None, gt=0, le=50000)
+
+    @field_validator("lat", "lon", "radius", mode="before")
+    @classmethod
+    def empty_coordinate(cls, value):
+        return None if value == "" else value
+
+    @field_validator("city")
+    @classmethod
+    def plain_city(cls, value):
+        if any(ord(char) < 32 for char in value):
+            raise ValueError("Недопустимые символы города")
+        return value
+
+    @model_validator(mode="after")
+    def coordinate_pair(self):
+        if (self.lat is None) != (self.lon is None):
+            raise PydanticCustomError("invalid_coordinates", "Некорректные координаты.")
+        if self.radius is not None and self.lat is None:
+            raise PydanticCustomError("invalid_radius", "Радиус требует координаты.")
+        return self
+
+
 def validate(city, lat=None, lon=None, radius=None):
-    city = normalize_city(city)
-    lat, lon, radius = numeric(lat), numeric(lon), numeric(radius)
-    if ((lat is None) != (lon is None) or lat is not None and
-            (not math.isfinite(lat) or not math.isfinite(lon) or abs(lat) > 90 or abs(lon) > 180)):
-        raise IntegrationError("Некорректные координаты.", 400, "INVALID_COORDINATES")
-    if radius is not None and (lat is None or not math.isfinite(radius) or not 0 < radius <= 50000):
-        raise IntegrationError("Радиус должен быть от 1 до 50 000 метров и требует координаты.", 400, "INVALID_RADIUS")
-    return city, lat, lon, radius
+    try:
+        query = PharmacyQuery(city=city, lat=lat, lon=lon, radius=radius)
+    except ValidationError as error:
+        first = error.errors()[0]
+        field = first["loc"][0] if first["loc"] else ""
+        if field == "city":
+            raise IntegrationError("Выберите город Казахстана.", 400, "INVALID_CITY") from None
+        if field == "radius" or first["type"] == "invalid_radius":
+            raise IntegrationError("Радиус должен быть от 1 до 50 000 метров и требует координаты.", 400, "INVALID_RADIUS") from None
+        raise IntegrationError("Некорректные координаты.", 400, "INVALID_COORDINATES") from None
+    return normalize_city(query.city), query.lat, query.lon, query.radius
 
 
 def distance_km(from_lat, from_lon, to_lat, to_lon):
