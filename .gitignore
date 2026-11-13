@@ -1,0 +1,11 @@
+# Эти файлы создаются на конкретном компьютере, их не передают с исходниками.
+node_modules/
+.cache/
+.env
+*.log
+.venv/
+__pycache__/
+.pytest_cache/
+data/*.sqlite3*
+data/.jwt-secret
+private_data/
