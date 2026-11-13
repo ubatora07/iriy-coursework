@@ -9,3 +9,4 @@ __pycache__/
 data/*.sqlite3*
 data/.jwt-secret
 private_data/
+docs/*.zip

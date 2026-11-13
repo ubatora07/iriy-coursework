@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ирий — разбор курсового проекта по урокам</title>
+  <link rel="stylesheet" href="../public/vendor/fonts.css">
+  <!-- Курс работает прямо с диска: все уроки уже в HTML, внешних запросов нет. -->
+  <style>
+    :root { color-scheme: light; font-family: 'Manrope Variable', 'Segoe UI', sans-serif; color: #21334e; background: #f5f8fd; --blue: #3868f0; --line: #dce5f2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    a { color: #254ebd; text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid #3868f0; outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .skip { position: absolute; top: -100px; left: 16px; z-index: 20; padding: 12px; background: white; }
+    .skip:focus { top: 12px; }
+    .layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); max-width: 1600px; margin: auto; }
+    .sidebar { position: sticky; top: 0; height: 100dvh; padding: 30px 18px 22px; overflow-y: auto; background: #eef3fc; border-right: 1px solid var(--line); }
+    .brand { padding: 0 14px; color: #254ebd; font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+    .brand small { display: block; margin-top: 6px; color: #4c607e; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+    .progress-box { padding: 24px 14px 20px; font-size: 12px; color: #4c607e; }
+    progress { display: block; width: 100%; height: 5px; border: 0; border-radius: 4px; margin-top: 10px; overflow: hidden; background: #dce5f2; }
+    progress::-webkit-progress-bar { background: #dce5f2; }
+    progress::-webkit-progress-value { background: #3868f0; }
+    progress::-moz-progress-bar { background: #3868f0; }
+    .toc { display: grid; gap: 4px; }
+    .toc a { display: grid; grid-template-columns: 25px minmax(0, 1fr) 16px; gap: 9px; align-items: start; min-height: 44px; padding: 11px 12px; border-radius: 10px; color: #435674; font-size: 12px; font-weight: 600; line-height: 1.55; text-decoration: none; }
+    .toc a:hover { background: #e2ebfa; }
+    .toc a[aria-current] { color: #254ebd; background: #fff; box-shadow: 0 2px 8px #24446b09; }
+    .toc-number { color: #516684; font-variant-numeric: tabular-nums; }
+    .toc a[aria-current] .toc-number { color: #254ebd; }
+    .done { color: #087f68; font-size: 15px; }
+    .sidebar-note { margin: 26px 14px 0; color: #566984; font-size: 11px; line-height: 1.7; }
+    .main { min-width: 0; padding: 0 clamp(22px, 5vw, 88px) 54px; }
+    .topbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 26px 0 22px; border-bottom: 1px solid var(--line); background: #f5f8fd; font-size: 12px; color: #526581; }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    :root:not(.js) .topbar-actions { display: none; }
+    .plain { border: 1px solid #bdcce2; padding: 9px 12px; border-radius: 7px; color: #314968; background: transparent; }
+    .plain:hover { background: #eaf0fa; }
+    .menu-button { display: none; }
+    .lesson { max-width: 800px; margin: auto; padding: 42px 0 22px; scroll-margin-top: 100px; }
+    .lesson-number { margin: 0 0 10px; color: #254ebd; font-size: 13px; font-weight: 700; }
+    h1 { font-size: clamp(27px, 3.2vw, 43px); line-height: 1.2; letter-spacing: -1.4px; margin: 0 0 20px; font-weight: 780; text-wrap: balance; scroll-margin-top: 116px; }
+    .summary { max-width: 68ch; color: #526581; font-size: 16px; line-height: 1.8; margin: 0 0 30px; }
+    .lesson-body { font-size: 15px; line-height: 1.85; max-width: 78ch; }
+    .lesson-body h2 { margin: 36px 0 12px; font-size: 23px; line-height: 1.4; letter-spacing: -.5px; }
+    .lesson-body h3 { margin: 28px 0 10px; font-size: 18px; line-height: 1.5; }
+    .lesson-body p { margin: 12px 0; }
+    .lesson-body ul, .lesson-body ol { padding-left: 24px; margin: 12px 0; }
+    .lesson-body li { margin: 7px 0; padding-left: 3px; }
+    .lesson-body strong { font-weight: 750; }
+    code { font-family: Consolas, 'Cascadia Code', monospace; font-size: .9em; overflow-wrap: anywhere; background: #e8eef8; padding: 2px 5px; border-radius: 4px; color: #24466e; }
+    pre { position: relative; margin: 20px 0; padding: 22px 24px; color: #e8efff; background: #21334e; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; line-height: 1.8; }
+    pre code { padding: 0; color: inherit; background: none; font-size: 13px; border-radius: 0; }
+    .table-scroll { overflow-x: auto; margin: 20px 0; border: 1px solid var(--line); border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.65; }
+    th, td { padding: 13px 15px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    th { color: #324d72; background: #edf3fc; font-weight: 750; }
+    tr:last-child td { border-bottom: 0; }
+    blockquote, .exercise, .callout { margin: 24px 0; padding: 14px 22px; border-left: 3px solid #3868f0; background: #edf3ff; }
+    blockquote p:first-child, .callout p:first-child { margin-top: 0; }
+    blockquote p:last-child, .callout p:last-child { margin-bottom: 0; }
+    details { margin: 20px 0; border: 1px solid #cad8ed; border-radius: 10px; background: #fff; padding: 0 20px; }
+    summary { padding: 15px 0; cursor: pointer; color: #254ebd; font-size: 14px; font-weight: 700; line-height: 1.5; }
+    details[open] { padding-bottom: 16px; }
+    .lesson-bottom { max-width: 800px; margin: 24px auto 0; padding: 24px 0; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .paging { display: flex; gap: 8px; }
+    .primary { background: linear-gradient(130deg, #3868f0, #254ebd); color: #fff; border: 1px solid #3868f0; border-radius: 8px; padding: 12px 18px; font-weight: 650; }
+    .primary[aria-pressed="true"] { background: #edf8f3; border-color: #7ebca5; color: #13684e; }
+    button:disabled { cursor: default; opacity: .5; }
+    .storage-note { font-size: 12px; line-height: 1.7; color: #526581; max-width: 800px; margin: 14px auto; }
+    .noscript { padding: 15px; border: 1px solid #bdcce2; }
+    .all-mode .lesson + .lesson { border-top: 1px solid var(--line); }
+    @media (max-width: 950px) {
+      .layout { display: block; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .js .sidebar { display: none; }
+      .js .layout.menu-open .sidebar { display: block; }
+      .menu-button { display: inline-block; }
+      .brand { font-size: 23px; }
+      .toc { grid-template-columns: 1fr 1fr; }
+      .sidebar-note { margin-top: 15px; }
+      .main { padding: 0 24px 30px; }
+      .topbar { padding: 18px 0; }
+      .lesson { padding-top: 30px; }
+    }
+    @media (max-width: 540px) {
+      .toc { grid-template-columns: 1fr; }
+      .main { padding-inline: 19px; }
+      .topbar { font-size: 11px; }
+      .course-label { width: 100%; }
+      h1 { letter-spacing: -.8px; }
+      .lesson-body { font-size: 14px; }
+      .summary { font-size: 15px; }
+      pre { padding: 18px 15px; }
+      pre code { font-size: 12px; }
+      .lesson-bottom { align-items: stretch; }
+      .lesson-bottom > button, .paging { width: 100%; }
+      .paging > button { flex: 1; }
+    }
+    @media (max-width:540px) { .lesson { scroll-margin-top:170px; } }
+    @page { margin:15mm; }
+    @media print {
+      :root { background: white; color: black; }
+      .layout { display: block; }
+      .sidebar, .topbar, .lesson-bottom, .storage-note, .skip, noscript { display: none !important; }
+      .main { padding: 0; }
+      .lesson, .lesson[hidden] { display: block !important; max-width: none; padding-top: 0; break-before: page; }
+      .lesson:first-child { break-before: auto; }
+      .lesson-body { font-size: 10pt; line-height: 1.55; }
+      h1 { font-size: 23pt; }
+      pre, code { color: black; background: #f2f2f2; }
+      details { break-inside: avoid; }
+      .table-scroll { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к уроку</a>
+  <div class="layout" id="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">Ирий<small>Разбираем курсовой проект</small></div>
+      <div class="progress-box"><label for="progress" id="progress-text">Уроки курса</label><progress id="progress" max="18" value="0"></progress></div>
+      <nav class="toc" aria-label="Уроки курса"><a href="#lesson-1"><span class="toc-number">01</span><span class="toc-title">Устройство проекта и запуск</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-2"><span class="toc-number">02</span><span class="toc-title">HTML и серверные шаблоны Jinja2</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-3"><span class="toc-number">03</span><span class="toc-title">CSS и сохранение внешнего вида</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-4"><span class="toc-number">04</span><span class="toc-title">JavaScript и события браузера</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-5"><span class="toc-number">05</span><span class="toc-title">HTTP JSON и ответы сервера</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-6"><span class="toc-number">06</span><span class="toc-title">FastAPI маршруты и зависимости</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-7"><span class="toc-number">07</span><span class="toc-title">SQLite таблицы и связи</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-8"><span class="toc-number">08</span><span class="toc-title">ORM модели SQLAlchemy</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-9"><span class="toc-number">09</span><span class="toc-title">Pydantic Field и ошибка 422</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-10"><span class="toc-number">10</span><span class="toc-title">Поиск категория и пагинация</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-11"><span class="toc-number">11</span><span class="toc-title">Учебные копии и условные цены</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-12"><span class="toc-number">12</span><span class="toc-title">Пароль JWT и вход пользователя</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-13"><span class="toc-number">13</span><span class="toc-title">Роли и CRUD администратора</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-14"><span class="toc-number">14</span><span class="toc-title">Корзина и количество</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-15"><span class="toc-number">15</span><span class="toc-title">Заказ транзакция и история</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-16"><span class="toc-number">16</span><span class="toc-title">Аптеки карта и происхождение данных</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-17"><span class="toc-number">17</span><span class="toc-title">Помощник внешние источники и секреты</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-18"><span class="toc-number">18</span><span class="toc-title">Тестирование Swagger и защита</span><span class="done" aria-hidden="true"></span></a></nav>
+      <p class="sidebar-note">Читайте код рядом с уроком.<br>Один небольшой эксперимент полезнее десяти выученных определений.</p>
+    </aside>
+    <main class="main" id="main">
+      <div class="topbar">
+        <span class="course-label">Ваш сайт · FastAPI, SQLite, HTML, CSS и JavaScript</span>
+        <div class="topbar-actions">
+          <button class="plain menu-button" id="menu" aria-controls="sidebar" aria-expanded="false">Оглавление</button>
+          <button class="plain" id="all" aria-pressed="false">Все уроки</button>
+          <button class="plain" id="print">Распечатать курс</button>
+        </div>
+      </div>
+      <noscript><p class="noscript">Все уроки доступны ниже. JavaScript нужен только для переключения уроков и отметок о прохождении.</p></noscript>
+      <div id="lessons"><section class="lesson" id="lesson-1" aria-labelledby="lesson-1-title">
+<p class="lesson-number">Урок 01 из 18</p><h1 id="lesson-1-title" tabindex="-1">Устройство проекта и запуск</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Браузер показывает страницу, а Python-сервер получает запросы и читает базу. HTML задаёт содержание, CSS — оформление, JavaScript — действия в браузере. FastAPI связывает адрес с Python-функцией. SQLite хранит данные в одном файле. Это разные обязанности одного приложения.</p>
+<div class="callout"><strong>Путь действия</strong><p>ЗАПУСК.cmd → Uvicorn → app.main:app → обработчик страницы → HTML в браузере.</p></div>
+<h2>Где читать код</h2><p><code>app/main.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>app = FastAPI(
+    title=&#x27;Ирий — справочник и учебный каталог&#x27;,
+    description=&#x27;Настоящие справочные сведения и отдельные учебные заказы с условными ценами.&#x27;,
+    version=&#x27;1.0.0&#x27;,
+    docs_url=None,
+    redoc_url=None,
+    lifespan=lifespan,
+)
+app.include_router(api.router)
+app.include_router(study.router)
+app.include_router(reference.router)
+app.include_router(pages.router)
+
+
+@app.get(&#x27;/docs&#x27;, include_in_schema=False)
+def swagger():
+    from fastapi.openapi.docs import get_swagger_ui_html
+    return get_swagger_ui_html(
+        openapi_url=&#x27;/openapi.json&#x27;, title=&#x27;Ирий — Swagger API&#x27;,
+        swagger_js_url=&#x27;/vendor/api-docs/swagger-ui-bundle.js&#x27;,
+        swagger_css_url=&#x27;/vendor/api-docs/swagger-ui.css&#x27;,
+        swagger_favicon_url=&#x27;/favicon.svg&#x27;,
+    )
+</code></pre>
+<h2>Практика</h2><p>Запустите сайт, откройте /, затем /study и /docs. Остановите сервер Ctrl+C и обновите страницу.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Во время работы сервера страницы открываются; после остановки браузер сообщает об отсутствии соединения. Сам HTML-курс продолжает открываться с диска.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-2" aria-labelledby="lesson-2-title">
+<p class="lesson-number">Урок 02 из 18</p><h1 id="lesson-2-title" tabindex="-1">HTML и серверные шаблоны Jinja2</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>HTML состоит из элементов с открывающими и закрывающими тегами. В Jinja2 переменные заключены в двойные фигурные скобки, а условия и циклы — в фигурные скобки с процентами. Сервер подставляет данные до отправки страницы. Поэтому товары уже есть в исходном HTTP-ответе, даже до выполнения JavaScript.</p>
+<div class="callout"><strong>Путь действия</strong><p>GET / → Python выбирает записи → Jinja2 подставляет значения → браузер получает готовую разметку.</p></div>
+<h2>Где читать код</h2><p><code>templates/base.html</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;{{ locale }}&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;meta name=&quot;theme-color&quot; content=&quot;#3868f0&quot;&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;Ирий — каталог лекарств и аптек Казахстана. Цены и наличие уточняйте в аптеке.&quot;&gt;
+  &lt;title&gt;{{ t(&#x27;Ирий — лекарства и аптеки Казахстана&#x27;) }}&lt;/title&gt;
+  &lt;link rel=&quot;icon&quot; href=&quot;/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/vendor/fonts.css&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/vendor/reset.css&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/style.css&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/vendor/leaflet.css&quot;&gt;
+  {% block head %}{% endblock %}
+  {% block styles %}{% endblock %}
+  &lt;script src=&quot;/vendor/leaflet.js&quot; defer&gt;&lt;/script&gt;
+  &lt;script type=&quot;module&quot; src=&quot;/js/app.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+{% from &#x27;macros.html&#x27; import brand with context %}
+&lt;div id=&quot;root&quot;&gt;&lt;div class=&quot;app-shell&quot; data-page=&quot;{{ page }}&quot;&gt;
+  &lt;a class=&quot;skip-link&quot; href=&quot;/#results&quot; data-action=&quot;skip&quot;&gt;{{ t(&#x27;Перейти к лекарствам&#x27;) }}&lt;/a&gt;
+  &lt;header class=&quot;site-header&quot;&gt;&lt;div class=&quot;container header-inner&quot;&gt;
+    {{ brand() }}</code></pre>
+<h2>Практика</h2><p>Откройте исходный код страницы браузером и найдите название лекарства. Измените небольшой текст в шаблоне, обновите страницу и верните текст.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Изменяется содержание, оформление остаётся прежним. Не вводите пользовательский текст через отключение HTML-экранирования.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-3" aria-labelledby="lesson-3-title">
+<p class="lesson-number">Урок 03 из 18</p><h1 id="lesson-3-title" tabindex="-1">CSS и сохранение внешнего вида</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Селектор выбирает элементы, свойство задаёт их внешний вид. Классы связывают HTML и CSS. Одинаковая вложенность и классы позволяют сменить сервер без редизайна. Media query применяет правила при определённой ширине окна. Flex и Grid распределяют элементы, не требуя ручных координат.</p>
+<div class="callout"><strong>Путь действия</strong><p>HTML с классом → подходящий CSS-селектор → вычисленные размеры, цвет и положение.</p></div>
+<h2>Где читать код</h2><p><code>public/style.css</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>:root {
+  --font-sans: &#x27;Manrope Variable&#x27;, &#x27;Segoe UI&#x27;, sans-serif;
+}
+
+:root {
+  font-family: var(--font-sans);
+  color: #21334e;
+  background: #f7faff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #21334e;
+  --muted: #66758b;
+  --blue: #3868f0;
+  --blue-deep: #254ebd;
+  --line: #dfe8f4;
+  --ease-out: cubic-bezier(.23,1,.32,1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {</code></pre>
+<h2>Практика</h2><p>В инструментах разработчика временно измените внутренний отступ карточки. Посмотрите ширины 390 и 1440 пикселей. Затем отмените изменение.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Временная правка влияет на размер карточки, но не на данные. На телефоне сохраняются две колонки при обычной ширине, на ПК — ленты категорий.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-4" aria-labelledby="lesson-4-title">
+<p class="lesson-number">Урок 04 из 18</p><h1 id="lesson-4-title" tabindex="-1">JavaScript и события браузера</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Обработчик события запускается после действия пользователя. document.querySelector находит элемент, addEventListener связывает его с функцией. Браузерная логика управляет фокусом, раскрытиями, прокруткой и запросами. Настройки и избранное могут храниться в localStorage; это данные конкретного браузера, а не учётная запись.</p>
+<div class="callout"><strong>Путь действия</strong><p>Нажатие или ввод → обработчик → изменение интерфейса либо запрос к серверу.</p></div>
+<h2>Где читать код</h2><p><code>public/js/app.js</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>/*
+ * Jinja2 уже прислал готовую страницу. Этот файл добавляет события браузера.
+ * Поиск отправляет GET /ui/catalog: HTML карточек строит один серверный шаблон.
+ * state хранит только состояние интерфейса, а не копию базы для фильтрации.
+ */
+import { cities, cityCenters, distanceKm, loadCatalog, parseCatalog } from &#x27;./catalog.js&#x27;
+import { keywordIntent } from &#x27;./keywords.js&#x27;
+import { t, getLocale, setLocale } from &#x27;./i18n.js&#x27;
+import { h, icon, medicineImage } from &#x27;./utils.js&#x27;
+import { createDialogs } from &#x27;./dialogs.js&#x27;
+import { createPharmacies } from &#x27;./pharmacies.js&#x27;
+import { createAssistant } from &#x27;./assistant.js&#x27;
+
+const $ = selector =&gt; document.querySelector(selector)
+const languages = [{ id: &#x27;ru&#x27;, label: &#x27;Русский&#x27;, short: &#x27;RU&#x27; }, { id: &#x27;kk&#x27;, label: &#x27;Қазақша&#x27;, short: &#x27;ҚАЗ&#x27; }, { id: &#x27;en&#x27;, label: &#x27;English&#x27;, short: &#x27;EN&#x27; }]
+function saved(key, fallback) { try { return localStorage.getItem(key) ?? fallback } catch { return fallback } }
+function save(key, value) { try { localStorage.setItem(key, value) } catch { /* Preferences are optional. */ } }
+function readFavorites() { try { const items = JSON.parse(saved(&#x27;iriy.favorites.v1&#x27;, &#x27;[]&#x27;)); return Array.isArray(items) ? [...new Set(items.filter(id =&gt; typeof id === &#x27;string&#x27;))] : [] } catch { return [] } }
+const initial = JSON.parse(document.querySelector(&#x27;#iriy-state&#x27;).textContent)
+const state = {
+  medicines: initial.items || [], catalogState: &#x27;ready&#x27;, query: initial.query || &#x27;&#x27;, category: initial.category || &#x27;all&#x27;, sort: initial.sort || &#x27;source&#x27;, prescription: initial.prescription || &#x27;all&#x27;,
+  photosOnly: initial.photosOnly || false, favoritesOnly: initial.favoritesOnly || false, favorites: readFavorites(), visible: 24, pageNumber: initial.pageNumber || 1,
+  city: initial.city,
+  location: null, geoState: &#x27;Определяем местоположение…&#x27;, pharmacyMedicine: initial.pharmacyMedicine,</code></pre>
+<h2>Практика</h2><p>Добавьте средство в избранное, обновите страницу и найдите ключ iriy.favorites.v1 в Application → Local Storage. Не удаляйте все данные браузера.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>ID сохраняется после обновления. Если браузер запрещает хранилище, сайт продолжает работать, но сохранение между посещениями недоступно.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-5" aria-labelledby="lesson-5-title">
+<p class="lesson-number">Урок 05 из 18</p><h1 id="lesson-5-title" tabindex="-1">HTTP JSON и ответы сервера</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>HTTP-запрос содержит метод, адрес, заголовки и иногда тело. GET читает данные, POST создаёт или выполняет действие, PATCH меняет часть записи, DELETE удаляет. JSON — формат передачи объектов и списков. HTML нужен для страницы, JSON — для API. Статус ответа показывает результат обработки.</p>
+<div class="callout"><strong>Путь действия</strong><p>Браузер → GET /api/study/products → JSON с items и числом результатов → отображение данных.</p></div>
+<h2>Где читать код</h2><p><code>app/routers/api.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>&quot;&quot;&quot;REST API учебного раздела. Swagger использует отдельный Bearer-токен.&quot;&quot;&quot;
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Request, Response, Query
+from fastapi.exceptions import RequestValidationError
+from fastapi.security import OAuth2PasswordRequestForm
+from pydantic import ValidationError
+from sqlalchemy.orm import Session
+
+from .. import auth, schemas, shop
+from ..database import get_db
+from ..models import User
+
+router = APIRouter(prefix=&quot;/api&quot;)
+DB = Annotated[Session, Depends(get_db)]
+Buyer = Annotated[User, Depends(auth.api_user)]
+Admin = Annotated[User, Depends(auth.require_admin)]
+
+
+@router.post(&quot;/auth/register&quot;, response_model=schemas.UserRead, status_code=201, tags=[&quot;Авторизация&quot;])
+def register(data: schemas.UserCreate, request: Request, db: DB):
+    auth.limit_login(request)
+    return shop.register(db, data)
+</code></pre>
+<h2>Практика</h2><p>Откройте F12 → Network, обновите каталог и откройте один запрос. Найдите метод, статус и ответ. Сравните /study и /api/study/products.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Первый адрес возвращает HTML, второй — структурированные данные. 200 означает успешное чтение, но само по себе не доказывает правильность содержимого.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-6" aria-labelledby="lesson-6-title">
+<p class="lesson-number">Урок 06 из 18</p><h1 id="lesson-6-title" tabindex="-1">FastAPI маршруты и зависимости</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Декоратор над функцией задаёт маршрут. Параметры пути, строки запроса и тела поступают в функцию после проверки. Depends передаёт общую зависимость: например, сессию БД или текущего пользователя. Это позволяет один раз написать получение пользователя и применять его в нескольких маршрутах.</p>
+<div class="callout"><strong>Путь действия</strong><p>URL и метод → подходящий декоратор → зависимости → функция → ответ.</p></div>
+<h2>Где читать код</h2><p><code>app/routers/api.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>@router.get(&quot;/users/me&quot;, response_model=schemas.UserRead, tags=[&quot;Авторизация&quot;])
+@router.get(&quot;/auth/me&quot;, response_model=schemas.UserRead, tags=[&quot;Авторизация&quot;], include_in_schema=False)
+def me(user: Buyer):
+    return user
+
+
+@router.post(&quot;/auth/logout&quot;, status_code=204, tags=[&quot;Авторизация&quot;])
+def logout(db: DB, user: Buyer):
+    auth.logout(db, user)
+    return Response(status_code=204)
+
+
+@router.get(&quot;/study/categories&quot;, response_model=list[schemas.CategoryRead], tags=[&quot;Учебные категории&quot;])
+def categories(db: DB):
+    return shop.categories(db)
+
+
+@router.get(&quot;/study/categories/{identifier}&quot;, response_model=schemas.CategoryRead, tags=[&quot;Учебные категории&quot;])
+def category(identifier: str, db: DB):
+    return shop.category(db, identifier)
+
+
+@router.post(&quot;/study/categories&quot;, response_model=schemas.CategoryRead, status_code=201, tags=[&quot;Учебные категории&quot;])
+def create_category(data: schemas.CategoryCreate, db: DB, admin: Admin):</code></pre>
+<h2>Практика</h2><p>Откройте /docs, разверните один GET и выполните Try it out. Найдите соответствующий декоратор в исходнике.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Результат Swagger соответствует прямому HTTP-запросу. Вы можете указать конкретную функцию, которая обработала запрос.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-7" aria-labelledby="lesson-7-title">
+<p class="lesson-number">Урок 07 из 18</p><h1 id="lesson-7-title" tabindex="-1">SQLite таблицы и связи</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>SQLite — настоящая реляционная БД в одном файле. Таблица содержит строки и столбцы, первичный ключ отличает записи, внешний ключ связывает таблицы. User связан с корзиной и заказами. Настоящие лекарства и учебные товары находятся отдельно. Случайный ID лекарства не становится товаром корзины.</p>
+<div class="callout"><strong>Путь действия</strong><p>Запрос → сессия БД → SQL → строки таблиц → Python-объекты.</p></div>
+<h2>Где читать код</h2><p><code>app/database.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>&quot;&quot;&quot;Подключение SQLite и отдельная ORM-сессия на каждый запрос.&quot;&quot;&quot;
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
+from .config import DATABASE_URL
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+engine = create_engine(
+    DATABASE_URL,
+    connect_args={&quot;check_same_thread&quot;: False, &quot;timeout&quot;: 15} if DATABASE_URL.startswith(&quot;sqlite&quot;) else {},
+)
+
+
+@event.listens_for(engine, &quot;connect&quot;)
+def enable_foreign_keys(connection, record):
+    if DATABASE_URL.startswith(&quot;sqlite&quot;):
+        connection.execute(&quot;PRAGMA foreign_keys=ON&quot;)
+
+
+SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)</code></pre>
+<h2>Практика</h2><p>Сравните Medicine, TrainingProduct и CartItem в models.py. Нарисуйте стрелки от user_id и product_id к соответствующим таблицам.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Стрелка CartItem.product_id ведёт к training_products, а не medicines. Именно это закрепляет отделение учебных заказов.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-8" aria-labelledby="lesson-8-title">
+<p class="lesson-number">Урок 08 из 18</p><h1 id="lesson-8-title" tabindex="-1">ORM модели SQLAlchemy</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>ORM связывает Python-класс с таблицей. Объект класса представляет строку. mapped_column описывает столбец, ForeignKey — связь, CheckConstraint — ограничение на уровне БД. Модель отвечает за хранение, а не за внешний вид формы. Сессия собирает изменения до commit; rollback отменяет незавершённую операцию.</p>
+<div class="callout"><strong>Путь действия</strong><p>Python-объект → db.add → commit → новая строка в SQLite.</p></div>
+<h2>Где читать код</h2><p><code>app/models.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>class TrainingProduct(Base):
+    __tablename__ = &quot;training_products&quot;
+    id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    category_id: Mapped[str] = mapped_column(ForeignKey(&quot;training_categories.id&quot;, ondelete=&quot;RESTRICT&quot;), index=True)
+    name: Mapped[str] = mapped_column(String(500))
+    description: Mapped[str] = mapped_column(Text, default=&quot;&quot;)
+    price_tiyn: Mapped[int] = mapped_column(Integer)
+    # Это происхождение копии, не связь наличия и не ссылка корзины на реальное лекарство.
+    source_medicine_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    snapshot: Mapped[dict] = mapped_column(JSON, default=dict)
+    __table_args__ = (CheckConstraint(&quot;price_tiyn &gt; 0&quot;, name=&quot;positive_training_price&quot;),)
+
+
+class User(Base):
+    __tablename__ = &quot;users&quot;
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(80), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20), default=&quot;buyer&quot;)
+    token_version: Mapped[int] = mapped_column(Integer, default=0)
+    __table_args__ = (CheckConstraint(&quot;role IN (&#x27;buyer&#x27;, &#x27;admin&#x27;)&quot;),)
+
+
+class CartItem(Base):</code></pre>
+<h2>Практика</h2><p>Найдите price_tiyn и ограничение положительной цены. Затем найдите поле с ценой в Pydantic-схеме и сравните назначения.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>ORM описывает таблицу, Pydantic проверяет вход. Две проверки дополняют друг друга и не являются двумя независимыми базами.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-9" aria-labelledby="lesson-9-title">
+<p class="lesson-number">Урок 09 из 18</p><h1 id="lesson-9-title" tabindex="-1">Pydantic Field и ошибка 422</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Pydantic принимает входной объект и проверяет типы и ограничения. Create описывает создание, Update — изменение, Read — публичный ответ. Field задаёт ограничения отдельного поля, валидатор проверяет правило сложнее одного типа. В ответе пользователю не должны появляться пароль и его хеш.</p>
+<div class="callout"><strong>Путь действия</strong><p>Неверное тело запроса → Pydantic → 422 с расположением и причиной ошибки → обработчик не изменяет БД.</p></div>
+<h2>Где читать код</h2><p><code>app/schemas.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>class ProductCreate(InputModel):
+    name: str = Field(min_length=1, max_length=500)
+    description: str = Field(default=&quot;&quot;, max_length=6000)
+    category_id: str = Field(min_length=1, max_length=60)
+    price_tiyn: int = Field(gt=0, le=100_000_000, strict=True)
+
+
+class ProductUpdate(InputModel):
+    name: str | None = Field(default=None, min_length=1, max_length=500)
+    description: str | None = Field(default=None, max_length=6000)
+    category_id: str | None = Field(default=None, min_length=1, max_length=60)
+    price_tiyn: int | None = Field(default=None, gt=0, le=100_000_000, strict=True)
+
+    @model_validator(mode=&quot;after&quot;)
+    def reject_empty(self):
+        if not self.model_fields_set or any(getattr(self, field) is None for field in self.model_fields_set):
+            raise ValueError(&quot;Укажите хотя бы одно непустое изменяемое поле&quot;)
+        return self
+
+
+class ProductRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    category_id: str</code></pre>
+<h2>Практика</h2><p>В Swagger отправьте quantity: 0 при изменении корзины либо отрицательную цену в административном создании товара после входа.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Сервер отклоняет данные и объясняет проблему. 401 означает отсутствие допустимого входа, 403 — отсутствие прав; их нельзя заменять общей ошибкой 422.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-10" aria-labelledby="lesson-10-title">
+<p class="lesson-number">Урок 10 из 18</p><h1 id="lesson-10-title" tabindex="-1">Поиск категория и пагинация</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Поиск приводит регистр и букву ё к общей форме. Затем учитывает название, вещество, категорию и известные симптомные ключевые слова. Симптомный поиск не ставит диагноз. Пагинация ограничивает выдачу страницей: это отличается от добавления тысяч DOM-элементов. В учебном каталоге на странице 12 товаров.</p>
+<div class="callout"><strong>Путь действия</strong><p>Ввод запроса → q/category/page → общая функция поиска → Jinja-фрагмент или JSON.</p></div>
+<h2>Где читать код</h2><p><code>app/catalog.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>def search_medicines(db, q=&quot;&quot;, category=&quot;all&quot;, page=1, page_size=24, prescription=&quot;all&quot;,
+                     photos_only=False, favorite_ids=None, sort=&quot;source&quot;):
+    # Проверяемые исходные записи остаются в SQLite; браузер получает только свою страницу.
+    statement = select(Medicine).order_by(Medicine.position)
+    if category != &quot;all&quot;:
+        statement = statement.where(Medicine.category == category)
+    if favorite_ids is not None:
+        statement = statement.where(Medicine.id.in_(favorite_ids))
+    query = normalize(q)
+    tokens = query.split()
+    keyword_ids, remaining = keyword_intent(query)
+    results = []
+    for medicine in db.scalars(statement):
+        item = medicine_dict(medicine)
+        if prescription == &quot;rx&quot; and item.get(&quot;rx&quot;) is not True:
+            continue
+        if prescription == &quot;otc&quot; and item.get(&quot;rx&quot;) is not False:
+            continue
+        if photos_only and not item.get(&quot;imageUrl&quot;):
+            continue
+        text = normalize(&quot; &quot;.join(str(item.get(field) or &quot;&quot;) for field in (&quot;name&quot;, &quot;subtitle&quot;, &quot;ingredient&quot;, &quot;manufacturer&quot;)))
+        matches_name = all(token in text for token in tokens)
+        matches_topic = item[&quot;id&quot;] in keyword_ids and item.get(&quot;rx&quot;) is not True and all(token in text for token in remaining)
+        if tokens and not (matches_name or matches_topic):</code></pre>
+<h2>Практика</h2><p>Проверьте Парацетамол, затем насморк. В учебном разделе перейдите на вторую страницу и смените категорию.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Название и симптом дают релевантные данные; страницы различаются; смена фильтра не оставляет пользователя на несуществующей странице.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-11" aria-labelledby="lesson-11-title">
+<p class="lesson-number">Урок 11 из 18</p><h1 id="lesson-11-title" tabindex="-1">Учебные копии и условные цены</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>В учебный каталог копируются 24 записи: по четыре из шести категорий. У копии собственный ID и снимок исходных полей. Цену назначает учебное наполнение, она не получена от аптеки. source_medicine_id показывает происхождение карточки и не подтверждает продажу. Повторная инициализация не восстанавливает удалённые администратором товары.</p>
+<div class="callout"><strong>Путь действия</strong><p>Первое наполнение → копия исходной карточки → самостоятельная TrainingProduct → учебные действия.</p></div>
+<h2>Где читать код</h2><p><code>app/setup.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>def seed_training(db):
+    for slug, name in CATEGORY_NAMES.items():
+        db.add(TrainingCategory(id=slug, name=name))
+    db.flush()
+    for category_index, slug in enumerate(CATEGORY_NAMES):
+        source_items = db.scalars(select(Medicine).where(Medicine.category == slug).order_by(Medicine.position).limit(4))
+        for index, source in enumerate(source_items, start=1):
+            data = deepcopy(source.data)
+            db.add(TrainingProduct(id=f&quot;training-{slug}-{index}&quot;, category_id=slug, name=source.name,
+                                   description=data.get(&quot;description&quot;) or data.get(&quot;subtitle&quot;) or &quot;Учебная копия карточки справочника.&quot;,
+                                   price_tiyn=30000 + category_index * 25000 + index * 17500,
+                                   source_medicine_id=source.id, snapshot=data))
+
+
+def initialize_database():
+    prepare_imports()
+    Base.metadata.create_all(engine)
+    with SessionLocal() as db:
+        # Состояние seed находится в самом файле SQLite, поэтому удалённые администратором
+        # учебные товары не появляются заново после перезапуска.
+        first_start = db.connection().exec_driver_sql(&quot;PRAGMA user_version&quot;).scalar() == 0
+        seed_reference(db)
+        if first_start:
+            if not db.scalar(select(func.count()).select_from(TrainingCategory)):</code></pre>
+<h2>Практика</h2><p>Откройте одно средство в справочнике и его учебную копию. Сравните ID, подписи, цену и источник.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Только учебная копия имеет условную цену и действие корзины. Настоящий справочник предлагает уточнять стоимость и наличие в аптеке.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-12" aria-labelledby="lesson-12-title">
+<p class="lesson-number">Урок 12 из 18</p><h1 id="lesson-12-title" tabindex="-1">Пароль JWT и вход пользователя</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Пароль проверяется через хеш, исходный пароль в БД не хранится. JWT — подписанный токен: подпись обнаруживает изменение, срок ограничивает действие. Токен не следует считать зашифрованным хранилищем секретов. Для Swagger он передаётся как Bearer, для HTML — в HttpOnly-cookie. Роль сервер читает из БД.</p>
+<div class="callout"><strong>Путь действия</strong><p>Форма входа → проверка хеша → JWT → следующий защищённый запрос → проверка пользователя.</p></div>
+<h2>Где читать код</h2><p><code>app/auth.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>def access_token(user):
+    now = datetime.now(timezone.utc)
+    return jwt.encode({&quot;sub&quot;: str(user.id), &quot;ver&quot;: user.token_version, &quot;kind&quot;: &quot;access&quot;, &quot;iat&quot;: now,
+                       &quot;exp&quot;: now + timedelta(minutes=ACCESS_MINUTES)}, JWT_SECRET, algorithm=&quot;HS256&quot;)
+
+
+def decode_token(token, kind):
+    try:
+        data = jwt.decode(token, JWT_SECRET, algorithms=[&quot;HS256&quot;], options={&quot;require&quot;: [&quot;exp&quot;, &quot;iat&quot;, &quot;kind&quot;]})
+        if data.get(&quot;kind&quot;) != kind:
+            raise ValueError(&quot;Wrong token purpose&quot;)
+        return data
+    except (jwt.PyJWTError, ValueError, TypeError):
+        raise HTTPException(401, &quot;Войдите в аккаунт заново&quot;, headers={&quot;WWW-Authenticate&quot;: &quot;Bearer&quot;})
+
+
+def user_from_token(db, token):
+    data = decode_token(token, &quot;access&quot;)
+    try:
+        user = db.get(User, int(data[&quot;sub&quot;]))
+    except (ValueError, TypeError, KeyError):
+        user = None
+    if not user or data.get(&quot;ver&quot;) != user.token_version:
+        raise HTTPException(401, &quot;Войдите в аккаунт заново&quot;, headers={&quot;WWW-Authenticate&quot;: &quot;Bearer&quot;})</code></pre>
+<h2>Практика</h2><p>Зарегистрируйте покупателя. Выполните вход через /docs → Authorize и GET /api/users/me. Затем выйдите.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Публичный ответ содержит сведения пользователя без хеша. После выхода старый токен становится недопустимым. Забытый пароль не восстанавливается чтением БД.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-13" aria-labelledby="lesson-13-title">
+<p class="lesson-number">Урок 13 из 18</p><h1 id="lesson-13-title" tabindex="-1">Роли и CRUD администратора</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>CRUD — Create, Read, Update, Delete. Покупатель читает каталог и управляет своей корзиной, администратор меняет учебные товары и категории. Ограничение проверяется сервером на каждом запросе. Скрытая кнопка сама по себе не защищает API. Администратор создаётся локальной командой с вводом пароля без отображения.</p>
+<div class="callout"><strong>Путь действия</strong><p>Изменяющий API-запрос → проверка JWT → проверка роли → проверка Pydantic → изменение БД.</p></div>
+<h2>Где читать код</h2><p><code>app/auth.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>def require_admin(user: User = Depends(api_user)):
+    if user.role != &quot;admin&quot;:
+        raise HTTPException(403, &quot;Доступно только администратору&quot;)
+    return user
+
+
+def page_user(request, db, required=False, admin=False):
+    token = request.cookies.get(ACCESS_COOKIE)
+    user = None
+    if token:
+        try:
+            user = user_from_token(db, token)
+        except HTTPException:
+            pass
+    if not user and required:
+        raise HTTPException(303, headers={&quot;Location&quot;: &quot;/study/login&quot;})
+    if admin and (not user or user.role != &quot;admin&quot;):
+        raise HTTPException(403, &quot;Доступно только администратору&quot;)
+    return user
+
+
+def set_login_cookie(response, user):
+    response.set_cookie(ACCESS_COOKIE, access_token(user), httponly=True, samesite=&quot;lax&quot;, secure=COOKIE_SECURE,
+                        max_age=ACCESS_MINUTES * 60, path=&quot;/&quot;)</code></pre>
+<h2>Практика</h2><p>Войдите покупателем и попробуйте административный маршрут. Затем создайте администратора командой из README и повторите действие.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Покупатель получает отказ, администратор выполняет операцию. Непустая категория не удаляется, пока её товары не перенесены или удалены.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-14" aria-labelledby="lesson-14-title">
+<p class="lesson-number">Урок 14 из 18</p><h1 id="lesson-14-title" tabindex="-1">Корзина и количество</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Позиция корзины связывает пользователя, учебный товар и количество. Повторное добавление не создаёт независимую чужую корзину. Количество должно быть допустимым. Сервер берёт владельца из проверенного входа, а не из user_id, присланного браузером. Поэтому подстановка чужого идентификатора не даёт доступ к чужим покупкам.</p>
+<div class="callout"><strong>Путь действия</strong><p>Добавить → проверка покупателя и TrainingProduct → CartItem → пересчитанная корзина.</p></div>
+<h2>Где читать код</h2><p><code>app/shop.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>def add_cart_item(db, user, data):
+    product(db, data.product_id)
+    row = db.scalar(select(CartItem).where(CartItem.user_id == user.id, CartItem.product_id == data.product_id))
+    if row:
+        if row.quantity + data.quantity &gt; 99:
+            raise HTTPException(422, &quot;В одной позиции допустимо от 1 до 99 единиц&quot;)
+        row.quantity += data.quantity
+    else:
+        db.add(CartItem(user_id=user.id, product_id=data.product_id, quantity=data.quantity))
+    commit(db)
+    return cart(db, user)
+
+
+def cart_item(db, user, identifier):
+    row = db.scalar(select(CartItem).where(CartItem.id == identifier, CartItem.user_id == user.id))
+    if not row:
+        raise HTTPException(404, &quot;Позиция вашей корзины не найдена&quot;)
+    return row
+
+
+def update_cart_item(db, user, identifier, data):
+    cart_item(db, user, identifier).quantity = data.quantity
+    commit(db)
+    return cart(db, user)</code></pre>
+<h2>Практика</h2><p>Добавьте товар, измените количество на 2, обновите страницу, затем удалите позицию.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Количество сохраняется в БД, сумма меняется по условной цене, удалённая позиция исчезает. Избранное настоящего справочника при этом не меняется.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-15" aria-labelledby="lesson-15-title">
+<p class="lesson-number">Урок 15 из 18</p><h1 id="lesson-15-title" tabindex="-1">Заказ транзакция и история</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Оформление состоит из нескольких связанных изменений: создать заказ, сохранить позиции и очистить корзину. Транзакция объединяет их: либо сохраняются все шаги, либо ни один. Сервер сам рассчитывает сумму. В OrderItem остаются название и цена на момент оформления, чтобы последующая правка каталога не переписала историю.</p>
+<div class="callout"><strong>Путь действия</strong><p>Подтверждение → чтение своей корзины → Order и OrderItem → commit → история пользователя.</p></div>
+<h2>Где читать код</h2><p><code>app/shop.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>def checkout(db, user):
+    # SQLite сериализует оформление: повторный запрос после первого увидит пустую корзину.
+    # Чтение пользователя могло открыть транзакцию, поэтому начинаем write-транзакцию явно.
+    user_id = user.id
+    db.rollback()
+    if db.bind.dialect.name == &quot;sqlite&quot;:
+        db.connection().exec_driver_sql(&quot;BEGIN IMMEDIATE&quot;)
+    try:
+        current = cart(db, user)
+        if not current[&quot;items&quot;]:
+            raise HTTPException(409, &quot;Корзина пуста&quot;)
+        order = Order(user_id=user_id, total_tiyn=current[&quot;total_tiyn&quot;])
+        db.add(order)
+        db.flush()
+        for line in current[&quot;items&quot;]:
+            item = line[&quot;product&quot;]
+            db.add(OrderItem(order_id=order.id, product_id=item.id, name=item.name,
+                             price_tiyn=item.price_tiyn, quantity=line[&quot;quantity&quot;]))
+        db.execute(delete(CartItem).where(CartItem.user_id == user_id))
+        db.commit()
+        db.refresh(order)
+        return order
+    except Exception:
+        db.rollback()</code></pre>
+<h2>Практика</h2><p>Оформите учебный заказ. Затем администратором измените цену товара и снова откройте прежний заказ.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Историческая цена не меняется. Заказ не отправляется реальной аптеке, деньги не списываются. Пустую корзину оформить нельзя.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-16" aria-labelledby="lesson-16-title">
+<p class="lesson-number">Урок 16 из 18</p><h1 id="lesson-16-title" tabindex="-1">Аптеки карта и происхождение данных</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Leaflet показывает карту в браузере, OpenStreetMap предоставляет основу. Сервер отдаёт справочные записи аптек. Координаты могут отсутствовать — тогда точка не рисуется. Если геолокация отклонена, расстояние считается от явно обозначенного центра города. Наличие аптеки не доказывает наличие лекарства.</p>
+<div class="callout"><strong>Путь действия</strong><p>Выбор города или геопозиции → /api/pharmacies → список и допустимые точки Leaflet → ссылка маршрута.</p></div>
+<h2>Где читать код</h2><p><code>app/routers/reference.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>&quot;&quot;&quot;Совместимые API справочника: реальные данные не связаны с учебным магазином.&quot;&quot;&quot;
+
+import os
+
+from fastapi import APIRouter, Depends, Request
+from sqlalchemy import select
+from starlette.responses import JSONResponse, Response
+
+from app.catalog import medicine_dict
+from app.database import get_db
+from app.models import Medicine
+from app.integrations.assistant import create_assistant_reply
+from app.integrations.common import IntegrationError, RateLimit, check_origin, read_json, source_query, until_disconnect
+from app.integrations.coursework import coursework_download
+from app.integrations.pharmacies import search_pharmacies
+from app.integrations.sources import medicine_details, medicine_image
+
+router = APIRouter(prefix=&quot;/api&quot;, tags=[&quot;Реальный справочник&quot;])
+assistant_requests = RateLimit(12)
+
+
+def json_response(data, status=200, private=False):
+    return JSONResponse(data, status_code=status, headers={
+        &quot;Cache-Control&quot;: &quot;private, no-store&quot; if private else &quot;no-cache&quot;,</code></pre>
+<h2>Практика</h2><p>Выберите Кокшетау, запретите геолокацию, откройте аптеку без подтверждённых координат и аптеку с точкой.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Нет случайной точки для неизвестного адреса. Подписи читаемы, логотип вписан в рамку, ссылка маршрута открывает реальный поиск или объект.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-17" aria-labelledby="lesson-17-title">
+<p class="lesson-number">Урок 17 из 18</p><h1 id="lesson-17-title" tabindex="-1">Помощник внешние источники и секреты</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Ключ OpenAI нужен только серверу. Браузер передаёт текст в собственный API, сервер проверяет размер и частоту, обращается к провайдеру и сверяет ID с настоящим каталогом. Ответ не является диагнозом или рецептом. Если ключ не настроен либо источник недоступен, интерфейс показывает честное состояние. Фиктивный ответ не подставляется.</p>
+<div class="callout"><strong>Путь действия</strong><p>Сообщение → локальный API → проверка → OpenAI и разрешённые источники → проверенные карточки → чат.</p></div>
+<h2>Где читать код</h2><p><code>app/routers/reference.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>&quot;&quot;&quot;Совместимые API справочника: реальные данные не связаны с учебным магазином.&quot;&quot;&quot;
+
+import os
+
+from fastapi import APIRouter, Depends, Request
+from sqlalchemy import select
+from starlette.responses import JSONResponse, Response
+
+from app.catalog import medicine_dict
+from app.database import get_db
+from app.models import Medicine
+from app.integrations.assistant import create_assistant_reply
+from app.integrations.common import IntegrationError, RateLimit, check_origin, read_json, source_query, until_disconnect
+from app.integrations.coursework import coursework_download
+from app.integrations.pharmacies import search_pharmacies
+from app.integrations.sources import medicine_details, medicine_image
+
+router = APIRouter(prefix=&quot;/api&quot;, tags=[&quot;Реальный справочник&quot;])
+assistant_requests = RateLimit(12)
+
+
+def json_response(data, status=200, private=False):
+    return JSONResponse(data, status_code=status, headers={
+        &quot;Cache-Control&quot;: &quot;private, no-store&quot; if private else &quot;no-cache&quot;,</code></pre>
+<h2>Практика</h2><p>Без ключа откройте помощник и объясните его состояние. Изучите Stop, Retry и новый разговор. Проверьте, что ключ не виден в Network браузера.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Настоящие вызовы возможны только при серверном ключе. Остановка не добавляет поздний ответ в очищенную историю. Приватный документ и настройки не раздаются как статика.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
+<section class="lesson" id="lesson-18" aria-labelledby="lesson-18-title">
+<p class="lesson-number">Урок 18 из 18</p><h1 id="lesson-18-title" tabindex="-1">Тестирование Swagger и защита</h1>
+<p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Проверка состоит из воспроизводимого действия и наблюдаемого результата. Автотесты полезны для прав, сумм и сохранения. Скриншоты нужны для верстки. Swagger показывает реальный запрос и ответ. Ни один вид проверки не заменяет остальные. На защите показывайте именно текущую версию, а не результаты прежнего React-проекта.</p>
+<div class="callout"><strong>Путь действия</strong><p>Регистрация → каталог → корзина → заказ → история → Swagger с успешным ответом и 422.</p></div>
+<h2>Где читать код</h2><p><code>tests/test_core.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
+<pre><code>&quot;&quot;&quot;Регрессии на временной SQLite. Настоящие аккаунты и внешние API не затрагиваются.&quot;&quot;&quot;
+import asyncio
+import json
+import warnings
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+
+import jwt
+import pytest
+from bs4 import BeautifulSoup
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from starlette.requests import Request
+from sqlalchemy import create_engine, delete, event, func, select
+from sqlalchemy.orm import sessionmaker
+
+from app import auth, catalog, setup, shop
+from app.config import ACCESS_COOKIE, JWT_SECRET
+from app.database import Base, get_db
+from app.models import CartItem, Medicine, Order, OrderItem, Pharmacy, TrainingCategory, TrainingProduct, User
+from app.routers import api, study
+
+
+@pytest.fixture</code></pre>
+<h2>Практика</h2><p>Пройдите демонстрацию за 5–7 минут. На каждом шаге найдите обработчик, схему и таблицу. Запустите pytest по README.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Вы можете объяснить путь запроса и границы данных. Укажите библиотеки и помощь инструментов честно. Статус соответствия определяется проверенными требованиями; преподаватель и сроки в бланке заполняются по реальным данным.</p>
+<p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section></div>
+<div class="lesson-bottom" id="controls" hidden>
+        <button class="primary" id="complete" aria-pressed="false">Отметить урок пройденным</button>
+        <div class="paging"><button class="plain" id="previous">Предыдущий</button><button class="plain" id="next">Следующий урок</button></div>
+      </div>
+      <p class="storage-note" id="storage-note">Отметки сохраняются только в этом браузере. Они не отправляются на сервер и не оценивают ваши знания.</p>
+      <p class="storage-note" id="status" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+  <script>
+    // Курс тоже написан на обычном JavaScript. Никаких загрузок JSON через fetch:
+    // все уроки уже находятся в HTML, поэтому file:// работает без сервера.
+    const lessons = [...document.querySelectorAll('.lesson')];
+    const links = [...document.querySelectorAll('.toc a')];
+    const storageKey = 'iriy.fastapi-course.completed.v1';
+    let completed = new Set();
+    let current = 0;
+    let showAll = false;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (Array.isArray(saved)) completed = new Set(saved.filter(id => lessons.some(lesson => lesson.id === id)));
+    } catch {
+      document.querySelector('#storage-note').textContent = 'Браузер не разрешил хранение отметок для локального файла. Курс работает; отметки останутся до закрытия страницы.';
+    }
+
+    function updateProgress() {
+      document.querySelector('#progress').value = completed.size;
+      document.querySelector('#progress-text').textContent = `Пройдено ${completed.size} из ${lessons.length} уроков`;
+      links.forEach((link, index) => {
+        const done = completed.has(lessons[index].id);
+        link.querySelector('.done').textContent = done ? '✓' : '';
+        link.setAttribute('aria-description', done ? 'Урок отмечен пройденным.' : 'Ещё не отмечен пройденным.');
+      });
+      const done = completed.has(lessons[current].id);
+      document.querySelector('#complete').textContent = done ? 'Урок пройден · снять отметку' : 'Отметить урок пройденным';
+      document.querySelector('#complete').setAttribute('aria-pressed', String(done));
+    }
+
+    function renderLesson(focus = false) {
+      lessons.forEach((lesson, index) => lesson.hidden = !showAll && index !== current);
+      links.forEach((link, index) => {
+        if (index === current) link.setAttribute('aria-current', 'step');
+        else link.removeAttribute('aria-current');
+      });
+      document.querySelector('#controls').hidden = showAll;
+      document.querySelector('#previous').disabled = current === 0;
+      document.querySelector('#next').disabled = current === lessons.length - 1;
+      document.querySelector('#all').setAttribute('aria-pressed', String(showAll));
+      document.querySelector('#all').textContent = showAll ? 'По одному уроку' : 'Все уроки';
+      document.body.classList.toggle('all-mode', showAll);
+      document.title = `${lessons[current].querySelector('h1').textContent} — курс Ирий`;
+      updateProgress();
+      if (focus) {
+        const heading = lessons[current].querySelector('h1');
+        heading.focus({ preventScroll: true });
+        lessons[current].scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    }
+
+    function selectLesson(index, focus = true) {
+      current = Math.max(0, Math.min(index, lessons.length - 1));
+      showAll = false;
+      // History API может быть ограничен для file://; обычный hash остаётся запасным вариантом.
+      try { history.replaceState(null, '', '#' + lessons[current].id); } catch { location.hash = lessons[current].id; }
+      document.querySelector('#layout').classList.remove('menu-open');
+      document.querySelector('#menu').setAttribute('aria-expanded', 'false');
+      renderLesson(focus);
+    }
+
+    links.forEach((link, index) => link.addEventListener('click', event => { event.preventDefault(); selectLesson(index); }));
+    document.querySelector('#previous').addEventListener('click', () => selectLesson(current - 1));
+    document.querySelector('#next').addEventListener('click', () => selectLesson(current + 1));
+    document.querySelector('#complete').addEventListener('click', () => {
+      const id = lessons[current].id;
+      if (completed.has(id)) completed.delete(id); else completed.add(id);
+      try { localStorage.setItem(storageKey, JSON.stringify([...completed])); } catch { document.querySelector('#storage-note').textContent = 'Отметка изменена. Браузер не разрешил сохранить её после закрытия страницы.'; }
+      updateProgress();
+      document.querySelector('#status').textContent = completed.has(id) ? 'Урок отмечен пройденным.' : 'Отметка снята.';
+    });
+    document.querySelector('#all').addEventListener('click', () => { showAll = !showAll; renderLesson(); });
+    document.querySelector('#menu').addEventListener('click', () => {
+      const open = document.querySelector('#layout').classList.toggle('menu-open');
+      document.querySelector('#menu').setAttribute('aria-expanded', String(open));
+      if (open) { document.querySelector('#sidebar').scrollIntoView(); links[current].focus(); }
+    });
+    document.querySelector('#print').addEventListener('click', () => window.print());
+    let printDetails = [];
+    addEventListener('beforeprint', () => { printDetails = [...document.querySelectorAll('details:not([open])')]; printDetails.forEach(details => details.open = true); });
+    addEventListener('afterprint', () => printDetails.forEach(details => details.open = false));
+    addEventListener('hashchange', () => { const index = lessons.findIndex(lesson => '#' + lesson.id === location.hash); if (index >= 0 && index !== current) selectLesson(index); });
+    document.documentElement.classList.add('js');
+    const initial = lessons.findIndex(lesson => '#' + lesson.id === location.hash);
+    if (initial >= 0) current = initial;
+    renderLesson();
+  </script>
+</body>
+</html>
