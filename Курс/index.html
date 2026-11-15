@@ -296,7 +296,7 @@ const state = {
 <pre><code>&quot;&quot;&quot;REST API учебного раздела. Swagger использует отдельный Bearer-токен.&quot;&quot;&quot;
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response, Query
+from fastapi import APIRouter, Depends, Request, Response, Query, Path
 from fastapi.exceptions import RequestValidationError
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import ValidationError
@@ -310,13 +310,13 @@ router = APIRouter(prefix=&quot;/api&quot;)
 DB = Annotated[Session, Depends(get_db)]
 Buyer = Annotated[User, Depends(auth.api_user)]
 Admin = Annotated[User, Depends(auth.require_admin)]
+# Ограничение совпадает с диапазоном положительного INTEGER в SQLite.
+RecordId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
 @router.post(&quot;/auth/register&quot;, response_model=schemas.UserRead, status_code=201, tags=[&quot;Авторизация&quot;])
 def register(data: schemas.UserCreate, request: Request, db: DB):
-    auth.limit_login(request)
-    return shop.register(db, data)
-</code></pre>
+    auth.limit_login(request)</code></pre>
 <h2>Практика</h2><p>Откройте F12 → Network, обновите каталог и откройте один запрос. Найдите метод, статус и ответ. Сравните /study и /api/study/products.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Первый адрес возвращает HTML, второй — структурированные данные. 200 означает успешное чтение, но само по себе не доказывает правильность содержимого.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>

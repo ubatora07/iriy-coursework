@@ -1,0 +1,367 @@
+{
+  "date": "2026-11-15",
+  "passed": true,
+  "source": "C:\\Users\\ubatora\\Desktop\\Курсовая\\Ирий-учебный-сайт",
+  "clean_copy": "C:\\Users\\ubatora\\AppData\\Local\\Temp\\iriy-clean-runtime-final-2026-11-15-docny6eq",
+  "python": "3.11.9",
+  "venv": "C:\\Users\\ubatora\\AppData\\Local\\Temp\\iriy-clean-runtime-final-2026-11-15-docny6eq\\.venv",
+  "include_system_site_packages": false,
+  "source_manifest": "C:\\Users\\ubatora\\Desktop\\Курсовая\\docs\\methodology-audit-2026-11-15\\clean-runtime-source-manifest.json",
+  "source_manifest_sha256": "7bec539d20c52fb653a1c7cf8a2b86ac08c2f95168f196665da5bbc4b2260d59",
+  "source_file_count": 106,
+  "source_bytes": 11925704,
+  "source_drift": [],
+  "copy_drift": [],
+  "excluded_from_copy": [
+    ".env",
+    ".venv",
+    ".git",
+    "private_data",
+    "working SQLite",
+    "DOCX",
+    "__pycache__",
+    ".pytest_cache"
+  ],
+  "copied_directories": [
+    "app",
+    "templates",
+    "public",
+    "data/imports",
+    "tests",
+    "Курс"
+  ],
+  "copied_root_files": [
+    "README.md",
+    "requirements.txt",
+    "requirements-dev.txt",
+    "ЗАПУСК.cmd",
+    ".env.example",
+    ".gitignore"
+  ],
+  "pinned_packages_verified": [
+    {
+      "package": "annotated-doc",
+      "version": "0.0.6"
+    },
+    {
+      "package": "annotated-types",
+      "version": "0.8.0"
+    },
+    {
+      "package": "anyio",
+      "version": "4.16.0"
+    },
+    {
+      "package": "bcrypt",
+      "version": "4.0.1"
+    },
+    {
+      "package": "beautifulsoup4",
+      "version": "4.15.0"
+    },
+    {
+      "package": "certifi",
+      "version": "2026.10.23"
+    },
+    {
+      "package": "click",
+      "version": "8.5.1"
+    },
+    {
+      "package": "fastapi",
+      "version": "0.162.6"
+    },
+    {
+      "package": "greenlet",
+      "version": "3.5.6"
+    },
+    {
+      "package": "h11",
+      "version": "0.16.0"
+    },
+    {
+      "package": "httpcore",
+      "version": "1.0.9"
+    },
+    {
+      "package": "httpx",
+      "version": "0.28.1"
+    },
+    {
+      "package": "idna",
+      "version": "3.20"
+    },
+    {
+      "package": "Jinja2",
+      "version": "3.1.6"
+    },
+    {
+      "package": "MarkupSafe",
+      "version": "3.0.4"
+    },
+    {
+      "package": "opentelemetry-api",
+      "version": "1.45.2"
+    },
+    {
+      "package": "passlib",
+      "version": "1.7.4"
+    },
+    {
+      "package": "pydantic",
+      "version": "2.14.3"
+    },
+    {
+      "package": "pydantic_core",
+      "version": "2.50.4"
+    },
+    {
+      "package": "PyJWT",
+      "version": "2.15.1"
+    },
+    {
+      "package": "python-dotenv",
+      "version": "1.2.4"
+    },
+    {
+      "package": "python-multipart",
+      "version": "0.0.33"
+    },
+    {
+      "package": "soupsieve",
+      "version": "4.1"
+    },
+    {
+      "package": "SQLAlchemy",
+      "version": "2.1.8"
+    },
+    {
+      "package": "starlette",
+      "version": "1.10.0"
+    },
+    {
+      "package": "typing-inspection",
+      "version": "0.4.5"
+    },
+    {
+      "package": "typing_extensions",
+      "version": "4.16.0"
+    },
+    {
+      "package": "uvicorn",
+      "version": "0.54.0"
+    },
+    {
+      "package": "pytest",
+      "version": "9.2.0"
+    },
+    {
+      "package": "playwright",
+      "version": "1.65.1"
+    }
+  ],
+  "commands": [
+    {
+      "cwd": "C:\\Users\\ubatora\\Desktop\\Курсовая\\Ирий-учебный-сайт",
+      "command": "py -3.11 -m venv <clean_copy>/.venv",
+      "exit_code": 0
+    },
+    {
+      "cwd": "C:\\Users\\ubatora\\Desktop\\Курсовая\\Ирий-учебный-сайт",
+      "command": "<clean_copy>/.venv/Scripts/python.exe -m pip install --index-url https://pypi.org/simple -r <clean_copy>/requirements-dev.txt",
+      "exit_code": 0,
+      "log": "clean-runtime/install.log"
+    },
+    {
+      "cwd": "C:\\Users\\ubatora\\AppData\\Local\\Temp\\iriy-clean-runtime-final-2026-11-15-docny6eq",
+      "command": ".venv/Scripts/python.exe -m pip check",
+      "exit_code": 0,
+      "result": "No broken requirements found.",
+      "log": "clean-runtime/pip-check.log"
+    },
+    {
+      "cwd": "C:\\Users\\ubatora\\AppData\\Local\\Temp\\iriy-clean-runtime-final-2026-11-15-docny6eq",
+      "command": ".venv/Scripts/python.exe -m pytest -q",
+      "exit_code": 0,
+      "result": "46 passed, 1 warning, 17 subtests passed in 22.36s",
+      "log": "clean-runtime/pytest.log"
+    },
+    {
+      "cwd": "C:\\Users\\ubatora\\AppData\\Local\\Temp\\iriy-clean-runtime-final-2026-11-15-docny6eq",
+      "command": ".venv/Scripts/python.exe clean_smoke.py",
+      "exit_code": 0,
+      "result": "28 HTTP/init checks passed",
+      "log": "clean-runtime/smoke-result.json"
+    },
+    {
+      "cwd": "C:\\Users\\ubatora\\AppData\\Local\\Temp\\iriy-clean-runtime-final-2026-11-15-docny6eq",
+      "command": ".venv/Scripts/python.exe -m pip freeze",
+      "exit_code": 0,
+      "log": "clean-runtime/installed-packages.txt"
+    }
+  ],
+  "smoke": {
+    "environment": "C:\\Users\\ubatora\\AppData\\Local\\Temp\\iriy-clean-runtime-final-2026-11-15-docny6eq",
+    "python": "3.11.9",
+    "checks": [
+      {
+        "name": "initialize fresh SQLite",
+        "exit_code": 0
+      },
+      {
+        "name": "Uvicorn and OpenAPI ready",
+        "status": 200
+      },
+      {
+        "name": "GET /?city=Кокшетау&lang=ru",
+        "status": 200
+      },
+      {
+        "name": "GET /study",
+        "status": 200
+      },
+      {
+        "name": "GET /study/register",
+        "status": 200
+      },
+      {
+        "name": "GET /study/login",
+        "status": 200
+      },
+      {
+        "name": "GET /docs",
+        "status": 200
+      },
+      {
+        "name": "GET /redoc",
+        "status": 200
+      },
+      {
+        "name": "GET /course/",
+        "status": 200
+      },
+      {
+        "name": "GET /pharmacies?city=Кокшетау",
+        "status": 200
+      },
+      {
+        "name": "private path /.env",
+        "status": 404
+      },
+      {
+        "name": "private path /data/.jwt-secret",
+        "status": 404
+      },
+      {
+        "name": "private path /private_data/coursework.json",
+        "status": 404
+      },
+      {
+        "name": "HTML registration",
+        "status": 303
+      },
+      {
+        "name": "OAuth2 password login",
+        "status": 200
+      },
+      {
+        "name": "authenticated buyer profile",
+        "status": 200
+      },
+      {
+        "name": "buyer cannot create category",
+        "status": 403
+      },
+      {
+        "name": "add cart item",
+        "status": 200
+      },
+      {
+        "name": "invalid cart quantity",
+        "status": 422
+      },
+      {
+        "name": "update cart quantity",
+        "status": 200
+      },
+      {
+        "name": "delete cart item",
+        "status": 204
+      },
+      {
+        "name": "re-add item",
+        "status": 200
+      },
+      {
+        "name": "checkout",
+        "status": 201
+      },
+      {
+        "name": "order history",
+        "status": 200
+      },
+      {
+        "name": "HTML order history",
+        "status": 200
+      },
+      {
+        "name": "repeat init preserves user and order",
+        "exit_code": 0
+      },
+      {
+        "name": "HTML logout",
+        "status": 303
+      },
+      {
+        "name": "logged-out cart redirects",
+        "status": 303
+      }
+    ],
+    "external_requests": false,
+    "base_url": "http://127.0.0.1:28332",
+    "initial_products": 24,
+    "training_order_id": 1,
+    "order_history_count": 1,
+    "cart_empty_after_checkout": true,
+    "passed": true
+  },
+  "logs": [
+    {
+      "file": "clean-runtime\\clean_smoke.py",
+      "sha256": "50044480aba38f58377fe5c87a3870d86ee37cf9b0955cfac2ac264b53b1556f"
+    },
+    {
+      "file": "clean-runtime\\install.log",
+      "sha256": "db1db87266f1409d9404f80c046b20380fdb61a3d8a599453ac76967b2afa1e3"
+    },
+    {
+      "file": "clean-runtime\\installed-packages.txt",
+      "sha256": "a2dca93fd975a18c77446029a165710c979d521b7ead1696e027a590eb62e73d"
+    },
+    {
+      "file": "clean-runtime\\pip-check.log",
+      "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+    },
+    {
+      "file": "clean-runtime\\pytest.log",
+      "sha256": "a091a5a0b298a6eb1d9f673b6739a6496c5010e84cb2e6041adadcb1330761ec"
+    },
+    {
+      "file": "clean-runtime\\smoke-result.json",
+      "sha256": "0b20bfdb6e91fd636fa8641040b407c60e0734e431fa7ada34e0c05e72d2c2dc"
+    },
+    {
+      "file": "clean-runtime\\smoke.log",
+      "sha256": "7b9fd9d7f4f956ed587712cf0aded19d1410fd9c0673f9ced2afcb1a8446c7e0"
+    }
+  ],
+  "excluded_external_requests": true,
+  "browser_qa": "Not executed in this clean-runtime check; root independently validates the same UI source.",
+  "initial_attempt": {
+    "path": "C:/Users/ubatora/AppData/Local/Temp/iriy-clean-runtime-2026-11-15-ipa8xu5o",
+    "issue": "Bootstrap accidentally created an additional venv at the app root; pytest collected pip vendor/colorama tests from its visible Lib directory.",
+    "result": "7 unrelated vendor failures, 81 passed, 10 skipped, 17 subtests passed; not counted as acceptance.",
+    "cleanup": "Scoped deletion of that generated venv was automatically rejected; deletion was not bypassed.",
+    "resolution": "Created a second fresh allowlist copy and a correctly nested new .venv; installed and ran ordinary pytest -q again successfully."
+  }
+}

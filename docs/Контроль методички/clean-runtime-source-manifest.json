@@ -1,0 +1,537 @@
+{
+  "source": "C:\\Users\\ubatora\\Desktop\\Курсовая\\Ирий-учебный-сайт",
+  "destination": "C:\\Users\\ubatora\\AppData\\Local\\Temp\\iriy-clean-runtime-final-2026-11-15-docny6eq",
+  "manifest_sha256": "7bec539d20c52fb653a1c7cf8a2b86ac08c2f95168f196665da5bbc4b2260d59",
+  "files": [
+    {
+      "path": ".env.example",
+      "size": 701,
+      "sha256": "5cae9ae8a974ad46587406f74f6e570da4d6aebd8a42d6560741014391d26d27"
+    },
+    {
+      "path": ".gitignore",
+      "size": 267,
+      "sha256": "e63e6d2081e0c2122d9ec34925012091e775a7578b97548676a432e04a6cb318"
+    },
+    {
+      "path": "app/auth.py",
+      "size": 5521,
+      "sha256": "5626f9f630f41b76ea1e2961e864afd589dd9fa40bec9783308026361f43a76b"
+    },
+    {
+      "path": "app/catalog.py",
+      "size": 5176,
+      "sha256": "46f2be87fbf9425a2a4892ba15eb322f28d806b07b0a0fb1221fb46983615c15"
+    },
+    {
+      "path": "app/config.py",
+      "size": 1197,
+      "sha256": "94a2deea24de211ce2146fc5052b79bcc4b119a0dfb9ec1d7e88bb8a9a87ef8a"
+    },
+    {
+      "path": "app/database.py",
+      "size": 746,
+      "sha256": "874ed33fe68506635a14ddd8eb25537ad1631a267f1333a81d0501d958a6b568"
+    },
+    {
+      "path": "app/integrations/__init__.py",
+      "size": 130,
+      "sha256": "b1f15be287a79ca3dc4b1509762b64d40a60a0cc0d57c98104e20cfa8dc0fb1c"
+    },
+    {
+      "path": "app/integrations/assistant.py",
+      "size": 16415,
+      "sha256": "f1bb34efcb17938b5261d5b4866c80d4bb33623116f34c8e56582f83652f0cd5"
+    },
+    {
+      "path": "app/integrations/assistant_prompt.txt",
+      "size": 5223,
+      "sha256": "6d340d93003df4c85f45bc78a255dec0756c14527d37ec6687f6f46ee2d5b664"
+    },
+    {
+      "path": "app/integrations/common.py",
+      "size": 6554,
+      "sha256": "87b24482a651fba429617cdd11299e8110e9c7f904f10324345fbefa27317282"
+    },
+    {
+      "path": "app/integrations/coursework.py",
+      "size": 3294,
+      "sha256": "2c96945434e100c9ba3cfda71f5e28ef35adf6bfe752807aadd1ab95d0868eb5"
+    },
+    {
+      "path": "app/integrations/pharmacies.py",
+      "size": 17107,
+      "sha256": "67071c1df01a440f165439e093d904eea171452e612f50e45b959b1e04c87010"
+    },
+    {
+      "path": "app/integrations/sources.py",
+      "size": 8558,
+      "sha256": "d03a42b7f45d3ae2f85390ba63ecc3632faa86d9329ea09c398d5a780a591b17"
+    },
+    {
+      "path": "app/main.py",
+      "size": 4481,
+      "sha256": "2331648cdc035704848de82f52831aee65112cac2ee87441ecf271d62b50697c"
+    },
+    {
+      "path": "app/models.py",
+      "size": 4240,
+      "sha256": "52e241dc8b63857c50bfed8d63681639418f3c29056f3b20f7e34ae93ade2b39"
+    },
+    {
+      "path": "app/rendering.py",
+      "size": 4525,
+      "sha256": "9c81c85e5e1e462e7779b54851a406c8f5b26fdfb1b0d32d6629e44da9bdd0de"
+    },
+    {
+      "path": "app/routers/api.py",
+      "size": 6338,
+      "sha256": "21e9a0a79f22c1cca7394a1a0cadc7d4bd4dc66c9db7b7f8b68848aed941fee3"
+    },
+    {
+      "path": "app/routers/pages.py",
+      "size": 6937,
+      "sha256": "68c88dba80aea8b542eee90efc86eba8ece04105e38b72f9a0dd2b77bef3f517"
+    },
+    {
+      "path": "app/routers/reference.py",
+      "size": 4551,
+      "sha256": "00d75e9eb3008d9d35d614b9ea36da87877f1eee9b73dd4ccb0ed01689e96e7d"
+    },
+    {
+      "path": "app/routers/study.py",
+      "size": 10372,
+      "sha256": "b2132b61a087f9d6d701e6fb9a9d73859ea69e23136b683b81e98bae2dcb7a63"
+    },
+    {
+      "path": "app/schemas.py",
+      "size": 5760,
+      "sha256": "d11227250d322afaf86106a90637a3ee2414db9d781480c2be0782567380bfff"
+    },
+    {
+      "path": "app/setup.py",
+      "size": 6171,
+      "sha256": "59294928800273822fc6bd119e74b64f2c85ba98552436240158ce2af3a3c100"
+    },
+    {
+      "path": "app/shop.py",
+      "size": 6697,
+      "sha256": "f6d88eaae49a286baeb49b9ac45218df688014e415a16ff4e49c5161c31dd93f"
+    },
+    {
+      "path": "data/imports/catalog-sources.json",
+      "size": 681148,
+      "sha256": "ed8acebcbde79781f7ba955c3780b25a68f5450ef1580705e2aeb7b06ae8ec98"
+    },
+    {
+      "path": "data/imports/catalog.json",
+      "size": 4608790,
+      "sha256": "7072a69aefefff0faf259eb6586cbb79257647d4558b592ac06756c9e48db679"
+    },
+    {
+      "path": "data/imports/kokshetau-user-pharmacies.json",
+      "size": 90935,
+      "sha256": "b13ee114fa78a2fb3ed5dbadebe2c0dbf353fdb396fc0ebc328e0396335cc912"
+    },
+    {
+      "path": "data/imports/pharmacies-cache.json",
+      "size": 313989,
+      "sha256": "c1bcf56c57d34075d509bcc2dccebecf396a227792ce276db86740badeca612d"
+    },
+    {
+      "path": "public/favicon.svg",
+      "size": 715,
+      "sha256": "8a1bee44d84e97535b24e6e79a64e52438fcc4d20e3a36c2397bc1477561fbc3"
+    },
+    {
+      "path": "public/images/hero-medicines-dynamic.png",
+      "size": 2056058,
+      "sha256": "2aec8eb91490601ed9195b2efe0c787c9a538e5ff35e301110b52f0b1b51cac9"
+    },
+    {
+      "path": "public/images/PROVENANCE.md",
+      "size": 990,
+      "sha256": "3a4e508c8f203e9075314f2698864f676f65508d8adbbc780006f3094cf01b5a"
+    },
+    {
+      "path": "public/js/app.js",
+      "size": 31560,
+      "sha256": "d24d9c50db80799353ead4dd23ec5fff96793b679c5e782c40ad700df5b1afd0"
+    },
+    {
+      "path": "public/js/assistant.js",
+      "size": 20601,
+      "sha256": "c108a20de2c3d1f066639afb8e97b591d38e1531b75f02757f98879a6bd98c40"
+    },
+    {
+      "path": "public/js/catalog.js",
+      "size": 5791,
+      "sha256": "61e0e482c67aa3aa669bdf39becff1a76487983ed607ddd0fee84c80bf6b4df5"
+    },
+    {
+      "path": "public/js/details.js",
+      "size": 14533,
+      "sha256": "c6eeb29028b11a7d7b8c1211d1d7b2e56598d52e8e78477be4b06209916fc23b"
+    },
+    {
+      "path": "public/js/dialogs.js",
+      "size": 13650,
+      "sha256": "bf5de5f33d528e2d2bd6267e3b85cec642f7298a9169122811f2feef537d246b"
+    },
+    {
+      "path": "public/js/html.js",
+      "size": 609,
+      "sha256": "8089c8e461ce83cce860def50e8708742228697ac2fbc84c4f072fc842eca113"
+    },
+    {
+      "path": "public/js/i18n.js",
+      "size": 2979,
+      "sha256": "2db67ae4cd19ad177e4b07c675e0b1318cf9816bca14d90c076d7c4dfb1c7120"
+    },
+    {
+      "path": "public/js/icons.js",
+      "size": 16013,
+      "sha256": "448294328d65bdb886f820e5fc4a528e1ef848306942eae91cf185c3f3fff488"
+    },
+    {
+      "path": "public/js/keywords.js",
+      "size": 4950,
+      "sha256": "1900aa33ac09546c0cf1321c449dd5c8e0e99f8ead7ee3279f8580bb26806e67"
+    },
+    {
+      "path": "public/js/medicine-art.js",
+      "size": 13075,
+      "sha256": "e09982542ad3a7aeb6317f68d10cf86ebe521b03a5a62b02c763a68b40a054ce"
+    },
+    {
+      "path": "public/js/pharmacies.js",
+      "size": 23067,
+      "sha256": "f4dc4680e5c715d33baadd9fdb0d089aa26e20ffc2996314dde6de4a37327968"
+    },
+    {
+      "path": "public/js/pharmacy-brands.js",
+      "size": 1883,
+      "sha256": "d4d94b54817b81650fb61e3b2ad56eb9ba5f98580d7024b263e000669f90902e"
+    },
+    {
+      "path": "public/js/pharmacy-data.js",
+      "size": 3166,
+      "sha256": "c3ce8aeeb412c3127741736b7f1421075c703ea7834b4307812ed68226b33079"
+    },
+    {
+      "path": "public/js/utils.js",
+      "size": 3738,
+      "sha256": "9e81a1bc8a74749d07535713628ce1dc1a2d473c349dfd884c2845291eb4bf14"
+    },
+    {
+      "path": "public/locales/en.json",
+      "size": 49599,
+      "sha256": "56bc8785c522a3b348009301a39d2508e1b5fafa95c4c993d8cf2e2f416e95d6"
+    },
+    {
+      "path": "public/locales/kk.json",
+      "size": 63359,
+      "sha256": "86abf2d1d95c1cad09f396a1ca67d1b552f01b9ff8122958be39c466a7fb8521"
+    },
+    {
+      "path": "public/pharmacy-logos/biosfera.svg",
+      "size": 6659,
+      "sha256": "2b1c682645ebed44389b27b961fabe0fb9091e4354c6b0f5cca1469ef933f166"
+    },
+    {
+      "path": "public/pharmacy-logos/europharma.png",
+      "size": 7829,
+      "sha256": "a2f1a849ffd892111d9f0a8bceac7aea71f4367c696fbd4204ecec6499d98248"
+    },
+    {
+      "path": "public/pharmacy-logos/gippokrat.png",
+      "size": 14383,
+      "sha256": "deaa614b3fbc25948fe01f92cf5dc139254e50c809588f5228e253f3a2605606"
+    },
+    {
+      "path": "public/pharmacy-logos/PROVENANCE.md",
+      "size": 1173,
+      "sha256": "46e68744acc51133978fa6200033ad7f6073e6db62998130a975e9c026ee909f"
+    },
+    {
+      "path": "public/pharmacy-logos/rauza.png",
+      "size": 53162,
+      "sha256": "cdd261ee5024f4a57ba27ba9ff03bbcf95fb37f00cb739d792a93e0c90d9a598"
+    },
+    {
+      "path": "public/pharmacy-logos/sadykhan.png",
+      "size": 47067,
+      "sha256": "6bc9b916f82b6356ddf19618737cbb5b5ae941fb4a127688a7d08ab69a210efe"
+    },
+    {
+      "path": "public/robots.txt",
+      "size": 26,
+      "sha256": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1"
+    },
+    {
+      "path": "public/study.css",
+      "size": 6874,
+      "sha256": "5df1413741f5660d40a4a0c8de4b26bae4a692820824ebb3d8a8ec2bd88cdc91"
+    },
+    {
+      "path": "public/style.css",
+      "size": 130401,
+      "sha256": "ca0b7582ad63d2fbfbef9ae2d012766998114e7d8c566ae21b372779d3d22a3e"
+    },
+    {
+      "path": "public/vendor/api-docs/PROVENANCE.md",
+      "size": 296,
+      "sha256": "2dc347006e3e837fabe39e4812bdb36dd073e4f32b4f4f2bd6866f3ca55bc8aa"
+    },
+    {
+      "path": "public/vendor/api-docs/redoc-LICENSE",
+      "size": 1091,
+      "sha256": "d3026d549cf68ab7355bcfa85877bf8f845b3334a7efbfdc63936432fb34ff0e"
+    },
+    {
+      "path": "public/vendor/api-docs/redoc.standalone.js",
+      "size": 1103471,
+      "sha256": "dcaf76612bc4a3fbcc923a8966dee2f6146a5f32e5ce1b6f02dd60cbbf89500b"
+    },
+    {
+      "path": "public/vendor/api-docs/swagger-LICENSE",
+      "size": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "public/vendor/api-docs/swagger-ui-bundle.js",
+      "size": 1732839,
+      "sha256": "e6a898692f2d768e807c3ba4626068a69a2c5dd960dd6c76f3e4d3a3de180af2"
+    },
+    {
+      "path": "public/vendor/api-docs/swagger-ui.css",
+      "size": 187576,
+      "sha256": "c3cfe8248c4b0b89673600fb829924eafbac6de4bc4b2b06f5f5243483074d0a"
+    },
+    {
+      "path": "public/vendor/fonts/manrope-cyrillic-ext-wght-normal.woff2",
+      "size": 2552,
+      "sha256": "de37de877dc17e4577341fa68bb5cb526b53d54cb29721e674208546a3c7849d"
+    },
+    {
+      "path": "public/vendor/fonts/manrope-cyrillic-wght-normal.woff2",
+      "size": 14500,
+      "sha256": "c268b459a9329e59fecf39a17618efd44c71735532048d60b12aab76a8c14914"
+    },
+    {
+      "path": "public/vendor/fonts/manrope-greek-wght-normal.woff2",
+      "size": 9444,
+      "sha256": "2fb2e8cbfd52ae46179a8b6024eb162f1f9c6de3d22d6e3a30d8f395de7220be"
+    },
+    {
+      "path": "public/vendor/fonts/manrope-latin-ext-wght-normal.woff2",
+      "size": 15120,
+      "sha256": "3911b66d9f2e005a4b989223405d0e5032619c668597ba467cc76a23c8fffcfb"
+    },
+    {
+      "path": "public/vendor/fonts/manrope-latin-wght-normal.woff2",
+      "size": 24836,
+      "sha256": "a30ddcd349703aff7464c34bef3fffdff405ee50c113440d7c8693c02d210972"
+    },
+    {
+      "path": "public/vendor/fonts/manrope-vietnamese-wght-normal.woff2",
+      "size": 8520,
+      "sha256": "6bbb044ab420e07edb0a3042d2eb314b85e83a0182e945a15ab3b9092668dfd5"
+    },
+    {
+      "path": "public/vendor/fonts.css",
+      "size": 2187,
+      "sha256": "821e3c0af3e141ea1d05f60fe2a8a94be8eba9355d36a82a4ecabb9de68366b3"
+    },
+    {
+      "path": "public/vendor/fontsource-LICENSE",
+      "size": 1064,
+      "sha256": "994fcaceb7745a4d20a9034362c9f807cca5a5e89c9ee9d4e2195a2a98e28186"
+    },
+    {
+      "path": "public/vendor/images/layers-2x.png",
+      "size": 1259,
+      "sha256": "066daca850d8ffbef007af00b06eac0015728dee279c51f3cb6c716df7c42edf"
+    },
+    {
+      "path": "public/vendor/images/layers.png",
+      "size": 696,
+      "sha256": "1dbbe9d028e292f36fcba8f8b3a28d5e8932754fc2215b9ac69e4cdecf5107c6"
+    },
+    {
+      "path": "public/vendor/images/marker-icon-2x.png",
+      "size": 2464,
+      "sha256": "00179c4c1ee830d3a108412ae0d294f55776cfeb085c60129a39aa6fc4ae2528"
+    },
+    {
+      "path": "public/vendor/images/marker-icon.png",
+      "size": 1466,
+      "sha256": "574c3a5cca85f4114085b6841596d62f00d7c892c7b03f28cbfa301deb1dc437"
+    },
+    {
+      "path": "public/vendor/images/marker-shadow.png",
+      "size": 618,
+      "sha256": "264f5c640339f042dd729062cfc04c17f8ea0f29882b538e3848ed8f10edb4da"
+    },
+    {
+      "path": "public/vendor/leaflet-LICENSE",
+      "size": 1395,
+      "sha256": "53e8dc25862014e4324741ca18fbe3611e11d42ef69f59f86ea8c5389647d4cb"
+    },
+    {
+      "path": "public/vendor/leaflet.css",
+      "size": 14806,
+      "sha256": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6"
+    },
+    {
+      "path": "public/vendor/leaflet.js",
+      "size": 147552,
+      "sha256": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a"
+    },
+    {
+      "path": "public/vendor/lucide-LICENSE",
+      "size": 3208,
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    },
+    {
+      "path": "public/vendor/manrope-LICENSE",
+      "size": 4383,
+      "sha256": "d826ab6583b12c26807d8716a545bdbbb672df04f48608a364ba9efdbe501c30"
+    },
+    {
+      "path": "public/vendor/reset.css",
+      "size": 8230,
+      "sha256": "cb68d714a5f9146c1dfa8a4fb584428603812b30ffd98650345965d15ee32a20"
+    },
+    {
+      "path": "public/vendor/tailwind-LICENSE",
+      "size": 1071,
+      "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+    },
+    {
+      "path": "README.md",
+      "size": 10603,
+      "sha256": "afb1f1f670201503cf94026756badc25a541187ef6a3df0ed1ba205f659fcdfd"
+    },
+    {
+      "path": "requirements-dev.txt",
+      "size": 53,
+      "sha256": "d22f3d46d1b3c8772970806e995075ad11d1c076d19793da34e4c4e9827280a7"
+    },
+    {
+      "path": "requirements.txt",
+      "size": 532,
+      "sha256": "2a5c615e500061fc32d5b7462e635711dcd6b5610c31e3a7797c3fa1c13fce72"
+    },
+    {
+      "path": "templates/base.html",
+      "size": 7045,
+      "sha256": "0ee9fc559fda12213e28401d366b312474fa0a5db89fa6fae3afade25960c04f"
+    },
+    {
+      "path": "templates/catalog.html",
+      "size": 4954,
+      "sha256": "1ff2c3db4b6bcbdb71b10edc04790841f5414f9f9b6ab81c61e1f36f29ecb1a7"
+    },
+    {
+      "path": "templates/home.html",
+      "size": 3188,
+      "sha256": "1c2bf0acc3e673a84289fdecd230168357bab7406d72734b10e3b92c0ac627a5"
+    },
+    {
+      "path": "templates/icons.json",
+      "size": 15639,
+      "sha256": "651ddf3fc7ec680561e91008b2ee193baddcf490c143965e4e0beaef8dc79e8d"
+    },
+    {
+      "path": "templates/macros.html",
+      "size": 4042,
+      "sha256": "744191099d9b9030a48631a6b872e6c023b918939791fb8bb4577f33ca61b098"
+    },
+    {
+      "path": "templates/medicine.html",
+      "size": 2124,
+      "sha256": "43604a5988e5db5debaff39188f5e4997f1baab5e5ba05270d24db66152051e6"
+    },
+    {
+      "path": "templates/pharmacies.html",
+      "size": 2888,
+      "sha256": "0c147fa80a511ee68015bb35adf5a49f4bfd824f102493c6c8a4fcb44a2525bf"
+    },
+    {
+      "path": "templates/study/admin.html",
+      "size": 2763,
+      "sha256": "4b6f5422727552344cf38183c4d86e45bb256d7feb656514665539c0beb34296"
+    },
+    {
+      "path": "templates/study/auth.html",
+      "size": 1556,
+      "sha256": "636c44f1f3811be84c40ef7f9883fc1b6e9d3e50cd1302d5dc45001434f739f4"
+    },
+    {
+      "path": "templates/study/cart.html",
+      "size": 1785,
+      "sha256": "d106c88594fb09ef286c2a3d61be02dee19f3e91ac57996ed330feae821c9115"
+    },
+    {
+      "path": "templates/study/catalog.html",
+      "size": 3126,
+      "sha256": "c29e22d618e3ea18c244d7a0cd953d3e283bddbdd0b5a44a7b1dc715aed0fb2e"
+    },
+    {
+      "path": "templates/study/edit.html",
+      "size": 1378,
+      "sha256": "5caaf7e4d147fcf2c9defc041a8aa2aeb770375487ac41618b44c659445c9344"
+    },
+    {
+      "path": "templates/study/error.html",
+      "size": 510,
+      "sha256": "7cbbe58809185fbb5679aaf0b27575911b4eec791ee7016d189ec141a277abd7"
+    },
+    {
+      "path": "templates/study/layout.html",
+      "size": 1431,
+      "sha256": "7596286d8366acd03c3155ff2cc2c70731e8bf63e4509faac9250f5d564267a7"
+    },
+    {
+      "path": "templates/study/order.html",
+      "size": 996,
+      "sha256": "e98e4eeec9340fc9cd7c0fd396216d5249193ca20ebb6636c057f0617d8d85c8"
+    },
+    {
+      "path": "templates/study/orders.html",
+      "size": 569,
+      "sha256": "167ed7ce562ebed25580cbc19385a9bc2ffffd6bf774089c65291f0517ccedd9"
+    },
+    {
+      "path": "templates/study/product.html",
+      "size": 1551,
+      "sha256": "fa9dbd85b8347a85bfb87754b0b9fc4a7fa103dd090fc13f890bc7b2a4065992"
+    },
+    {
+      "path": "tests/test_core.py",
+      "size": 24233,
+      "sha256": "5ceeb74ae844dcc99d8fe198e49195293294613787d320dd0d4f0137d9403773"
+    },
+    {
+      "path": "tests/test_integrations.py",
+      "size": 22717,
+      "sha256": "5e702409807b2706a6a6ba3ec17a81f44fbbd2cc26a28e9cf7c7c40a2a2bf6d1"
+    },
+    {
+      "path": "tests/test_pages.py",
+      "size": 5320,
+      "sha256": "d9cc679cd42b4dc8f8c206e5fc72c9297a1b012222459117c925e01f76cb009c"
+    },
+    {
+      "path": "ЗАПУСК.cmd",
+      "size": 634,
+      "sha256": "a8be686571e9dac38083958bdd415417f3c09ecfc0612a05143622456992925b"
+    },
+    {
+      "path": "Курс/index.html",
+      "size": 84332,
+      "sha256": "c005ca3674f3f81e011c7a107be0e46b222c621c0d4e7029df59e4f294a46a97"
+    }
+  ]
+}

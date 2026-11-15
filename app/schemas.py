@@ -91,6 +91,8 @@ class UserCreate(InputModel):
     @field_validator("password")
     @classmethod
     def password_bytes(cls, value):
+        if "\x00" in value:
+            raise ValueError("Пароль не должен содержать нулевой символ")
         if len(value.encode("utf-8")) > 72:
             raise ValueError("Пароль должен занимать не более 72 байт UTF-8")
         return value
@@ -104,6 +106,8 @@ class LoginInput(InputModel):
     @field_validator("password")
     @classmethod
     def password_bytes(cls, value):
+        if "\x00" in value:
+            raise ValueError("Пароль не должен содержать нулевой символ")
         if len(value.encode("utf-8")) > 72:
             raise ValueError("Пароль должен занимать не более 72 байт UTF-8")
         return value
@@ -132,6 +136,13 @@ class CartUpdate(InputModel):
 
 class OrderCreate(InputModel):
     confirm_training: Literal[True]
+
+    @field_validator("confirm_training", mode="before")
+    @classmethod
+    def explicit_confirmation(cls, value):
+        if value is not True:
+            raise ValueError("Подтвердите, что заказ является учебным")
+        return value
 
 
 class CartLine(BaseModel):

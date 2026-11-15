@@ -468,6 +468,10 @@
   "Позиция вашей корзины не найдена": "Your cart item was not found",
   "Корзина пуста": "The cart is empty",
   "Ваш учебный заказ не найден": "Your training order was not found",
+  "Учётная запись": "Account",
+  "Личный кабинет": "My account",
+  "Найдено: {0}": "Found: {0}",
+  "Страница {0} из {1}": "Page {0} of {1}",
   "Введите целое количество": "Enter a whole-number quantity",
   "Введите цену от 0 до 1 000 000 тенге с точностью до двух знаков": "Enter a price between 0 and 1,000,000 tenge with up to two decimal places"
 }

@@ -1,0 +1,75 @@
+{
+  "citations_used": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "reference_count": 14,
+  "all_references_cited": true,
+  "external_references_only": true,
+  "source_code_only_appendix": true,
+  "appendix_has_no_tables_or_images": true,
+  "no_planned_repo_claim": true,
+  "no_ISR_group": true,
+  "correct_group_count": 2,
+  "figure_captions": [
+    "Рисунок 1 — ER-диаграмма восьми таблиц SQLite",
+    "Рисунок 2 — Главная страница с кнопками входа и регистрации",
+    "Рисунок 3 — Карта аптек Кокшетау",
+    "Рисунок 4 — Учебный каталог с условными ценами",
+    "Рисунок 5 — Учебная корзина синтетического пользователя",
+    "Рисунок 6 — Результат оформления учебного заказа",
+    "Рисунок 7 — Успешный запрос каталога в Swagger UI",
+    "Рисунок 8 — Ошибка валидации в Swagger UI"
+  ],
+  "table_captions": [
+    "Таблица 1 — Сопоставление функций и принятых решений",
+    "Таблица 2 — Используемые компоненты",
+    "Таблица 3 — Матрица прав",
+    "Таблица 4 — Таблицы и назначение данных",
+    "Таблица 5 — Авторизация и учебный каталог",
+    "Таблица 6 — Корзина и заказы",
+    "Таблица 7 — Справочные маршруты",
+    "Таблица 8 — Группы автоматических проверок",
+    "Таблица 9 — Фактические результаты HTTP-проверки"
+  ],
+  "images": 8,
+  "main_spacing_single": true,
+  "sections": [
+    {
+      "left": 25.011944444444445,
+      "right": 10.00125,
+      "top": 10.00125,
+      "bottom": 10.00125
+    },
+    {
+      "left": 30.00375,
+      "right": 14.993055555555555,
+      "top": 20.0025,
+      "bottom": 20.0025
+    }
+  ],
+  "title_number_hidden": true,
+  "fonts": {
+    "Times New Roman": 34,
+    "null": 456,
+    "Consolas": 183
+  },
+  "appendix_matches_source_ignoring_blank_lines": {
+    "app/models.py": true,
+    "app/schemas.py": true,
+    "app/routers/api.py": true
+  },
+  "sha256": "72b2c75fd825a9f7d8e3efdd3db5d2d8ce9290900688228c8a17fba5ee245ca9"
+}

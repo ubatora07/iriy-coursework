@@ -1,8 +1,9 @@
 """Обычные HTML-формы. Они вызывают те же операции shop, что и REST API."""
 from decimal import Decimal, InvalidOperation
+from typing import Annotated
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Path
 from fastapi.responses import RedirectResponse
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
@@ -13,6 +14,7 @@ from ..database import get_db
 from ..rendering import render
 
 router = APIRouter(prefix="/study", include_in_schema=False)
+RecordId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
 def money(value):
@@ -163,7 +165,7 @@ async def add_item(request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("/cart/items/{identifier}")
-async def update_item(request: Request, identifier: int, db: Session = Depends(get_db)):
+async def update_item(request: Request, identifier: RecordId, db: Session = Depends(get_db)):
     user = auth.page_user(request, db, required=True)
     data = await form_data(request)
     data["quantity"] = integer(data.get("quantity"))
@@ -172,7 +174,7 @@ async def update_item(request: Request, identifier: int, db: Session = Depends(g
 
 
 @router.post("/cart/items/{identifier}/delete")
-async def delete_item(request: Request, identifier: int, db: Session = Depends(get_db)):
+async def delete_item(request: Request, identifier: RecordId, db: Session = Depends(get_db)):
     user = auth.page_user(request, db, required=True)
     await form_data(request)
     shop.delete_cart_item(db, user, identifier)
@@ -196,7 +198,7 @@ def orders(request: Request, db: Session = Depends(get_db)):
 
 
 @router.get("/orders/{identifier}")
-def order(request: Request, identifier: int, db: Session = Depends(get_db)):
+def order(request: Request, identifier: RecordId, db: Session = Depends(get_db)):
     user = auth.page_user(request, db, required=True)
     return page(request, db, "order.html", {"order": shop.order(db, user, identifier)})
 

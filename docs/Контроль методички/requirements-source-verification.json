@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-15",
+  "sha256_current_source_verified": "fca10535ecbcfd1c1155901cb9c37639bdcecc0276acfb4e673c168948189be0",
+  "same_as_previous_source": true,
+  "pages_read": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "paragraphs": 217,
+  "tables": 9,
+  "source_rows_preserved": 103,
+  "scoring_rows_added": 7,
+  "total_control_rows": 110,
+  "application_verification_claimed": false,
+  "template_pages_visually_reviewed": [
+    11,
+    12
+  ]
+}

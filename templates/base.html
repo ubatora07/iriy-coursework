@@ -35,6 +35,15 @@
       <div class="language-picker"><button type="button" class="language-trigger" data-action="language" aria-label="{{ t('Язык интерфейса') }}" aria-haspopup="menu" aria-expanded="false">{{ icon('Globe2', 16) }}<span>{{ {'ru':'RU','kk':'ҚАЗ','en':'EN'}[locale] }}</span>{{ icon('ChevronDown', 11) }}</button></div>
       <span class="header-divider"></span><button class="favorite-nav" data-action="favorites" aria-label="{{ t('Избранное: {0}', favorites|length) }}">{{ icon('Heart', 21) }}<span>{{ t('Избранное') }}</span></button>
     </div>
+    <nav class="header-account-nav" aria-label="{{ t('Учётная запись') }}">
+      {% if user %}
+      <a class="header-account-link" href="/study/orders" aria-label="{{ t('Личный кабинет') }}: {{ user.username }}" title="{{ user.username }}"><span class="header-account-name">{{ user.username }}</span></a>
+      <a class="header-account-primary" href="/study/cart">{{ t('Корзина') }}</a>
+      {% else %}
+      <a class="header-account-link" href="/study/login">{{ t('Войти') }}</a>
+      <a class="header-account-primary" href="/study/register">{{ t('Регистрация') }}</a>
+      {% endif %}
+    </nav>
   </div><nav class="container desktop-nav" aria-label="{{ t('Основная навигация') }}">
     <a href="/#results" data-action="all">{{ icon('Cross', 15) }}{{ t('Все лекарства и товары') }}</a>
     <a href="/?category=vitamins#results" data-category="vitamins">{{ t('Витамины и добавки') }}</a>

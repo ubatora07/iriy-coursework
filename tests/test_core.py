@@ -172,7 +172,8 @@ def test_atomic_order_keeps_price_snapshot_and_ownership(system):
     admin = account(system, "admin_test", admin=True)
     product = first_product(client)
     client.post("/api/study/cart/items", json={"product_id": product["id"], "quantity": 2}, headers=buyer)
-    assert client.post("/api/study/orders", json={"confirm_training": False}, headers=buyer).status_code == 422
+    for confirmation in (False, 1, 1.0, "true"):
+        assert client.post("/api/study/orders", json={"confirm_training": confirmation}, headers=buyer).status_code == 422
     assert client.post("/api/study/orders", json={"confirm_training": True, "total_tiyn": 1}, headers=buyer).status_code == 422
     # Два одновременных оформления не создают два заказа из одной корзины.
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -312,6 +313,42 @@ def test_password_exact_bytes_and_login_rate_limit(system):
     for _ in range(30):
         assert client.post("/api/auth/token", data={"username": "missing", "password": "wrong"}).status_code == 401
     assert client.post("/api/auth/token", data={"username": "missing", "password": "wrong"}).status_code == 429
+
+
+def test_password_with_null_byte_is_a_validation_error(system):
+    """Недопустимый для bcrypt пароль не должен приводить к HTTP 500."""
+    client, factory = system
+    invalid = {"username": "null_test", "password": "valid-pass\x00suffix"}
+    response = client.post("/api/auth/register", json=invalid)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][-1] == "password"
+    assert client.post("/api/auth/token", data=invalid).status_code == 422
+
+    csrf_token = csrf(client, "/study/register")
+    for path in ("/study/register", "/study/login"):
+        response = client.post(path, data={**invalid, "csrf": csrf_token})
+        assert response.status_code == 422
+        assert "нулевой символ" in response.text
+    with factory() as db:
+        assert db.scalar(select(func.count()).select_from(User)) == 0
+
+
+def test_numeric_identifiers_are_validated_before_database_queries(system):
+    """Python int не ограничен, но идентификаторы SQLite — знаковые 64-битные."""
+    client, _ = system
+    buyer = account(system)
+    csrf_token = csrf(client)
+    assert client.post('/study/login', data={
+        'csrf': csrf_token, 'username': 'testbuyer', 'password': 'test-local-password',
+    }, follow_redirects=False).status_code == 303
+    for identifier in (2**63, 10**40, 0, -1):
+        assert client.get(f'/api/study/orders/{identifier}', headers=buyer).status_code == 422
+        assert client.patch(f'/api/study/cart/items/{identifier}', json={'quantity': 1}, headers=buyer).status_code == 422
+        assert client.delete(f'/api/study/cart/items/{identifier}', headers=buyer).status_code == 422
+        assert client.get(f'/study/orders/{identifier}').status_code == 422
+        assert client.post(f'/study/cart/items/{identifier}', data={'csrf': csrf_token, 'quantity': 1}).status_code == 422
+        assert client.post(f'/study/cart/items/{identifier}/delete', data={'csrf': csrf_token}).status_code == 422
+    assert client.get(f'/api/study/orders/{2**63 - 1}', headers=buyer).status_code == 404
 
 
 def test_admin_cli_never_prints_rejected_password(system, monkeypatch):

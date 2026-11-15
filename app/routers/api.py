@@ -1,7 +1,7 @@
 """REST API учебного раздела. Swagger использует отдельный Bearer-токен."""
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response, Query
+from fastapi import APIRouter, Depends, Request, Response, Query, Path
 from fastapi.exceptions import RequestValidationError
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import ValidationError
@@ -15,6 +15,8 @@ router = APIRouter(prefix="/api")
 DB = Annotated[Session, Depends(get_db)]
 Buyer = Annotated[User, Depends(auth.api_user)]
 Admin = Annotated[User, Depends(auth.require_admin)]
+# Ограничение совпадает с диапазоном положительного INTEGER в SQLite.
+RecordId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
 @router.post("/auth/register", response_model=schemas.UserRead, status_code=201, tags=["Авторизация"])
@@ -116,12 +118,12 @@ def add_cart_item(data: schemas.CartAdd, db: DB, user: Buyer):
 
 
 @router.patch("/study/cart/items/{identifier}", response_model=schemas.CartRead, tags=["Учебная корзина"])
-def update_cart_item(identifier: int, data: schemas.CartUpdate, db: DB, user: Buyer):
+def update_cart_item(identifier: RecordId, data: schemas.CartUpdate, db: DB, user: Buyer):
     return shop.update_cart_item(db, user, identifier, data)
 
 
 @router.delete("/study/cart/items/{identifier}", status_code=204, tags=["Учебная корзина"])
-def delete_cart_item(identifier: int, db: DB, user: Buyer):
+def delete_cart_item(identifier: RecordId, db: DB, user: Buyer):
     shop.delete_cart_item(db, user, identifier)
     return Response(status_code=204)
 
@@ -137,5 +139,5 @@ def orders(db: DB, user: Buyer):
 
 
 @router.get("/study/orders/{identifier}", response_model=schemas.OrderRead, tags=["Учебные заказы"])
-def order(identifier: int, db: DB, user: Buyer):
+def order(identifier: RecordId, db: DB, user: Buyer):
     return shop.order(db, user, identifier)

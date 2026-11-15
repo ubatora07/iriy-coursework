@@ -275,7 +275,26 @@ async function changeLanguage(locale) {
     // Общий чат остаётся тем же DOM-узлом и сохраняет сообщения.
     $('.site-header').replaceWith(next.querySelector('.site-header'))
     $('.footer').replaceWith(next.querySelector('.footer'))
-    if (state.page !== 'study') {
+    if (state.page === 'study') {
+      // Переводим и учебные страницы, сохраняя ещё не отправленный ввод.
+      const drafts = [...$('main').querySelectorAll('form')].map(form => ({
+        action: form.getAttribute('action'),
+        fields: [...form.querySelectorAll('input:not([type="hidden"]), textarea, select')].map(field => ({
+          name: field.name, value: field.value, checked: field.checked
+        }))
+      }))
+      $('main').innerHTML = next.querySelector('main').innerHTML
+      for (const form of $('main').querySelectorAll('form')) {
+        const draft = drafts.find(item => item.action === form.getAttribute('action'))
+        if (!draft) continue
+        for (const field of form.querySelectorAll('input:not([type="hidden"]), textarea, select')) {
+          const saved = draft.fields.find(item => item.name === field.name)
+          if (!saved) continue
+          field.value = saved.value
+          if (field.type === 'checkbox' || field.type === 'radio') field.checked = saved.checked
+        }
+      }
+    } else {
       pharmacies?.destroy(); pharmacies = null
       $('main').innerHTML = next.querySelector('main').innerHTML
       cacheMedicines(JSON.parse(next.querySelector('#iriy-state').textContent).items)
