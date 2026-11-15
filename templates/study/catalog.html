@@ -10,12 +10,12 @@
 <div class="study-section-title"><h2>{{ t('Товары') }}</h2><span>{{ t('Найдено: {0}', result.total) }}</span></div>
 <div class="study-grid">
 {% for product in result['items'] %}
-  <article class="study-card">
+  <article class="study-card" id="product-{{ product.id }}">
     <a href="/products/{{ product.id }}" class="study-image" aria-label="{{ product.name }}">{% if image_url(product.snapshot.get('imageUrl')) %}<img src="{{ image_url(product.snapshot.get('imageUrl')) }}" alt="{{ product.name }}" loading="lazy">{% else %}{{ icon('Cross', 50) }}{% endif %}</a>
     <h3><a href="/products/{{ product.id }}">{{ product.name }}</a></h3>
     <p class="study-description">{{ product.description }}</p><strong class="study-price">{{ money(product.price_tiyn) }}</strong><small>{{ t('Условная цена') }}</small>
     <div class="study-card-actions"><a class="study-secondary" href="/products/{{ product.id }}">{{ t('Подробнее') }}</a>
-    {% if user %}<form action="/cart/items" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="product_id" value="{{ product.id }}"><input type="hidden" name="quantity" value="1"><button class="study-button">{{ t('В корзину') }}</button></form>{% else %}<a class="study-button" href="/login?next={{ ('/products/' + product.id)|urlencode }}">{{ t('В корзину') }}</a>{% endif %}</div>
+    {% if user %}<form action="/cart/items" method="post" data-cart-add><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="product_id" value="{{ product.id }}"><input type="hidden" name="quantity" value="1"><button class="study-button">{{ t('В корзину') }}</button></form>{% else %}<a class="study-button" href="/login?next={{ ('/products/' + product.id)|urlencode }}">{{ t('В корзину') }}</a>{% endif %}</div>
   </article>
 {% else %}<p class="study-empty">{{ t('Ничего не найдено. Попробуйте изменить фильтры.') }}</p>{% endfor %}
 </div>

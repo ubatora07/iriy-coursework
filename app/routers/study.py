@@ -4,17 +4,65 @@ from typing import Annotated
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Path
-from fastapi.responses import RedirectResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.routing import APIRoute
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .. import auth, schemas, shop
 from ..config import ACCESS_COOKIE
 from ..database import get_db
 from ..rendering import render
 
-router = APIRouter(prefix="/study", include_in_schema=False)
-canonical_router = APIRouter(include_in_schema=False)
+def json_cart_request(request):
+    """JSON нужен только при явном Accept у существующей операции корзины."""
+    path = auth.canonical_page_path(request.url.path)
+    if request.method != "POST" or not (path == "/cart/items" or path.startswith("/cart/items/")):
+        return False
+    for media in request.headers.get("accept", "").split(","):
+        parts = [part.strip().lower() for part in media.split(";")]
+        if parts[0] != "application/json":
+            continue
+        try:
+            quality = next((float(part[2:]) for part in parts[1:] if part.startswith("q=")), 1)
+        except ValueError:
+            continue
+        if 0 < quality <= 1:
+            return True
+    return False
+
+
+def validation_message(error):
+    return "; ".join(" / ".join(str(key) for key in item["loc"]) + ": " + item["msg"]
+                     for item in error.errors())
+
+
+class CartNegotiationRoute(APIRoute):
+    """AJAX получает ошибки JSON, включая Pydantic-параметры до обработчика."""
+    def get_route_handler(self):
+        handler = super().get_route_handler()
+
+        async def negotiated(request):
+            if not json_cart_request(request):
+                return await handler(request)
+            try:
+                return await handler(request)
+            except RequestValidationError as error:
+                return JSONResponse({"detail": validation_message(error)}, status_code=422)
+            except StarletteHTTPException as error:
+                if error.status_code in (303, 401):
+                    return JSONResponse({"detail": "Войдите в аккаунт заново",
+                                         "loginUrl": "/login?" + urlencode({"next": "/cart"})},
+                                        status_code=401)
+                return JSONResponse({"detail": error.detail}, status_code=error.status_code,
+                                    headers=error.headers)
+        return negotiated
+
+
+router = APIRouter(prefix="/study", include_in_schema=False, route_class=CartNegotiationRoute)
+canonical_router = APIRouter(include_in_schema=False, route_class=CartNegotiationRoute)
 RecordId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
@@ -43,8 +91,7 @@ def validate(model, data):
     try:
         return model.model_validate(data)
     except ValidationError as error:
-        messages = [" / ".join(str(key) for key in item["loc"]) + ": " + item["msg"] for item in error.errors()]
-        raise HTTPException(422, "; ".join(messages)) from error
+        raise HTTPException(422, validation_message(error)) from error
 
 
 async def form_data(request):
@@ -77,6 +124,12 @@ def tiyn(value):
 def product_form(data):
     data["price_tiyn"] = tiyn(data.pop("price", ""))
     return validate(schemas.ProductCreate, data)
+
+
+def product_draft(data):
+    """Возвращаем только поля редактора с пределами для повторного показа."""
+    return {name: str(data.get(name, ""))[:limit] for name, limit in
+            (("name", 500), ("description", 6000), ("category_id", 60), ("price", 32))}
 
 
 def return_path(value=None):
@@ -191,7 +244,7 @@ async def add_item(request: Request, db: Session = Depends(get_db)):
     data = await form_data(request)
     data["quantity"] = integer(data.get("quantity", 1))
     shop.add_cart_item(db, user, validate(schemas.CartAdd, data))
-    return redirect("/cart")
+    return cart_response(request, db, user)
 
 
 @router.post("/cart/items/{identifier}")
@@ -200,7 +253,7 @@ async def update_item(request: Request, identifier: RecordId, db: Session = Depe
     data = await form_data(request)
     data["quantity"] = integer(data.get("quantity"))
     shop.update_cart_item(db, user, identifier, validate(schemas.CartUpdate, data))
-    return redirect("/cart")
+    return cart_response(request, db, user)
 
 
 @router.post("/cart/items/{identifier}/delete")
@@ -208,7 +261,24 @@ async def delete_item(request: Request, identifier: RecordId, db: Session = Depe
     user = auth.page_user(request, db, required=True)
     await form_data(request)
     shop.delete_cart_item(db, user, identifier)
-    return redirect("/cart")
+    return cart_response(request, db, user)
+
+
+def cart_response(request, db, user):
+    if not json_cart_request(request):
+        return redirect("/cart")
+    cart = schemas.CartRead.model_validate(shop.cart(db, user))
+    # Схема проверяет весь ответ, а браузеру нужны только строки и рассчитанные суммы.
+    payload = cart.model_dump(mode="json", include={
+        "items": {"__all__": {"id": True, "quantity": True, "subtotal_tiyn": True,
+                              "product": {"id", "name", "price_tiyn"}}},
+        "total_tiyn": True,
+    })
+    csrf = auth.csrf_for_page(request)
+    response = JSONResponse({"ok": True, "cartCount": sum(item.quantity for item in cart.items),
+                             "cart": payload, "csrf": csrf})
+    auth.set_csrf_cookie(response, csrf)
+    return response
 
 
 @router.post("/orders")
@@ -256,14 +326,31 @@ def edit_product(request: Request, identifier: str, db: Session = Depends(get_db
 @router.post("/admin/products")
 async def create_product(request: Request, db: Session = Depends(get_db)):
     auth.page_user(request, db, required=True, admin=True)
-    shop.create_product(db, product_form(await form_data(request)))
+    data = await form_data(request)
+    draft = product_draft(data)
+    try:
+        shop.create_product(db, product_form(data))
+    except HTTPException as error:
+        if error.status_code not in (422, 409):
+            raise
+        return page(request, db, "edit.html", {"product": None, "study_categories": shop.categories(db),
+                    "form_values": draft, "error": error.detail}, error.status_code)
     return redirect("/admin")
 
 
 @router.post("/admin/products/{identifier}")
 async def save_product(request: Request, identifier: str, db: Session = Depends(get_db)):
     auth.page_user(request, db, required=True, admin=True)
-    shop.update_product(db, identifier, product_form(await form_data(request)))
+    data = await form_data(request)
+    original = shop.product(db, identifier)
+    draft = product_draft(data)
+    try:
+        shop.update_product(db, identifier, product_form(data))
+    except HTTPException as error:
+        if error.status_code not in (422, 409):
+            raise
+        return page(request, db, "edit.html", {"product": original, "study_categories": shop.categories(db),
+                    "form_values": draft, "error": error.detail}, error.status_code)
     return redirect("/admin")
 
 

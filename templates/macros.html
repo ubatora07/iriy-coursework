@@ -3,6 +3,10 @@
 <a class="brand" href="/" data-action="home" aria-label="{{ t('Ирий аптеки Казахстана — на главную') }}"><span class="brand-mark" aria-hidden="true">{{ icon('Cross', 25, 'stroke-width="2.6"') }}<i></i></span><span class="brand-copy"><span>{{ t('Ирий') }}</span><small>{{ t('аптеки Казахстана') }}</small></span></a>
 {%- endmacro %}
 
+{% macro quantity(value=1, identifier='product-quantity') -%}
+<div class="quantity-control" data-quantity-control><button type="button" data-quantity-step="-1" aria-label="{{ t('Уменьшить количество') }}" {% if value <= 1 %}disabled{% endif %}>−</button><input id="{{ identifier }}" name="quantity" type="number" value="{{ value }}" min="1" max="99" inputmode="numeric" required><button type="button" data-quantity-step="1" aria-label="{{ t('Увеличить количество') }}" {% if value >= 99 %}disabled{% endif %}>+</button></div>
+{%- endmacro %}
+
 {% macro card(medicine) -%}
 {% set favorite = medicine.id in favorites %}
 {% set product = shop_products.get(medicine.id) %}

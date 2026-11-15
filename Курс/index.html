@@ -272,6 +272,8 @@ import { h, icon, medicineImage } from &#x27;./utils.js&#x27;
 import { createDialogs } from &#x27;./dialogs.js&#x27;
 import { createPharmacies } from &#x27;./pharmacies.js&#x27;
 import { createAssistant } from &#x27;./assistant.js&#x27;
+import { createCartActions } from &#x27;./cart-actions.js&#x27;
+import { enhanceForms } from &#x27;./forms.js&#x27;
 
 const $ = selector =&gt; document.querySelector(selector)
 const languages = [{ id: &#x27;ru&#x27;, label: &#x27;Русский&#x27;, short: &#x27;RU&#x27; }, { id: &#x27;kk&#x27;, label: &#x27;Қазақша&#x27;, short: &#x27;ҚАЗ&#x27; }, { id: &#x27;en&#x27;, label: &#x27;English&#x27;, short: &#x27;EN&#x27; }]
@@ -281,9 +283,7 @@ function readFavorites() { try { const items = JSON.parse(saved(&#x27;iriy.favor
 const initial = JSON.parse(document.querySelector(&#x27;#iriy-state&#x27;).textContent)
 const state = {
   medicines: initial.items || [], catalogState: &#x27;ready&#x27;, query: initial.query || &#x27;&#x27;, category: initial.category || &#x27;all&#x27;, sort: initial.sort || &#x27;source&#x27;, prescription: initial.prescription || &#x27;all&#x27;,
-  photosOnly: initial.photosOnly || false, favoritesOnly: initial.favoritesOnly || false, favorites: readFavorites(), visible: 24, pageNumber: initial.pageNumber || 1,
-  city: initial.city,
-  location: null, geoState: &#x27;Определяем местоположение…&#x27;, pharmacyMedicine: initial.pharmacyMedicine,</code></pre>
+  photosOnly: initial.photosOnly || false, favoritesOnly: initial.favoritesOnly || false, favorites: readFavorites(), visible: 24, pageNumber: initial.pageNumber || 1,</code></pre>
 <h2>Практика</h2><p>Добавьте средство в избранное, обновите страницу и найдите ключ iriy.favorites.v1 в Application → Local Storage. Не удаляйте все данные браузера.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>ID сохраняется после обновления. Если браузер запрещает хранилище, сайт продолжает работать, но сохранение между посещениями недоступно.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>

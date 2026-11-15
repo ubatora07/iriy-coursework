@@ -10,6 +10,8 @@ import { h, icon, medicineImage } from './utils.js'
 import { createDialogs } from './dialogs.js'
 import { createPharmacies } from './pharmacies.js'
 import { createAssistant } from './assistant.js'
+import { createCartActions } from './cart-actions.js'
+import { enhanceForms } from './forms.js'
 
 const $ = selector => document.querySelector(selector)
 const languages = [{ id: 'ru', label: 'Русский', short: 'RU' }, { id: 'kk', label: 'Қазақша', short: 'ҚАЗ' }, { id: 'en', label: 'English', short: 'EN' }]
@@ -32,6 +34,7 @@ const isFavorite = medicine => state.favorites.includes(medicine.id)
 const commerce = { products: initial.shopProducts || {}, csrf: initial.csrf,
   userRole: initial.userRole, cartCount: initial.cartCount || 0,
   section: initial.commerceSection }
+let commerceRevision = 0, latestCart = null
 const dialogs = createDialogs({ onFavorite: toggleFavorite, onFind: openMap, isFavorite,
   getCommerce: () => commerce })
 let pharmacies, assistant, toastTimer, searchActive = -1, searchFocused = false, shelfObserver
@@ -46,6 +49,29 @@ function updateCommerce(data) {
     input.value = commerce.csrf || ''
   })
 }
+
+function syncCartCount() {
+  document.querySelectorAll('[data-cart-count]').forEach(node => {
+    node.textContent = String(commerce.cartCount)
+    node.hidden = !commerce.cartCount
+  })
+  document.querySelectorAll('[data-cart-summary]').forEach(node => {
+    node.textContent = t('Товаров: {0}', commerce.cartCount)
+  })
+  document.querySelectorAll('.header-account-nav a[href="/cart"], .primary-site-nav a[href="/cart"], .commerce-cart-shortcut').forEach(link => {
+    link.setAttribute('aria-label', t('Корзина, товаров: {0}', commerce.cartCount))
+  })
+}
+const cartActions = createCartActions({
+  getCommerce: () => commerce,
+  onCartChanged: data => {
+    commerceRevision += 1
+    latestCart = data
+    updateCommerce(data); renderNavigation(); syncCartCount()
+  },
+  notify: message => toast(message),
+})
+const forms = enhanceForms()
 
 // Replacing an HTML template must not send keyboard focus back to the body.
 function keepFocus(...roots) {
@@ -106,6 +132,7 @@ function watchShelves() {
 }
 async function renderCatalog(append = false) {
   if (!$('#results')) { location.href = '/?' + queryParams(); return }
+  const requestCartRevision = commerceRevision
   catalogRequest?.abort()
   const controller = new AbortController()
   catalogRequest = controller
@@ -118,7 +145,7 @@ async function renderCatalog(append = false) {
     if (controller.signal.aborted) return
     const result = documentFragment.querySelector('#results')
     const data = JSON.parse(result.querySelector('.catalog-data').textContent)
-    updateCommerce(data)
+    updateCommerce(requestCartRevision === commerceRevision ? data : { ...data, cartCount: commerce.cartCount })
     if (append && $('#results .medicine-grid')) {
       const grid = $('#results .medicine-grid')
       const nextGrid = result.querySelector('.medicine-grid')
@@ -134,7 +161,8 @@ async function renderCatalog(append = false) {
       $('#results').innerHTML = result.innerHTML
     }
     cacheMedicines(data.items)
-    syncFavorites(); watchShelves(); renderNavigation(); restoreFocus()
+    syncFavorites(); watchShelves(); renderNavigation(); syncCartCount(); restoreFocus()
+    if (requestCartRevision !== commerceRevision && latestCart) cartActions.reconcile(latestCart)
     if (state.page === 'home') history.replaceState({}, '', '/?' + queryParams() + '#results')
   } catch (error) {
     if (error.name !== 'AbortError') toast(t('Не удалось загрузить каталог'))
@@ -205,7 +233,7 @@ function renderNavigation() {
     { action: 'assistant-page', glyph: 'MessageCircle', label: 'Помощник', active: state.page === 'assistant' },
   ].map(({ action, href, glyph, label, active, badge }) => {
     const tag = href ? 'a' : 'button'
-    return `<${tag} ${href ? `href="${href}"` : `type="button" data-action="${action}"`} class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''}><span>${icon(glyph, 21)}${badge ? `<b>${badge}</b>` : ''}</span>${text(label)}</${tag}>`
+      return `<${tag} ${href ? `href="${href}"` : `type="button" data-action="${action}"`} class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''}><span>${icon(glyph, 21)}${badge ? `<b data-cart-count>${badge}</b>` : ''}</span>${text(label)}</${tag}>`
   }).join('')
   restoreFocus()
 }
@@ -305,12 +333,13 @@ async function changeLanguage(locale) {
     setCookie('iriy_locale', locale)
     const url = new URL(location.href)
     url.searchParams.set('lang', locale)
+    const requestCartRevision = commerceRevision
     const response = await fetch(url)
     if (!response.ok) throw new Error('translation')
     const next = new DOMParser().parseFromString(await response.text(), 'text/html')
     if (getLocale() !== locale) return
     const nextState = JSON.parse(next.querySelector('#iriy-state').textContent)
-    updateCommerce(nextState)
+    updateCommerce(requestCartRevision === commerceRevision ? nextState : { ...nextState, cartCount: commerce.cartCount })
     // Общий чат остаётся тем же DOM-узлом и сохраняет сообщения.
     $('.site-header').replaceWith(next.querySelector('.site-header'))
     $('.footer').replaceWith(next.querySelector('.footer'))
@@ -339,7 +368,8 @@ async function changeLanguage(locale) {
       cacheMedicines(nextState.items)
       mountPharmacies(); watchShelves()
     }
-    bindSearch(); renderLanguage(); renderPage(); syncFavorites()
+    bindSearch(); renderLanguage(); renderPage(); syncFavorites(); syncCartCount(); cartActions.refresh(); forms.refresh()
+    if (requestCartRevision !== commerceRevision && latestCart) cartActions.reconcile(latestCart)
     assistant.refresh(); dialogs.refresh()
     history.replaceState({}, '', url)
     $('.language-trigger').focus({ preventScroll: true })
@@ -357,7 +387,7 @@ function bindSearch() {
     catalogRequest?.abort()
     suggestionRequest?.abort()
     clearTimeout(searchTimer)
-    searchTimer = setTimeout(() => { renderCatalog(); fetchSuggestions() }, 180)
+    searchTimer = setTimeout(() => { if (state.page === 'home') renderCatalog(); fetchSuggestions() }, 180)
     renderSuggestions()
   })
   input.addEventListener('focus', () => { searchFocused = true; renderSuggestions() })
@@ -407,7 +437,7 @@ document.addEventListener('click', event => {
     case 'more': state.pageNumber += 1; renderCatalog(true); break
     case 'reset': reset(); break
     case 'reload-catalog': void renderCatalog(); break
-    case 'clear-search': state.query = ''; state.pageNumber = 1; $('#medicine-search').value = ''; searchActive = -1; renderCatalog(); renderSuggestions(); $('#medicine-search').focus(); break
+    case 'clear-search': state.query = ''; state.pageNumber = 1; $('#medicine-search').value = ''; searchActive = -1; suggestionRequest?.abort(); suggestionItems = []; if (state.page === 'home') renderCatalog(); renderSuggestions(); $('#medicine-search').focus(); break
     case 'search-all': search(); $('#medicine-search').blur(); break
     case 'favorites': state.favoritesOnly = state.page === 'home' ? !state.favoritesOnly : true; Object.assign(state, { query: '', category: 'all', prescription: 'all', photosOnly: false, visible: 24, pageNumber: 1 }); $('#medicine-search').value = ''; renderCatalog(); resultsScroll(); break
     case 'chat': if (state.chatOpen) closeChat(); else { state.chatOpen = true; renderPage(); $('.chat-close')?.focus({ preventScroll: true }) }; break
@@ -447,7 +477,7 @@ assistant = createAssistant($('#iriy-assistant-widget'), {
   onFind: medicine => { openMap(medicine); if (desktop()) closeChat() }, onClose: closeChat,
   isFavorite, getMedicines: () => state.medicines, getCatalogState: () => state.catalogState,
 })
-renderPage(); void fetchCatalog(); locate()
+renderPage(); syncCartCount(); void fetchCatalog(); locate()
 if (!migrated) {
   save('iriy.ssr-preferences.v1', '1')
   if (cities.includes(oldCity) && oldCity !== state.city) {

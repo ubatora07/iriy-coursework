@@ -5,11 +5,11 @@
   <p>{{ t('Аккаунт покупателя сохраняет корзину и историю ваших заказов.') }}</p>
   {% if next_path|default('/catalog') != '/catalog' %}<p class="commerce-auth-return">{{ t('После входа вы вернётесь к выбранному действию.') }}</p>{% endif %}
   {% if error %}<p role="alert" class="study-error">{{ error }}</p>{% endif %}
-  <form action="{{ '/register' if register else '/login' }}" method="post" class="study-form">
+  <form action="{{ '/register' if register else '/login' }}" method="post" class="study-form" data-submit-once data-submitting-label="{{ t('Создаём аккаунт…') if register else t('Входим…') }}">
     <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ next_path|default('/catalog') }}">
     <div class="commerce-field"><label for="account-username">{{ t('Логин') }}</label><input id="account-username" name="username" value="{{ username_value|default('') }}" minlength="{{ 3 if register else 1 }}" maxlength="80" autocomplete="username" {% if register %}pattern="[a-zA-Z0-9_.@\-]+"{% endif %} required></div>
     {% if register %}<small>{{ t('Латинские буквы, цифры и символы _ . @ -') }}</small>{% endif %}
-    <div class="commerce-field"><label for="account-password">{{ t('Пароль') }}</label><input id="account-password" name="password" type="password" minlength="{{ 8 if register else 1 }}" maxlength="72" autocomplete="{{ 'new-password' if register else 'current-password' }}" required></div>
+    <div class="commerce-field"><label for="account-password">{{ t('Пароль') }}</label><div class="password-control"><input id="account-password" name="password" type="password" minlength="{{ 8 if register else 1 }}" maxlength="72" autocomplete="{{ 'new-password' if register else 'current-password' }}" required><button type="button" data-password-toggle aria-controls="account-password" aria-pressed="false">{{ t('Показать пароль') }}</button></div></div>
     {% if register %}<small>{{ t('Не менее 8 символов, не более 72 байт UTF-8.') }}</small>{% endif %}
     <button class="study-button">{{ t('Создать аккаунт') if register else t('Войти') }}</button>
   </form>
