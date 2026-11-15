@@ -1,0 +1,141 @@
+{
+  "docx": {
+    "path": "C:\\Users\\ubatora\\Desktop\\Курсовая\\Ирий-учебный-сайт\\docs\\Курсовая 38 FastAPI.docx",
+    "sha256": "74679795999ccefe93d187b33d2a3b691a0b63d9a29c4b58d257306870d886cb",
+    "word_pages": 48,
+    "word_toc_updated": true,
+    "native_word_render_count": 48,
+    "native_word_render_dimensions": [
+      1191,
+      1684
+    ],
+    "render_source": "original DOCX opened read-only in Microsoft Word; Page.EnhMetaFileBits; Win32 PlayEnhMetaFile",
+    "pdf_created": false,
+    "page_ranges": {
+      "front_matter": [
+        1,
+        3
+      ],
+      "main_including_conclusion": [
+        4,
+        36
+      ],
+      "references": [
+        37,
+        37
+      ],
+      "appendix": [
+        38,
+        48
+      ]
+    },
+    "toc": [
+      "ВВЕДЕНИЕ\t4",
+      "1 ОБЗОР ПРЕДМЕТНОЙ ОБЛАСТИ И ТЕХНОЛОГИЙ\t5",
+      "1.1 Пользовательские задачи и границы сервиса\t5",
+      "1.2 Аналоги и используемые подходы\t5",
+      "1.3 Выбор серверных технологий\t6",
+      "1.4 Достоверность и ограничения исходных данных\t7",
+      "2 ПРОЕКТИРОВАНИЕ ПРИЛОЖЕНИЯ\t8",
+      "2.1 Архитектура и обработка запроса\t8",
+      "2.2 Роли и права доступа\t9",
+      "2.3 Сущности и связи базы данных\t10",
+      "2.4 Ограничения целостности и денежные значения\t11",
+      "2.5 Контракт REST API\t12",
+      "2.6 HTML-страницы и состояния интерфейса\t14",
+      "3 РЕАЛИЗАЦИЯ\t14",
+      "3.1 Структура проекта и запуск\t14",
+      "3.2 ORM-модели и жизненный цикл сессии\t16",
+      "3.3 Входные схемы и валидация\t17",
+      "3.4 Регистрация и аутентификация\t18",
+      "3.5 Формы и защита изменения состояния\t19",
+      "3.6 Поиск и CRUD учебного каталога\t20",
+      "3.7 Корзина и транзакция оформления\t22",
+      "3.8 Справочные интеграции и помощник\t23",
+      "3.9 Скачивание документа и публичные ресурсы\t24",
+      "4 ТЕСТИРОВАНИЕ\t25",
+      "4.1 Условия и состав проверки\t25",
+      "4.2 Регистрация и получение доступа через Swagger UI\t26",
+      "4.3 Пагинация и учебный заказ\t26",
+      "4.4 Ошибка валидации 422\t27",
+      "4.5 Проверка интерфейса и интеграций\t28",
+      "4.6 Воспроизводимость и пределы проверки\t35",
+      "ЗАКЛЮЧЕНИЕ\t36",
+      "СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ\t37",
+      "ПРИЛОЖЕНИЕ А ИСХОДНЫЙ КОД\t38"
+    ],
+    "render_hashes": {
+      "page-01.png": "8d546f3eca07178001f68376d3ee3de230bb5a4327ac69e21f83aa7cffe5aac0",
+      "page-02.png": "17d7586de09c21a51e6b6ce414cb63def5c7bec6db190dfaa17dd989c608cab6",
+      "page-03.png": "da145803df5a42ad4d17e28760e4222d2b35bde4ecfd04cd1edf808d82cb09f1",
+      "page-04.png": "e2ff87e38e9965d8963268e84f90cc31e69dfa7db2b3e11fd056c0cce8bf2211",
+      "page-05.png": "447d715ade54c7930493532f6fa0a80ef4eb3f1dbe0530d321b764047facd2bc",
+      "page-06.png": "d1e306e39ab33cdb919c49af3f11e46a84c6f2f40d788949bb0caf2bde8f65c5",
+      "page-07.png": "9b4d6089f7a0917337d6d5250a0d08e77ef931e3ad5ff856a1964ed569ee47b2",
+      "page-08.png": "ce580b5556ef180d20992541a7be5786920b002065473e95efedb873120d0ae7",
+      "page-09.png": "dfb867eba09b7a8e9da979a3c48bf54e61c98b7511bf9b92ec53fcb7a0214fe1",
+      "page-10.png": "2c7a8d91a4a1e57bc183ecaf1f04f76cda9af83edf6259c97ed3e5257b02ae49",
+      "page-11.png": "189aa75f0f9c9803179837c6a572b578baaf4fbab0966dcfe2c53c1d6bccbf03",
+      "page-12.png": "470997d80344e1e4b4faf1eae4f191715a6098a227a1391e2f5bdf786716e82f",
+      "page-13.png": "0130fda1246ed036fca7880cb67563a2e8eb38c9cc6029c7bc4ae9caee00f384",
+      "page-14.png": "2e6f8e87c055e1b98021edb071d33fad1d972fae7f079d7e90a480decb15d879",
+      "page-15.png": "12706f923d1986b318d643803bef94f4699bad93762d5bfff6444a00000e534e",
+      "page-16.png": "b9fe18a952644488b8f4ae04a910f37292d85786982b1b3641d2f8ad67a4fd24",
+      "page-17.png": "2ffd846e4982506a994d37f37de14f89207fb712ced94009363b564b753cf30f",
+      "page-18.png": "08a2f9104ecaf41ea00f67eb6a35dca5a4020c620f21654a5d3c3c5e8136283b",
+      "page-19.png": "1840d16cc3ea7c32f1cb5690e265890d33043cd77d0827bd44276b9951337771",
+      "page-20.png": "65bf6959ca789d87f43a01e3d9713723b1ba0cb2f67f2d1272f20b7af9f3e5fd",
+      "page-21.png": "30437ed66b43f61f0383ec3c12d80dc8df364840ac7f3919ba767a5815e61e15",
+      "page-22.png": "b42c6d81dec0b9aa27f30b39dddee3041b60c8b1599379de40d67735a670e65e",
+      "page-23.png": "cc54792cfab3367927130363ad231e2641b56b83fc1b9e6156b75e4e72e791a6",
+      "page-24.png": "ea14ded7391d20d18643550dc627e3cb61a570ad144ee09ae4f257d89330cbd2",
+      "page-25.png": "10a96eb9e9ac29221d066d026333cc8888ca006559e3ab168cc157b19d598cb7",
+      "page-26.png": "0aea09cec0f63631808dc75d47f6a3ee337afd537099fcae5e826876c5fd7b10",
+      "page-27.png": "147e90feb43a83bf5d9d7b9121ab2f4c749de16d92ed3c70e6192c10d4778ffd",
+      "page-28.png": "708cd164829729d77be2bba2ef2f0a920908e4cbc3b1c54d1832fd3750f79661",
+      "page-29.png": "cadb9e821e630ab606cdb1f0a1eaaee6e0079057ebabe136f18c93eccf295bed",
+      "page-30.png": "450bbb54111ca43efc90d7f4391b3ad5398ad1b930803fae520f5d4b3d2cbdab",
+      "page-31.png": "11a5fb36ebce83df39dbce441ab51e5c1fd8b9962ba3b8ccca2af2f53f250db8",
+      "page-32.png": "6adde6ed6f286b12c6da392415fdb3e31dcd5a112aba71baef0bd1b272559c7a",
+      "page-33.png": "ee2d7bf92ba7895a949dc9707c8164db4d81b6795c5be50de42b837f6c219f09",
+      "page-34.png": "9a2d368e947d9e2c1b3644c7d36693339470fafc460e82d1ec8990ba9eaf0d2f",
+      "page-35.png": "98a7411d7ff61f24ede689e6a7bfbb2bc4c5bb1eb86930294df98aebd8a265d1",
+      "page-36.png": "e1a307920bed0ff42cbe58e9c58b7a44ad24b059ebdf32eaa1831d5a1b0029af",
+      "page-37.png": "2cbb122766c037364bff7e96e19a83f69ff527b6cb7884b12070094db99b2b94",
+      "page-38.png": "baa69a21baf03817099fb041f3c36bf1a9509f7d1776935f03eb5aa167756f2a",
+      "page-39.png": "74af0e8a25273afc120315c0578badfd527e46e7bff2ccd782cdd480d7a1ac37",
+      "page-40.png": "7c6b219dc5138d86d95ad00f8ec9e9bb33b5fd1c033dcea86d773959163bcf6e",
+      "page-41.png": "4bd84c7df46d140d182b5fd833e3dbc00e165a2f924ca46eebec033fbb2ec015",
+      "page-42.png": "b5a1ee6241f27f53093ac273e603e8f2779d4e33107192cb59ab12554c7d4c61",
+      "page-43.png": "cb5f3c352de7cb8cf34667347bfbbbb67c1d475cc737dd3ab740f537e73b85ef",
+      "page-44.png": "533295a5a97c0044ff27080d5efb08810d8cccedcc9667c13fa6626ad52ea732",
+      "page-45.png": "f7f6473a5ce42b598c07914134af5b12a616648f241dbab1f701d2415068f5f4",
+      "page-46.png": "23f1854ca6b035bf6054def12ff928f5197129110942456a32a0ca92aaa7aac0",
+      "page-47.png": "6faa0ca6fb8baa801bb38289ae9a06f6befc6739c7d42fd6c407436d21951eea",
+      "page-48.png": "7c8c3e04f9141663625b1de79e3af5d1447353d7551ed0355d4c1850a23bdecf"
+    }
+  },
+  "pptx": {
+    "path": "C:\\Users\\ubatora\\Desktop\\Курсовая\\Ирий-учебный-сайт\\docs\\Презентация защиты.pptx",
+    "sha256": "289edcfc84d1085838dffa6fc46cfaca900c7cc881ca4f19a38039a73e558b46",
+    "slides": 8,
+    "all_final_slides_rendered": true,
+    "all_final_slides_visually_reviewed": true,
+    "native_powerpoint_opening_verified": false
+  },
+  "verification": {
+    "tests": 54,
+    "subtests": 17,
+    "full_test_wall_seconds": 53.15,
+    "test_evidence": "root docs/usability-2026-11-15/pytest.log",
+    "local_visual_pages_1_24_reviewed": true,
+    "independent_visual_pages_25_48": true,
+    "all_48_native_word_pages_visually_reviewed": true,
+    "native_page_45_wrap_check": {
+      "last_character_y": 464.25,
+      "next_paragraph_start_y": 478.5,
+      "overlap": false
+    },
+    "native_emf_font_rasterization_limitation": "Heavy text and unusual two-digit footer glyphs; original font weights and PAGE fields preserved"
+  }
+}

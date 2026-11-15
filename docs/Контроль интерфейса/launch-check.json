@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "scope": "standalone launch smoke; not pytest",
+  "host": "127.0.0.1",
+  "preferred_port": 35003,
+  "selected_port": 35004,
+  "selected_next_free": true,
+  "selected_socket_reserved": true,
+  "occupied_listener_still_responds": true
+}

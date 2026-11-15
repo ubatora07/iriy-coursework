@@ -1,0 +1,18 @@
+[
+    {
+        "Text":  "        data = schemas.LoginInput(username=form.username, password=form.password)\r",
+        "StartPage":  45,
+        "EndPage":  45,
+        "StartY":  450,
+        "LastCharY":  464.25,
+        "Lines":  2
+    },
+    {
+        "Text":  "    except ValidationError as error:\r",
+        "StartPage":  45,
+        "EndPage":  45,
+        "StartY":  478.5,
+        "LastCharY":  478.5,
+        "Lines":  1
+    }
+]

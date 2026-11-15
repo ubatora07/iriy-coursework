@@ -1,0 +1,69 @@
+{
+  "front_matter_text_preserved": true,
+  "page_geometry_preserved": true,
+  "table_count_preserved": true,
+  "references_unchanged": true,
+  "references_external_only": true,
+  "all_references_cited": true,
+  "citations": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "appendix_source_matches_ignoring_blank_lines": {
+    "app/models.py": true,
+    "app/schemas.py": true,
+    "app/routers/api.py": true
+  },
+  "appendix_return_path_present": true,
+  "appendix_only_code_style": true,
+  "appendix_has_no_tables_or_images": true,
+  "old_user_routes_removed": true,
+  "figure_numbers_sequential": true,
+  "figure_captions": [
+    "Рисунок 1 — ER-диаграмма восьми таблиц SQLite",
+    "Рисунок 2 — Главная страница с общей навигацией и кнопками входа",
+    "Рисунок 3 — Условная цена и добавление в корзину в описании лекарства",
+    "Рисунок 4 — Карта аптек Кокшетау",
+    "Рисунок 5 — Каталог товаров с условными ценами",
+    "Рисунок 6 — Корзина синтетического пользователя",
+    "Рисунок 7 — Результат оформления учебного заказа",
+    "Рисунок 8 — Личный кабинет покупателя с историей заказов",
+    "Рисунок 9 — Управление товарами и категориями администратором",
+    "Рисунок 10 — Успешный запрос каталога в Swagger UI",
+    "Рисунок 11 — Ошибка валидации в Swagger UI"
+  ],
+  "images": 11,
+  "sha256": "74679795999ccefe93d187b33d2a3b691a0b63d9a29c4b58d257306870d886cb",
+  "presentation": {
+    "slides": 8,
+    "notes": 8,
+    "changed_package_parts": [
+      "ppt/slides/slide1.xml",
+      "ppt/media/image.jpeg",
+      "ppt/notesSlides/notesSlide1.xml",
+      "ppt/slides/slide2.xml",
+      "ppt/media/image2.jpeg",
+      "ppt/notesSlides/notesSlide2.xml",
+      "ppt/notesSlides/notesSlide5.xml",
+      "ppt/slides/slide6.xml",
+      "ppt/media/image3.jpeg",
+      "ppt/notesSlides/notesSlide6.xml",
+      "ppt/slides/slide8.xml",
+      "ppt/notesSlides/notesSlide8.xml"
+    ],
+    "unintended_package_changes": false,
+    "sha256": "289edcfc84d1085838dffa6fc46cfaca900c7cc881ca4f19a38039a73e558b46"
+  }
+}

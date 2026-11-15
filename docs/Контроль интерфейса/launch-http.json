@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "preferred_port": 4180,
+  "app_launch_http": [
+    {
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "path": "/docs",
+      "status": 200
+    },
+    {
+      "path": "/redoc",
+      "status": 200
+    }
+  ],
+  "database": "isolated QA"
+}

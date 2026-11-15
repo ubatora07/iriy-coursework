@@ -1,0 +1,137 @@
+{
+  "status": "PASS",
+  "artifact_kind": "preliminary source ZIP",
+  "source_archive": "C:\\Users\\ubatora\\Desktop\\Курсовая\\Ирий-учебный-сайт\\docs\\Ирий-исходники.zip",
+  "source_zip_sha256": "4dc87a652f902d7d125733c2967d0df56f917ae6351b953666cc29b98a6f36ce",
+  "source_zip_bytes": 19666202,
+  "archive_entries": 158,
+  "manifest_files_verified": 157,
+  "crc": "PASS",
+  "manifest_sha256": "PASS",
+  "extracted_sha256": "PASS",
+  "forbidden_paths": [],
+  "extraction_path": "C:\\Users\\ubatora\\Desktop\\Курсовая\\docs\\usability-2026-11-15\\clean-archive-runtime",
+  "git_bundle": {
+    "status": "PASS",
+    "commit": "1e0bb144ff288255d96c6c838461693dea6e5281",
+    "heads": [
+      "1e0bb144ff288255d96c6c838461693dea6e5281 refs/heads/codex/fastapi-coursework",
+      "f22850653c39e7ec9874bded1f9ab20768b79a76 refs/remotes/origin/codex/fastapi-coursework",
+      "1e0bb144ff288255d96c6c838461693dea6e5281 HEAD"
+    ],
+    "verify_output": "The bundle contains these 3 refs:\n1e0bb144ff288255d96c6c838461693dea6e5281 refs/heads/codex/fastapi-coursework\nf22850653c39e7ec9874bded1f9ab20768b79a76 refs/remotes/origin/codex/fastapi-coursework\n1e0bb144ff288255d96c6c838461693dea6e5281 HEAD\nThe bundle records a complete history.\nThe bundle uses this hash algorithm: sha1\nC:/Users/ubatora/Desktop/Курсовая/docs/usability-2026-11-15/clean-archive-runtime/docs/История Git.bundle is okay"
+  },
+  "runtime": {
+    "status": "PASS",
+    "base_url": "http://127.0.0.1:4183",
+    "launch_module": "app.launch",
+    "python_environment": "Existing original app/.venv reused",
+    "working_directory": "C:\\Users\\ubatora\\Desktop\\Курсовая\\docs\\usability-2026-11-15\\clean-archive-runtime",
+    "database": "C:\\Users\\ubatora\\Desktop\\Курсовая\\docs\\usability-2026-11-15\\clean-archive-runtime\\data\\archive-review.sqlite3",
+    "environment": {
+      "JWT_SECRET_KEY": "synthetic test value; omitted",
+      "OPENAI_API_KEY": "empty",
+      "IRII_DATABASE_URL": "separate SQLite inside extraction"
+    },
+    "http_request_count": 10,
+    "checks": [
+      {
+        "path": "/?city=%D0%9A%D0%BE%D0%BA%D1%88%D0%B5%D1%82%D0%B0%D1%83",
+        "status": 200,
+        "expected": 200,
+        "seconds": 0.921
+      },
+      {
+        "path": "/catalog",
+        "status": 200,
+        "expected": 200,
+        "seconds": 0.047
+      },
+      {
+        "path": "/login?next=%2Fcart",
+        "status": 200,
+        "expected": 200,
+        "seconds": 0.031
+      },
+      {
+        "path": "/register?next=%2Fcart",
+        "status": 200,
+        "expected": 200,
+        "seconds": 0.016
+      },
+      {
+        "path": "/account",
+        "status": 303,
+        "expected": 303,
+        "seconds": 0.0
+      },
+      {
+        "path": "/docs",
+        "status": 200,
+        "expected": 200,
+        "seconds": 0.016
+      },
+      {
+        "path": "/redoc",
+        "status": 200,
+        "expected": 200,
+        "seconds": 0.0
+      },
+      {
+        "path": "/openapi.json",
+        "status": 200,
+        "expected": 200,
+        "seconds": 0.047
+      },
+      {
+        "path": "/.env",
+        "status": 404,
+        "expected": 404,
+        "seconds": 0.0
+      },
+      {
+        "path": "/locales/kk.json?v=df790aee483628496aea",
+        "status": 200,
+        "expected": 200,
+        "seconds": 0.078
+      }
+    ],
+    "city": "Кокшетау",
+    "canonical_navigation": [
+      "/",
+      "/?favorites=",
+      "/account",
+      "/cart",
+      "/catalog",
+      "/pharmacies"
+    ],
+    "guest_header_links": [
+      "/login",
+      "/register"
+    ],
+    "module_import_map_count": 15,
+    "shared_asset_revision_query": "v=df790aee483628496aea",
+    "locale_assets": {
+      "en": "/locales/en.json?v=df790aee483628496aea",
+      "kk": "/locales/kk.json?v=df790aee483628496aea"
+    },
+    "catalog_product_links_on_page": 12,
+    "shutdown": "PASS: write_stdin Ctrl+C; Application shutdown complete; Finished server process 23172",
+    "port_closed_after_shutdown": true,
+    "database_counts": {
+      "cart_items": 0,
+      "medicines": 7041,
+      "order_items": 0,
+      "orders": 0,
+      "pharmacies": 760,
+      "training_categories": 6,
+      "training_products": 24,
+      "users": 0
+    },
+    "manifest_files_unchanged_after_runtime": 157,
+    "no_env_or_signing_key_file_created": true,
+    "tty_shell_exit_code": 1,
+    "tty_shell_exit_note": "Ctrl+C ended the PTY shell with code 1; Uvicorn logged clean application shutdown."
+  },
+  "limits": "Existing Python environment reused; final documentation-only packaging is pending."
+}
