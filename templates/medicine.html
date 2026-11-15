@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% from 'macros.html' import purchase with context %}
 {% block content %}
 <section class="medicine-document" aria-labelledby="medicine-title">
   <a href="/" class="text-link">{{ icon('ArrowLeft',15) }}{{ t('Все товары') }}</a>
@@ -6,6 +7,7 @@
     <div class="medicine-image tone-{{ medicine.tone }}">{% if image_url(medicine.imageUrl) %}<img class="medicine-photo" src="{{ image_url(medicine.imageUrl) }}" alt="{{ medicine.name }}" width="260" height="200" data-medicine-image="{{ medicine.id }}" style="object-fit:contain;width:100%;height:100%">{% else %}<span data-art="{{ medicine.id }}">{{ icon('Package',68) }}</span>{% endif %}</div>
     <div><h1 id="medicine-title" translate="no">{{ medicine.name }}</h1><p>{{ medicine.subtitle }}</p><p>{{ medicine.manufacturer }}</p><dl><dt>{{ t('Действующее вещество') }}</dt><dd>{{ medicine.ingredient or t('Не указано в источнике') }}</dd><dt>{{ t('Условия отпуска') }}</dt><dd>{{ t('По рецепту') if medicine.rx == true else t('Без рецепта') if medicine.rx == false else t('Не уточнено') }}</dd></dl><p>{{ t('Цены и наличие уточняйте в аптеке.') }}</p><a href="/pharmacies?medicine={{ medicine.id }}" class="primary-button" data-find="{{ medicine.id }}">{{ t('Найти аптеку') }}</a> <button class="secondary-button" data-open="{{ medicine.id }}">{{ t('О средстве') }}</button></div>
   </div>
+  {{ purchase(medicine) }}
   {% if medicine.description %}<h2>{{ t('Описание') }}</h2><p>{{ medicine.description }}</p>{% endif %}
   <p><a class="text-link" href="{{ medicine.sourceUrl }}" target="_blank" rel="noreferrer">{{ t('Источник') }}: {{ medicine.sourceName or 'Europharma' }} ↗</a></p>
   {% if medicine.instructionUrl %}<p><a class="text-link" href="{{ medicine.instructionUrl }}" target="_blank" rel="noreferrer">{{ t('Инструкция') }} ↗</a></p>{% endif %}

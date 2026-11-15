@@ -2,6 +2,7 @@
 import re
 from datetime import datetime
 from typing import Literal
+from urllib.parse import unquote, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -110,6 +111,30 @@ class LoginInput(InputModel):
             raise ValueError("Пароль не должен содержать нулевой символ")
         if len(value.encode("utf-8")) > 72:
             raise ValueError("Пароль должен занимать не более 72 байт UTF-8")
+        return value
+
+
+class ReturnPath(InputModel):
+    """Адрес возвращения после входа всегда остаётся внутри страниц сайта."""
+    next: str = Field(default="/account", min_length=1, max_length=2048, strict=True)
+
+    @field_validator("next")
+    @classmethod
+    def local_page(cls, value):
+        decoded = value
+        for _ in range(3):
+            decoded = unquote(decoded)
+        if (not decoded.startswith("/") or decoded.startswith("//") or "\\" in decoded
+                or any(ord(char) < 32 or ord(char) == 127 for char in decoded)):
+            raise ValueError("Адрес перехода должен вести на страницу этого сайта")
+        parsed = urlsplit(decoded)
+        path = parsed.path
+        if parsed.scheme or parsed.netloc:
+            raise ValueError("Адрес перехода должен вести на страницу этого сайта")
+        allowed = ("/", "/catalog", "/cart", "/orders", "/account", "/admin", "/pharmacies", "/study", "/study/")
+        prefixes = ("/products/", "/medicine/", "/orders/", "/admin/", "/study/products/", "/study/cart", "/study/orders", "/study/admin", "/study/account")
+        if path not in allowed and not path.startswith(prefixes):
+            raise ValueError("Укажите существующий раздел сайта для перехода")
         return value
 
 

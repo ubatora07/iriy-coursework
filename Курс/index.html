@@ -171,21 +171,21 @@
 )
 app.include_router(api.router)
 app.include_router(study.router)
+app.include_router(study.canonical_router)
 app.include_router(reference.router)
 app.include_router(pages.router)
 
 
-@app.get(&#x27;/docs&#x27;, include_in_schema=False)
-def swagger():
-    from fastapi.openapi.docs import get_swagger_ui_html
-    return get_swagger_ui_html(
-        openapi_url=&#x27;/openapi.json&#x27;, title=&#x27;Ирий — Swagger API&#x27;,
-        swagger_js_url=&#x27;/vendor/api-docs/swagger-ui-bundle.js&#x27;,
-        swagger_css_url=&#x27;/vendor/api-docs/swagger-ui.css&#x27;,
-        swagger_favicon_url=&#x27;/favicon.svg&#x27;,
-    )
-</code></pre>
-<h2>Практика</h2><p>Запустите сайт, откройте /, затем /study и /docs. Остановите сервер Ctrl+C и обновите страницу.</p>
+@app.middleware(&#x27;http&#x27;)
+async def revalidate_own_assets(request, call_next):
+    response = await call_next(request)
+    if own_asset_path(request.url.path) and response.status_code in (200, 206, 304):
+        response.headers[&#x27;Cache-Control&#x27;] = &#x27;no-cache, must-revalidate&#x27;
+    return response
+
+
+@app.get(&#x27;/docs&#x27;, include_in_schema=False)</code></pre>
+<h2>Практика</h2><p>Запустите сайт, откройте /, затем /catalog, /register и /docs. На главной найдите «Войти» и «Регистрация» в шапке; на телефоне — «Каталог», «Корзина» и «Кабинет» в нижнем меню. Остановите сервер Ctrl+C и обновите страницу.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Во время работы сервера страницы открываются; после остановки браузер сообщает об отсутствии соединения. Сам HTML-курс продолжает открываться с диска.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-2" aria-labelledby="lesson-2-title">
@@ -205,19 +205,19 @@ def swagger():
   &lt;link rel=&quot;icon&quot; href=&quot;/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
   &lt;link rel=&quot;stylesheet&quot; href=&quot;/vendor/fonts.css&quot;&gt;
   &lt;link rel=&quot;stylesheet&quot; href=&quot;/vendor/reset.css&quot;&gt;
-  &lt;link rel=&quot;stylesheet&quot; href=&quot;/style.css&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;{{ static_url(&#x27;/style.css&#x27;) }}&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;{{ static_url(&#x27;/static/commerce.css&#x27;) }}&quot;&gt;
   &lt;link rel=&quot;stylesheet&quot; href=&quot;/vendor/leaflet.css&quot;&gt;
   {% block head %}{% endblock %}
   {% block styles %}{% endblock %}
   &lt;script src=&quot;/vendor/leaflet.js&quot; defer&gt;&lt;/script&gt;
-  &lt;script type=&quot;module&quot; src=&quot;/js/app.js&quot;&gt;&lt;/script&gt;
+  &lt;script type=&quot;importmap&quot;&gt;{{ import_map|tojson }}&lt;/script&gt;
+  &lt;script type=&quot;module&quot; src=&quot;{{ static_url(&#x27;/js/app.js&#x27;) }}&quot;&gt;&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
 {% from &#x27;macros.html&#x27; import brand with context %}
 &lt;div id=&quot;root&quot;&gt;&lt;div class=&quot;app-shell&quot; data-page=&quot;{{ page }}&quot;&gt;
-  &lt;a class=&quot;skip-link&quot; href=&quot;/#results&quot; data-action=&quot;skip&quot;&gt;{{ t(&#x27;Перейти к лекарствам&#x27;) }}&lt;/a&gt;
-  &lt;header class=&quot;site-header&quot;&gt;&lt;div class=&quot;container header-inner&quot;&gt;
-    {{ brand() }}</code></pre>
+  &lt;a class=&quot;skip-link&quot; href=&quot;/#results&quot; data-action=&quot;skip&quot;&gt;{{ t(&#x27;Перейти к лекарствам&#x27;) }}&lt;/a&gt;</code></pre>
 <h2>Практика</h2><p>Откройте исходный код страницы браузером и найдите название лекарства. Измените небольшой текст в шаблоне, обновите страницу и верните текст.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Изменяется содержание, оформление остаётся прежним. Не вводите пользовательский текст через отключение HTML-экранирования.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
@@ -317,13 +317,13 @@ RecordId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 @router.post(&quot;/auth/register&quot;, response_model=schemas.UserRead, status_code=201, tags=[&quot;Авторизация&quot;])
 def register(data: schemas.UserCreate, request: Request, db: DB):
     auth.limit_login(request)</code></pre>
-<h2>Практика</h2><p>Откройте F12 → Network, обновите каталог и откройте один запрос. Найдите метод, статус и ответ. Сравните /study и /api/study/products.</p>
+<h2>Практика</h2><p>Откройте F12 → Network, обновите каталог и откройте один запрос. Найдите метод, статус и ответ. Сравните /catalog и /api/study/products.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Первый адрес возвращает HTML, второй — структурированные данные. 200 означает успешное чтение, но само по себе не доказывает правильность содержимого.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-6" aria-labelledby="lesson-6-title">
 <p class="lesson-number">Урок 06 из 18</p><h1 id="lesson-6-title" tabindex="-1">FastAPI маршруты и зависимости</h1>
 <p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
-<div class="lesson-body"><h2>Что происходит</h2><p>Декоратор над функцией задаёт маршрут. Параметры пути, строки запроса и тела поступают в функцию после проверки. Depends передаёт общую зависимость: например, сессию БД или текущего пользователя. Это позволяет один раз написать получение пользователя и применять его в нескольких маршрутах.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>Декоратор над функцией задаёт маршрут. Параметры пути, строки запроса и тела поступают в функцию после проверки. Depends передаёт общую зависимость: например, сессию БД или текущего пользователя. Это позволяет один раз написать получение пользователя и применять его в нескольких маршрутах.</p><p>У REST API общий префикс /api: путь /study/categories в декораторе ниже становится /api/study/categories. Пользовательские HTML-страницы открываются по /catalog, /cart, /account и /admin. Старые /study-адреса страниц сохранены для закладок и используют те же обработчики.</p>
 <div class="callout"><strong>Путь действия</strong><p>URL и метод → подходящий декоратор → зависимости → функция → ответ.</p></div>
 <h2>Где читать код</h2><p><code>app/routers/api.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
 <pre><code>@router.get(&quot;/users/me&quot;, response_model=schemas.UserRead, tags=[&quot;Авторизация&quot;])
@@ -482,13 +482,13 @@ class ProductRead(BaseModel):
         matches_name = all(token in text for token in tokens)
         matches_topic = item[&quot;id&quot;] in keyword_ids and item.get(&quot;rx&quot;) is not True and all(token in text for token in remaining)
         if tokens and not (matches_name or matches_topic):</code></pre>
-<h2>Практика</h2><p>Проверьте Парацетамол, затем насморк. В учебном разделе перейдите на вторую страницу и смените категорию.</p>
+<h2>Практика</h2><p>Проверьте Парацетамол, затем насморк. Откройте /catalog, перейдите на вторую страницу и смените категорию.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Название и симптом дают релевантные данные; страницы различаются; смена фильтра не оставляет пользователя на несуществующей странице.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-11" aria-labelledby="lesson-11-title">
 <p class="lesson-number">Урок 11 из 18</p><h1 id="lesson-11-title" tabindex="-1">Учебные копии и условные цены</h1>
 <p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
-<div class="lesson-body"><h2>Что происходит</h2><p>В учебный каталог копируются 24 записи: по четыре из шести категорий. У копии собственный ID и снимок исходных полей. Цену назначает учебное наполнение, она не получена от аптеки. source_medicine_id показывает происхождение карточки и не подтверждает продажу. Повторная инициализация не восстанавливает удалённые администратором товары.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>При первом наполнении в каталог товаров /catalog копируются 24 записи: по четыре из шести категорий. У копии собственный ID и снимок исходных полей. Цену назначает учебное наполнение, она не получена от аптеки. source_medicine_id показывает происхождение карточки и позволяет интерфейсу найти существующий товар для корзины. В справочной карточке и описании такого средства видны условная цена и «В корзину» либо «Войти и добавить». Отсутствие связи обозначено в описании сообщением и ссылкой на каталог товаров. Это не подтверждает продажу или наличие в реальной аптеке. Повторная инициализация не восстанавливает удалённые администратором товары.</p>
 <div class="callout"><strong>Путь действия</strong><p>Первое наполнение → копия исходной карточки → самостоятельная TrainingProduct → учебные действия.</p></div>
 <h2>Где читать код</h2><p><code>app/setup.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
 <pre><code>def seed_training(db):
@@ -516,7 +516,7 @@ def initialize_database():
         if first_start:
             if not db.scalar(select(func.count()).select_from(TrainingCategory)):</code></pre>
 <h2>Практика</h2><p>Откройте одно средство в справочнике и его учебную копию. Сравните ID, подписи, цену и источник.</p>
-<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Только учебная копия имеет условную цену и действие корзины. Настоящий справочник предлагает уточнять стоимость и наличие в аптеке.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Корзина содержит только TrainingProduct. Справочная карточка показывает действие существующей учебной копии, если такая связь есть; это не делает Medicine товаром корзины. Настоящие стоимость и наличие уточняют в аптеке.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-12" aria-labelledby="lesson-12-title">
 <p class="lesson-number">Урок 12 из 18</p><h1 id="lesson-12-title" tabindex="-1">Пароль JWT и вход пользователя</h1>
@@ -557,13 +557,7 @@ def user_from_token(db, token):
 <div class="lesson-body"><h2>Что происходит</h2><p>CRUD — Create, Read, Update, Delete. Покупатель читает каталог и управляет своей корзиной, администратор меняет учебные товары и категории. Ограничение проверяется сервером на каждом запросе. Скрытая кнопка сама по себе не защищает API. Администратор создаётся локальной командой с вводом пароля без отображения.</p>
 <div class="callout"><strong>Путь действия</strong><p>Изменяющий API-запрос → проверка JWT → проверка роли → проверка Pydantic → изменение БД.</p></div>
 <h2>Где читать код</h2><p><code>app/auth.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
-<pre><code>def require_admin(user: User = Depends(api_user)):
-    if user.role != &quot;admin&quot;:
-        raise HTTPException(403, &quot;Доступно только администратору&quot;)
-    return user
-
-
-def page_user(request, db, required=False, admin=False):
+<pre><code>def page_user(request, db, required=False, admin=False):
     token = request.cookies.get(ACCESS_COOKIE)
     user = None
     if token:
@@ -572,7 +566,10 @@ def page_user(request, db, required=False, admin=False):
         except HTTPException:
             pass
     if not user and required:
-        raise HTTPException(303, headers={&quot;Location&quot;: &quot;/study/login&quot;})
+        destination = canonical_page_path(request.url.path)
+        if request.method not in (&quot;GET&quot;, &quot;HEAD&quot;):
+            destination = &quot;/cart&quot; if &quot;/cart&quot; in destination else &quot;/account&quot;
+        raise HTTPException(303, headers={&quot;Location&quot;: &quot;/login?&quot; + urlencode({&quot;next&quot;: destination})})
     if admin and (not user or user.role != &quot;admin&quot;):
         raise HTTPException(403, &quot;Доступно только администратору&quot;)
     return user
@@ -580,8 +577,11 @@ def page_user(request, db, required=False, admin=False):
 
 def set_login_cookie(response, user):
     response.set_cookie(ACCESS_COOKIE, access_token(user), httponly=True, samesite=&quot;lax&quot;, secure=COOKIE_SECURE,
-                        max_age=ACCESS_MINUTES * 60, path=&quot;/&quot;)</code></pre>
-<h2>Практика</h2><p>Войдите покупателем и попробуйте административный маршрут. Затем создайте администратора командой из README и повторите действие.</p>
+                        max_age=ACCESS_MINUTES * 60, path=&quot;/&quot;)
+
+
+def logout(db, user):</code></pre>
+<h2>Практика</h2><p>Зарегистрируйтесь через /register и откройте /account: там видна роль «Покупатель», корзина и история. Попробуйте /admin — сервер должен отказать. Затем создайте администратора командой из README, войдите заново и откройте «Управление каталогом».</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Покупатель получает отказ, администратор выполняет операцию. Непустая категория не удаляется, пока её товары не перенесены или удалены.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-14" aria-labelledby="lesson-14-title">
@@ -614,7 +614,7 @@ def update_cart_item(db, user, identifier, data):
     cart_item(db, user, identifier).quantity = data.quantity
     commit(db)
     return cart(db, user)</code></pre>
-<h2>Практика</h2><p>Добавьте товар, измените количество на 2, обновите страницу, затем удалите позицию.</p>
+<h2>Практика</h2><p>На главной откройте описание «Декатилен №20 табл». Гость нажимает «Войти и добавить», затем входит или переходит по ссылке «Зарегистрироваться». После входа открывается /products/{id}: нажмите «В корзину». Сам вход ничего не добавляет. На /cart измените количество на 2, сохраните, обновите страницу, затем удалите позицию.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Количество сохраняется в БД, сумма меняется по условной цене, удалённая позиция исчезает. Избранное настоящего справочника при этом не меняется.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-15" aria-labelledby="lesson-15-title">
@@ -647,7 +647,7 @@ def update_cart_item(db, user, identifier, data):
         return order
     except Exception:
         db.rollback()</code></pre>
-<h2>Практика</h2><p>Оформите учебный заказ. Затем администратором измените цену товара и снова откройте прежний заказ.</p>
+<h2>Практика</h2><p>На /cart подтвердите учебный характер заказа и оформите его. В /account откройте «Мои заказы», затем детали /orders/{id}. После изменения цены товара администратором снова откройте прежний заказ.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Историческая цена не меняется. Заказ не отправляется реальной аптеке, деньги не списываются. Пустую корзину оформить нельзя.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-16" aria-labelledby="lesson-16-title">
@@ -746,7 +746,7 @@ from app.routers import api, study
 
 
 @pytest.fixture</code></pre>
-<h2>Практика</h2><p>Пройдите демонстрацию за 5–7 минут. На каждом шаге найдите обработчик, схему и таблицу. Запустите pytest по README.</p>
+<h2>Практика</h2><p>Пройдите демонстрацию за 5–7 минут: главная → описание связанного средства → вход или регистрация → карточка товара → корзина → заказ → личный кабинет и история → Swagger. Покажите отдельно управление каталогом под администратором и отказ покупателю. На каждом шаге найдите обработчик, схему и таблицу. Запустите pytest по README.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Вы можете объяснить путь запроса и границы данных. Укажите библиотеки и помощь инструментов честно. Статус соответствия определяется проверенными требованиями; преподаватель и сроки в бланке заполняются по реальным данным.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section></div>
 <div class="lesson-bottom" id="controls" hidden>

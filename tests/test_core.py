@@ -35,6 +35,7 @@ def system(tmp_path, monkeypatch):
     application = FastAPI()
     application.include_router(api.router)
     application.include_router(study.router)
+    application.include_router(study.canonical_router)
     def session():
         with factory() as db:
             yield db

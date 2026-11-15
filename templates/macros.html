@@ -5,7 +5,8 @@
 
 {% macro card(medicine) -%}
 {% set favorite = medicine.id in favorites %}
-<article class="medicine-card tone-{{ medicine.tone }}">
+{% set product = shop_products.get(medicine.id) %}
+<article class="medicine-card tone-{{ medicine.tone }}{% if product %} has-order{% endif %}">
   <div class="medicine-image">
     <a class="art-button" href="/medicine/{{ medicine.id }}" data-open="{{ medicine.id }}" title="{{ t('О средстве: {0}', medicine.name) }}">
       {% if image_url(medicine.imageUrl) %}<img class="medicine-photo" src="{{ image_url(medicine.imageUrl) }}" alt="{{ t('{0}: упаковка', medicine.name) }}" width="260" height="200" loading="lazy" decoding="async" data-medicine-image="{{ medicine.id }}" data-hero="false" style="display:block;object-fit:contain;width:100%;height:100%">
@@ -18,11 +19,23 @@
     <a class="medicine-name" href="/medicine/{{ medicine.id }}" translate="no" data-open="{{ medicine.id }}">{{ medicine.name }}</a>
     {% if medicine.subtitle %}<p class="medicine-subtitle">{{ medicine.subtitle }}</p>{% endif %}
     <span class="medicine-manufacturer">{{ medicine.manufacturer or t('Производитель — в карточке источника') }}</span>
-    <p class="price-unavailable">{{ t('Цену и наличие') }}<br>{{ t('уточняйте в аптеке') }}</p>
+    {% if product %}{{ purchase(medicine, true) }}{% else %}<p class="price-unavailable">{{ t('Цену и наличие') }}<br>{{ t('уточняйте в аптеке') }}</p>{% endif %}
     <a class="compare-button" href="/medicine/{{ medicine.id }}" data-open="{{ medicine.id }}">{{ t('О средстве') }}{{ icon('ArrowUpRight', 17) }}</a>
     <a class="card-find" href="/pharmacies?medicine={{ medicine.id }}" data-find="{{ medicine.id }}">{{ icon('MapPin', 13) }}{{ t('Найти аптеку') }}</a>
   </div>
 </article>
+{%- endmacro %}
+
+{% macro purchase(medicine, compact=false) -%}
+{% set product = shop_products.get(medicine.id) %}
+{% if product %}
+<section class="{% if compact %}card-purchase{% else %}medicine-purchase-panel{% endif %}" aria-label="{{ t('Учебный заказ') }}">
+  <div><span class="purchase-label">{{ t('Условная цена') }}</span><strong class="purchase-price">{{ money(product.price_tiyn) }}</strong>{% if product.name != medicine.name %}<a class="purchase-name" href="/products/{{ product.id }}">{{ product.name }}</a>{% endif %}{% if not compact %}<p>{{ t('Цена и наличие в реальной аптеке уточняются отдельно.') }}</p>{% endif %}</div>
+  {% if user %}<form action="/cart/items" method="post" data-cart-add><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="product_id" value="{{ product.id }}"><input type="hidden" name="quantity" value="1"><button type="submit" class="primary-button">{{ icon('ShoppingCart',18) }}{{ t('В корзину') }}</button></form>{% else %}<a class="primary-button" href="/login?next={{ ('/products/' ~ product.id)|urlencode }}">{{ icon('ShoppingCart',18) }}{{ t('Войти и добавить') }}</a>{% endif %}
+</section>
+{% elif not compact %}
+<section class="medicine-purchase-panel purchase-unavailable"><div><strong>{{ t('Учебный заказ') }}</strong><p>{{ t('Для этого средства учебный заказ не предусмотрен') }}</p></div><a class="secondary-button" href="/catalog">{{ t('Выбрать товар для заказа') }}{{ icon('ArrowUpRight',17) }}</a></section>
+{% endif %}
 {%- endmacro %}
 
 {% macro shelf(group) -%}

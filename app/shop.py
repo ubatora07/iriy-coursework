@@ -7,7 +7,25 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
 from .auth import hash_password
+from . import auth
 from .models import CartItem, Order, OrderItem, TrainingCategory, TrainingProduct, User
+
+
+def site_context(request, db):
+    """Общая навигация и связь справочной карточки с существующим товаром для заказа."""
+    user = auth.page_user(request, db)
+    cart_count = 0
+    order_count = 0
+    if user:
+        cart_count = db.scalar(select(func.coalesce(func.sum(CartItem.quantity), 0)).where(CartItem.user_id == user.id))
+        order_count = db.scalar(select(func.count()).select_from(Order).where(Order.user_id == user.id))
+    mapped = {}
+    for product in db.scalars(select(TrainingProduct).where(TrainingProduct.source_medicine_id.is_not(None)).order_by(TrainingProduct.id)):
+        mapped.setdefault(product.source_medicine_id, {
+            "id": product.id, "name": product.name, "price_tiyn": product.price_tiyn,
+        })
+    return {"user": user, "csrf": auth.csrf_for_page(request), "cart_count": cart_count,
+            "order_count": order_count, "shop_products": mapped}
 
 
 def commit(db):

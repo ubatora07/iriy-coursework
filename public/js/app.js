@@ -29,8 +29,23 @@ const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'i
 const text = (key, ...values) => h(t(key, ...values))
 const medicineById = id => state.medicines.find(medicine => medicine.id === id)
 const isFavorite = medicine => state.favorites.includes(medicine.id)
-const dialogs = createDialogs({ onFavorite: toggleFavorite, onFind: openMap, isFavorite })
+const commerce = { products: initial.shopProducts || {}, csrf: initial.csrf,
+  userRole: initial.userRole, cartCount: initial.cartCount || 0,
+  section: initial.commerceSection }
+const dialogs = createDialogs({ onFavorite: toggleFavorite, onFind: openMap, isFavorite,
+  getCommerce: () => commerce })
 let pharmacies, assistant, toastTimer, searchActive = -1, searchFocused = false, shelfObserver
+
+function updateCommerce(data) {
+  if (Object.hasOwn(data, 'shopProducts')) commerce.products = data.shopProducts || {}
+  if (Object.hasOwn(data, 'csrf')) commerce.csrf = data.csrf
+  if (Object.hasOwn(data, 'userRole')) commerce.userRole = data.userRole
+  if (Object.hasOwn(data, 'cartCount')) commerce.cartCount = data.cartCount || 0
+  if (Object.hasOwn(data, 'commerceSection')) commerce.section = data.commerceSection
+  document.querySelectorAll('form[data-cart-add] input[name="csrf"]').forEach(input => {
+    input.value = commerce.csrf || ''
+  })
+}
 
 // Replacing an HTML template must not send keyboard focus back to the body.
 function keepFocus(...roots) {
@@ -103,6 +118,7 @@ async function renderCatalog(append = false) {
     if (controller.signal.aborted) return
     const result = documentFragment.querySelector('#results')
     const data = JSON.parse(result.querySelector('.catalog-data').textContent)
+    updateCommerce(data)
     if (append && $('#results .medicine-grid')) {
       const grid = $('#results .medicine-grid')
       const nextGrid = result.querySelector('.medicine-grid')
@@ -168,8 +184,29 @@ function renderNavigation() {
   favorite.setAttribute('aria-pressed', state.favoritesOnly)
   favorite.setAttribute('aria-label', t('Избранное: {0}', state.favorites.length))
   favorite.innerHTML = `${icon('Heart', 21)}<span>${text('Избранное')}</span>${state.favorites.length ? `<b>${state.favorites.length}</b>` : ''}`
-  $('.desktop-nav [data-action="all"]').classList.toggle('active', homeActive && state.category === 'all')
-  $('.mobile-nav').innerHTML = [['home', 'Home', 'Главная', homeActive], ['map', 'MapPin', 'Аптеки', state.page === 'pharmacies'], ['assistant-page', 'MessageCircle', 'Помощник', state.page === 'assistant'], ['favorites', 'Heart', 'Избранное', state.page === 'home' && state.favoritesOnly]].map(([action, glyph, label, active]) => `<button data-action="${action}" class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''}>${action === 'favorites' ? `<span>${icon(glyph, 21)}${state.favorites.length ? `<b>${state.favorites.length}</b>` : ''}</span>` : icon(glyph, 21)}${text(label)}</button>`).join('')
+  for (const link of document.querySelectorAll('.primary-site-nav > a')) {
+    const href = link.getAttribute('href')
+    const active = href === '/' ? homeActive
+      : href === '/pharmacies' ? state.page === 'pharmacies'
+      : link.dataset.action === 'favorites' ? state.favoritesOnly && state.page === 'home'
+      : null
+    if (active === null) continue
+    link.classList.toggle('active', active)
+    if (active) link.setAttribute('aria-current', 'page')
+    else link.removeAttribute('aria-current')
+  }
+  const catalogActive = ['catalog', 'product'].includes(commerce.section)
+  const accountActive = ['account', 'orders', 'admin', 'login', 'register'].includes(commerce.section)
+  $('.mobile-nav').innerHTML = [
+    { action: 'home', glyph: 'Home', label: 'Главная', active: homeActive },
+    { href: '/catalog', glyph: 'LayoutGrid', label: 'Каталог', active: catalogActive },
+    { href: '/cart', glyph: 'ShoppingCart', label: 'Корзина', active: commerce.section === 'cart', badge: commerce.cartCount },
+    { href: '/account', glyph: 'UserRound', label: 'Кабинет', active: accountActive },
+    { action: 'assistant-page', glyph: 'MessageCircle', label: 'Помощник', active: state.page === 'assistant' },
+  ].map(({ action, href, glyph, label, active, badge }) => {
+    const tag = href ? 'a' : 'button'
+    return `<${tag} ${href ? `href="${href}"` : `type="button" data-action="${action}"`} class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''}><span>${icon(glyph, 21)}${badge ? `<b>${badge}</b>` : ''}</span>${text(label)}</${tag}>`
+  }).join('')
   restoreFocus()
 }
 function renderPage() {
@@ -272,6 +309,8 @@ async function changeLanguage(locale) {
     if (!response.ok) throw new Error('translation')
     const next = new DOMParser().parseFromString(await response.text(), 'text/html')
     if (getLocale() !== locale) return
+    const nextState = JSON.parse(next.querySelector('#iriy-state').textContent)
+    updateCommerce(nextState)
     // Общий чат остаётся тем же DOM-узлом и сохраняет сообщения.
     $('.site-header').replaceWith(next.querySelector('.site-header'))
     $('.footer').replaceWith(next.querySelector('.footer'))
@@ -297,7 +336,7 @@ async function changeLanguage(locale) {
     } else {
       pharmacies?.destroy(); pharmacies = null
       $('main').innerHTML = next.querySelector('main').innerHTML
-      cacheMedicines(JSON.parse(next.querySelector('#iriy-state').textContent).items)
+      cacheMedicines(nextState.items)
       mountPharmacies(); watchShelves()
     }
     bindSearch(); renderLanguage(); renderPage(); syncFavorites()

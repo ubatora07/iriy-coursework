@@ -1,10 +1,12 @@
 """Точка входа: один FastAPI-сервер отдаёт страницы, API и публичные ресурсы."""
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy.orm import Session
 
@@ -15,6 +17,8 @@ from app.database import get_db
 from app.setup import initialize_database
 from app.models import Medicine
 from app.catalog import medicine_dict
+from app.shop import site_context
+from app.rendering import own_asset_path
 from app.routers import api, study, pages, reference
 
 
@@ -34,8 +38,17 @@ app = FastAPI(
 )
 app.include_router(api.router)
 app.include_router(study.router)
+app.include_router(study.canonical_router)
 app.include_router(reference.router)
 app.include_router(pages.router)
+
+
+@app.middleware('http')
+async def revalidate_own_assets(request, call_next):
+    response = await call_next(request)
+    if own_asset_path(request.url.path) and response.status_code in (200, 206, 304):
+        response.headers['Cache-Control'] = 'no-cache, must-revalidate'
+    return response
 
 
 @app.get('/docs', include_in_schema=False)
@@ -59,23 +72,48 @@ def redoc():
     )
 
 
+def commerce_page(path):
+    return (path.startswith('/study') or path in ('/catalog', '/login', '/register', '/logout', '/account', '/cart', '/orders', '/admin')
+            or path.startswith(('/products/', '/cart/', '/orders/', '/admin/')))
+
+
+def error_page_context(request):
+    """Повторно читаем только навигацию; ошибка страницы не завершает вход пользователя."""
+    provider = request.app.dependency_overrides.get(get_db, get_db)
+    resource = provider()
+    if isinstance(resource, Session):
+        return site_context(request, resource)
+    # Основная зависимость get_db — sync generator. Закрываем краткую сессию и при ошибке.
+    with contextmanager(lambda: resource)() as db:
+        return site_context(request, db)
+
+
 @app.exception_handler(StarletteHTTPException)
 async def readable_error(request, error):
     """На странице оставляем HTML, в API — предсказуемый JSON и HTTP-статус."""
     if error.status_code in (302, 303, 307, 308) and error.headers and error.headers.get('Location'):
         from fastapi.responses import RedirectResponse
         return RedirectResponse(error.headers['Location'], status_code=error.status_code)
-    if request.url.path.startswith('/study'):
+    if commerce_page(request.url.path):
         from app.rendering import render
-        from app.auth import csrf_for_page, set_csrf_cookie
-        csrf = csrf_for_page(request)
+        from app.auth import set_csrf_cookie
+        navigation = error_page_context(request)
         response = render(request, 'study/error.html', {
+            **navigation,
             'error': str(error.detail), 'status': error.status_code,
-            'user': None, 'csrf': csrf,
         }, status_code=error.status_code)
-        set_csrf_cookie(response, csrf)
+        set_csrf_cookie(response, navigation['csrf'])
         return response
     return JSONResponse({'detail': error.detail}, status_code=error.status_code, headers=error.headers)
+
+
+@app.exception_handler(RequestValidationError)
+async def readable_validation_error(request, error):
+    if commerce_page(request.url.path):
+        messages = [" / ".join(str(value) for value in item["loc"]) + ": " + item["msg"]
+                    for item in error.errors()]
+        return await readable_error(request, StarletteHTTPException(422, "; ".join(messages)))
+    return await request_validation_exception_handler(request, error)
 
 
 @app.get('/data/catalog.json', include_in_schema=False)

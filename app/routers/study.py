@@ -14,6 +14,7 @@ from ..database import get_db
 from ..rendering import render
 
 router = APIRouter(prefix="/study", include_in_schema=False)
+canonical_router = APIRouter(include_in_schema=False)
 RecordId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
@@ -23,11 +24,14 @@ def money(value):
 
 
 def page(request, db, template, values=None, status=200):
-    csrf = auth.csrf_for_page(request)
-    context = {"user": auth.page_user(request, db), "csrf": csrf, "money": money}
+    context = {**shop.site_context(request, db), "money": money, "page": "study"}
+    path = auth.canonical_page_path(request.url.path)
+    context["commerce_section"] = "product" if path.startswith("/products/") else next(
+        (section for section in ("catalog", "login", "register", "account", "cart", "orders", "admin")
+         if path == "/" + section or path.startswith("/" + section + "/")), "catalog")
     context.update(values or {})
     response = render(request, "study/" + template, context, status_code=status)
-    auth.set_csrf_cookie(response, csrf)
+    auth.set_csrf_cookie(response, context["csrf"])
     return response
 
 
@@ -75,6 +79,14 @@ def product_form(data):
     return validate(schemas.ProductCreate, data)
 
 
+def return_path(value=None):
+    try:
+        return auth.safe_next(value)
+    except ValidationError as error:
+        messages = [item["msg"] for item in error.errors()]
+        raise HTTPException(422, "; ".join(messages)) from error
+
+
 @router.get("")
 @router.get("/")
 def index(request: Request, db: Session = Depends(get_db)):
@@ -91,7 +103,7 @@ def index(request: Request, db: Session = Depends(get_db)):
     result = shop.products(db, query)
     filters = dict(request.query_params)
     def page_url(number):
-        return "/study?" + urlencode({**filters, "page": number})
+        return "/catalog?" + urlencode({**filters, "page": number})
     return page(request, db, "catalog.html", {
         "result": result, "filters": filters, "study_categories": shop.categories(db),
         "page_url": page_url,
@@ -105,36 +117,48 @@ def product(request: Request, identifier: str, db: Session = Depends(get_db)):
 
 @router.get("/login")
 def login_page(request: Request, db: Session = Depends(get_db)):
-    return page(request, db, "auth.html", {"register": False})
+    return page(request, db, "auth.html", {"register": False, "next_path": return_path(request.query_params.get("next"))})
 
 
 @router.get("/register")
 def register_page(request: Request, db: Session = Depends(get_db)):
-    return page(request, db, "auth.html", {"register": True})
+    return page(request, db, "auth.html", {"register": True, "next_path": return_path(request.query_params.get("next"))})
 
 
 @router.post("/login")
 async def login(request: Request, db: Session = Depends(get_db)):
+    destination = "/account"
+    username = ""
     try:
-        data = validate(schemas.LoginInput, await form_data(request))
+        form = await form_data(request)
+        username = str(form.get("username", ""))[:80]
+        destination = return_path(form.pop("next", None))
+        data = validate(schemas.LoginInput, form)
         auth.limit_login(request)
         user = auth.authenticate(db, data.username, data.password)
     except HTTPException as error:
-        return page(request, db, "auth.html", {"register": False, "error": error.detail}, error.status_code)
-    response = redirect("/study")
+        return page(request, db, "auth.html", {"register": False, "next_path": destination,
+                    "username_value": username, "error": error.detail}, error.status_code)
+    response = redirect(destination)
     auth.set_login_cookie(response, user)
     return response
 
 
 @router.post("/register")
 async def register(request: Request, db: Session = Depends(get_db)):
+    destination = "/account"
+    username = ""
     try:
-        data = validate(schemas.UserCreate, await form_data(request))
+        form = await form_data(request)
+        username = str(form.get("username", ""))[:80]
+        destination = return_path(form.pop("next", None))
+        data = validate(schemas.UserCreate, form)
         auth.limit_login(request)
         user = shop.register(db, data)
     except HTTPException as error:
-        return page(request, db, "auth.html", {"register": True, "error": error.detail}, error.status_code)
-    response = redirect("/study")
+        return page(request, db, "auth.html", {"register": True, "next_path": destination,
+                    "username_value": username, "error": error.detail}, error.status_code)
+    response = redirect(destination)
     auth.set_login_cookie(response, user)
     return response
 
@@ -144,9 +168,15 @@ async def logout(request: Request, db: Session = Depends(get_db)):
     user = auth.page_user(request, db, required=True)
     await form_data(request)
     auth.logout(db, user)
-    response = redirect("/study")
+    response = redirect("/")
     response.delete_cookie(ACCESS_COOKIE, path="/")
     return response
+
+
+@router.get("/account")
+def account(request: Request, db: Session = Depends(get_db)):
+    auth.page_user(request, db, required=True)
+    return page(request, db, "account.html")
 
 
 @router.get("/cart")
@@ -161,7 +191,7 @@ async def add_item(request: Request, db: Session = Depends(get_db)):
     data = await form_data(request)
     data["quantity"] = integer(data.get("quantity", 1))
     shop.add_cart_item(db, user, validate(schemas.CartAdd, data))
-    return redirect("/study/cart")
+    return redirect("/cart")
 
 
 @router.post("/cart/items/{identifier}")
@@ -170,7 +200,7 @@ async def update_item(request: Request, identifier: RecordId, db: Session = Depe
     data = await form_data(request)
     data["quantity"] = integer(data.get("quantity"))
     shop.update_cart_item(db, user, identifier, validate(schemas.CartUpdate, data))
-    return redirect("/study/cart")
+    return redirect("/cart")
 
 
 @router.post("/cart/items/{identifier}/delete")
@@ -178,7 +208,7 @@ async def delete_item(request: Request, identifier: RecordId, db: Session = Depe
     user = auth.page_user(request, db, required=True)
     await form_data(request)
     shop.delete_cart_item(db, user, identifier)
-    return redirect("/study/cart")
+    return redirect("/cart")
 
 
 @router.post("/orders")
@@ -188,7 +218,7 @@ async def checkout(request: Request, db: Session = Depends(get_db)):
     data["confirm_training"] = data.get("confirm_training") == "on"
     validate(schemas.OrderCreate, data)
     order = shop.checkout(db, user)
-    return redirect(f"/study/orders/{order.id}")
+    return redirect(f"/orders/{order.id}")
 
 
 @router.get("/orders")
@@ -227,14 +257,14 @@ def edit_product(request: Request, identifier: str, db: Session = Depends(get_db
 async def create_product(request: Request, db: Session = Depends(get_db)):
     auth.page_user(request, db, required=True, admin=True)
     shop.create_product(db, product_form(await form_data(request)))
-    return redirect("/study/admin")
+    return redirect("/admin")
 
 
 @router.post("/admin/products/{identifier}")
 async def save_product(request: Request, identifier: str, db: Session = Depends(get_db)):
     auth.page_user(request, db, required=True, admin=True)
     shop.update_product(db, identifier, product_form(await form_data(request)))
-    return redirect("/study/admin")
+    return redirect("/admin")
 
 
 @router.post("/admin/products/{identifier}/delete")
@@ -242,21 +272,21 @@ async def remove_product(request: Request, identifier: str, db: Session = Depend
     auth.page_user(request, db, required=True, admin=True)
     await form_data(request)
     shop.delete_product(db, identifier)
-    return redirect("/study/admin")
+    return redirect("/admin")
 
 
 @router.post("/admin/categories")
 async def create_category(request: Request, db: Session = Depends(get_db)):
     auth.page_user(request, db, required=True, admin=True)
     shop.create_category(db, validate(schemas.CategoryCreate, await form_data(request)))
-    return redirect("/study/admin")
+    return redirect("/admin")
 
 
 @router.post("/admin/categories/{identifier}")
 async def save_category(request: Request, identifier: str, db: Session = Depends(get_db)):
     auth.page_user(request, db, required=True, admin=True)
     shop.update_category(db, identifier, validate(schemas.CategoryUpdate, await form_data(request)))
-    return redirect("/study/admin")
+    return redirect("/admin")
 
 
 @router.post("/admin/categories/{identifier}/delete")
@@ -264,4 +294,14 @@ async def remove_category(request: Request, identifier: str, db: Session = Depen
     auth.page_user(request, db, required=True, admin=True)
     await form_data(request)
     shop.delete_category(db, identifier)
-    return redirect("/study/admin")
+    return redirect("/admin")
+
+
+# Один набор обработчиков обслуживает новые адреса и прежние закладки /study.
+for legacy_route in router.routes:
+    suffix = legacy_route.path[len("/study"):]
+    canonical_path = "/catalog" + suffix if suffix in ("", "/") else suffix
+    canonical_router.add_api_route(
+        canonical_path, legacy_route.endpoint, methods=legacy_route.methods,
+        name="commerce_" + legacy_route.name, include_in_schema=False,
+    )

@@ -5,6 +5,7 @@
  */
 import { escapeHtml as h, icon, medicineImage } from './utils.js'
 import { t } from './i18n.js'
+import { purchasePanel } from './commerce.js'
 
 const tabs = [
   { id: 'description', label: 'Описание' },
@@ -70,7 +71,7 @@ function paragraphs(text) {
 
 // Состояние одной открытой карточки: вкладка, загрузка и запрос.
 // Новая карточка создаёт новый экземпляр; dispose освобождает старый.
-export function createDetails(container, medicine, { onFavorite, onFind, isFavorite }) {
+export function createDetails(container, medicine, { onFavorite, onFind, isFavorite, getCommerce = () => ({}) }) {
   let activeTab = 'description'
   let focusedTab = 'description'
   let status = 'idle'
@@ -122,6 +123,7 @@ export function createDetails(container, medicine, { onFavorite, onFind, isFavor
         </div>
         ${favoriteButton()}
       </div>
+      ${purchasePanel(medicine, getCommerce())}
       ${ingredient ? `<dl class="detail-meta"><div><dt>${tr('Действующее вещество')}</dt><dd>${h(ingredient)}</dd></div></dl>` : ''}
       <p class="source-language-note">${tr('Исходные названия и инструкции показаны на языке источника.')}</p>
       <div class="detail-tabs" role="tablist" aria-label="${tr('Информация о средстве')}">

@@ -1,4 +1,4 @@
 {% extends 'study/layout.html' %}
 {% block study_content %}
-<div class="study-panel study-auth"><h2>{{ t('Действие не выполнено') }}</h2><p class="study-error" role="alert">{{ error }}</p><p>{{ t('Проверьте данные формы и повторите действие.') }}</p><a class="study-button" href="/study">{{ t('Учебный каталог') }}</a>{% if user %}<a class="study-secondary" href="/study/cart">{{ t('Корзина') }}</a>{% endif %}</div>
+<div class="study-panel study-auth"><h2>{{ t('Действие не выполнено') }}</h2><p class="study-error" role="alert">{{ error }}</p><p>{{ t('Проверьте данные формы и повторите действие.') }}</p><div class="study-inline"><a class="study-button" href="/catalog">{{ t('Каталог товаров') }}</a>{% if user %}<a class="study-secondary" href="/cart">{{ t('Корзина') }}</a>{% else %}<a class="study-secondary" href="/login">{{ t('Войти') }}</a>{% endif %}</div></div>
 {% endblock %}

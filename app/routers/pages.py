@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import auth, catalog
+from app import catalog, shop
 from app.database import get_db
 from app.models import Medicine
 from app.integrations.pharmacies import pharmacy_snapshot
@@ -86,7 +86,7 @@ def catalog_context(request, db):
                 intent_labels=labels, catalog_title=title, catalog_url=catalog_url,
                 catalog_count=db.scalar(select(func.count()).select_from(Medicine)),
                 catalog_data=initial, initial_state=initial, page='home',
-                user=auth.page_user(request, db))
+                **shop.site_context(request, db))
 
 
 @router.get('/')
@@ -125,5 +125,5 @@ def medicine(request: Request, identifier: str, db: Session = Depends(get_db)):
     item = catalog.medicine_dict(catalog.get_medicine(db, identifier))
     locale, city = preferences(request)
     return render(request, 'medicine.html', {'page': 'medicine', 'medicine': item,
-        'user': auth.page_user(request, db),
+        **shop.site_context(request, db),
         'initial_state': {'page': 'medicine', 'city': city, 'locale': locale, 'items': [item]}})

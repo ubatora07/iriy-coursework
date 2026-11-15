@@ -3,7 +3,7 @@ import hmac
 import secrets
 import time
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit, urlunsplit
 
 import jwt
 from fastapi import Depends, HTTPException, Request
@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from .config import ACCESS_COOKIE, ACCESS_MINUTES, COOKIE_SECURE, CSRF_COOKIE, JWT_SECRET
 from .database import get_db
 from .models import User
+from .schemas import ReturnPath
 
 password_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__truncate_error=True)
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token")
@@ -85,6 +86,22 @@ def require_admin(user: User = Depends(api_user)):
     return user
 
 
+def canonical_page_path(value):
+    """Старые закладки продолжают работать, но новая навигация использует ясные URL."""
+    parsed = urlsplit(value)
+    path = parsed.path
+    if path in ("/study", "/study/"):
+        path = "/catalog"
+    elif path.startswith("/study/"):
+        path = path[len("/study"):]
+    return urlunsplit(("", "", path, parsed.query, parsed.fragment))
+
+
+def safe_next(value=None):
+    validated = ReturnPath() if value is None else ReturnPath(next=value)
+    return canonical_page_path(validated.next)
+
+
 def page_user(request, db, required=False, admin=False):
     token = request.cookies.get(ACCESS_COOKIE)
     user = None
@@ -94,7 +111,10 @@ def page_user(request, db, required=False, admin=False):
         except HTTPException:
             pass
     if not user and required:
-        raise HTTPException(303, headers={"Location": "/study/login"})
+        destination = canonical_page_path(request.url.path)
+        if request.method not in ("GET", "HEAD"):
+            destination = "/cart" if "/cart" in destination else "/account"
+        raise HTTPException(303, headers={"Location": "/login?" + urlencode({"next": destination})})
     if admin and (not user or user.role != "admin"):
         raise HTTPException(403, "Доступно только администратору")
     return user

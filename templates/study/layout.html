@@ -1,16 +1,12 @@
 {% extends 'base.html' %}
-{% block head %}<link rel="stylesheet" href="/study.css">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static_url('/study.css') }}">{% endblock %}
 {% block content %}
-<section class="study">
-  <div class="study-heading"><div><a href="/">{{ t('Справочник Ирий') }}</a><h1>{{ t('Учебный раздел') }}</h1></div><a class="study-docs" href="/docs">Swagger API ↗</a></div>
-  <p class="study-notice">{{ t('Копии справочных карточек для учебной работы. Цены условные. Заказ ничего не покупает и не подтверждает наличие в аптеке.') }}</p>
-  <nav class="study-nav" aria-label="{{ t('Учебный раздел') }}">
-    <a href="/study">{{ t('Учебный каталог') }}</a>
-    {% if user %}<a href="/study/cart">{{ t('Корзина') }}</a><a href="/study/orders">{{ t('Мои учебные заказы') }}</a>
-    {% if user.role == 'admin' %}<a href="/study/admin">{{ t('Управление каталогом') }}</a>{% endif %}
-    <span class="study-account">{{ user.username }}</span><form action="/study/logout" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ t('Выйти') }}</button></form>
-    {% else %}<a href="/study/login">{{ t('Войти') }}</a><a href="/study/register">{{ t('Регистрация') }}</a>{% endif %}
-  </nav>
+{% set section = commerce_section|default('catalog') %}
+{% set titles = {'catalog': 'Каталог товаров', 'product': 'Карточка товара', 'cart': 'Корзина', 'orders': 'Мои заказы', 'account': 'Личный кабинет', 'login': 'Вход', 'register': 'Регистрация', 'admin': 'Управление каталогом'} %}
+<section class="study commerce-content">
+  <div class="study-heading"><div><a class="commerce-breadcrumb" href="/">{{ t('Главная') }}</a><h1>{{ t(titles.get(section, 'Каталог товаров')) }}</h1></div>{% if section in ['catalog', 'product'] %}<a class="study-secondary commerce-cart-shortcut" href="/cart">{{ icon('ShoppingCart', 18) }}{{ t('Корзина') }}{% if cart_count|default(0) %}<span>{{ number(cart_count) }}</span>{% endif %}</a>{% endif %}</div>
+  {% if section in ['catalog', 'product', 'cart', 'orders'] %}<p class="study-notice">{{ icon('Info', 18) }}<span>{{ t('Цены условные. Заказ учебный: оплаты и передачи в аптеку нет. Цену и наличие в реальной аптеке уточняйте отдельно.') }}</span></p>{% endif %}
+  {% if section in ['catalog', 'product', 'cart', 'orders'] %}<nav class="study-nav commerce-steps" aria-label="{{ t('Оформление заказа') }}"><a href="/catalog" {% if section in ['catalog', 'product'] %}aria-current="step"{% endif %}><span>1</span>{{ t('Выбор товара') }}</a><a href="/cart" {% if section == 'cart' %}aria-current="step"{% endif %}><span>2</span>{{ t('Корзина') }}</a><a href="/orders" {% if section == 'orders' %}aria-current="step"{% endif %}><span>3</span>{{ t('Мои заказы') }}</a></nav>{% endif %}
   {% block study_content %}{% endblock %}
 </section>
 {% endblock %}

@@ -18,12 +18,14 @@ function infoContent(kind) {
     content = `<ol><li><strong>${tr('Найдите средство.')}</strong><p>${tr('По названию, производителю или действующему веществу, если оно указано источником.')}</p></li><li><strong>${tr('Откройте карточку.')}</strong><p>${tr('Проверьте сведения о средстве, условия отпуска и инструкцию на сайте источника.')}</p></li><li><strong>${tr('Выберите аптеку.')}</strong><p>${tr('Посмотрите адрес аптеки на карте OpenStreetMap. Цену и наличие уточните у аптеки до поездки.')}</p></li></ol>`
   else
     content = `<p class="dialog-intro">${tr('Товары, фотографии и сведения о средствах взяты из публичного каталога Europharma. Карта работает на OpenStreetMap. Справочник аптек использует открытые данные OpenStreetMap и предоставленный список адресов Кокшетау.')}</p><p>${tr('Партнёрство с сетями не заявляется. Обновление каталога выполняется локальным импортом. Справочник карт может содержать пропуски и устаревшие сведения.')}</p><p><a class="text-link" href="https://europharma.kz/catalog" target="_blank" rel="noreferrer">${tr('Каталог Europharma ↗')}</a> · <a class="text-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap ↗</a></p>`
+  if (kind === 'about') content += `<p>${tr('Корзина и история заказов доступны в личном кабинете. Условные цены используются только для учебного оформления заказа.')}</p>`
+  if (kind === 'help') content += `<p><a class="text-link" href="/catalog">${tr('Для заказа откройте каталог товаров.')}</a></p><p>${tr('В каталоге товаров выберите товар, войдите или зарегистрируйтесь, добавьте его в корзину и оформите заказ. История заказов находится в личном кабинете.')}</p>`
   return `<div class="info-content">${content}<p class="offer-demo">${icon('ShieldCheck', 18)}<span>${tr('Цены и остатки не подключены. Список аптек не подтверждает наличие выбранного товара. Описание не заменяет консультацию и полную инструкцию.')}</span></p></div>`
 }
 
 // В замыкании хранится только текущее окно и его запрос.
 // callbacks позволяют менять избранное и переходить к аптекам из карточки.
-export function createDialogs({ onFavorite, onFind, isFavorite }) {
+export function createDialogs({ onFavorite, onFind, isFavorite, getCommerce }) {
   let dialog = null
   let content = null
   let previousFocus = null
@@ -102,6 +104,7 @@ export function createDialogs({ onFavorite, onFind, isFavorite }) {
       details = createDetails(content, view.medicine, {
         onFavorite,
         isFavorite,
+        getCommerce,
         onFind: (medicine) => {
           close()
           onFind(medicine)

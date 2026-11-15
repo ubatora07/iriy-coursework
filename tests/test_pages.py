@@ -60,7 +60,7 @@ def test_docs_local_assets_and_unique_operations(client):
 def test_html_errors_and_login_redirect(client):
     redirect = client.get('/study/cart', follow_redirects=False)
     assert redirect.status_code == 303
-    assert redirect.headers['location'] == '/study/login'
+    assert redirect.headers['location'] == '/login?next=%2Fcart'
     denied = client.post('/study/login', data={'username': 'test', 'password': 'wrong'})
     assert denied.status_code == 403
     assert 'text/html' in denied.headers['content-type']
@@ -72,8 +72,8 @@ def test_html_errors_and_login_redirect(client):
 def test_private_paths_and_training_locales(client):
     for address in ('/.env', '/data/.jwt-secret', '/private_data/coursework.json', '/.git/config', '/server/data/coursework.json'):
         assert client.get(address).status_code == 404
-    assert 'Training section' in client.get('/study?lang=en').text
-    assert 'Оқу бөлімі' in client.get('/study?lang=kk').text
+    assert 'Product catalog' in client.get('/catalog?lang=en').text
+    assert 'Тауарлар каталогы' in client.get('/catalog?lang=kk').text
 
 
 def test_main_header_registration_and_authenticated_navigation(client):
@@ -84,8 +84,8 @@ def test_main_header_registration_and_authenticated_navigation(client):
         return BeautifulSoup(response.text, 'html.parser').select_one('.header-account-nav')
 
     guest = header()
-    assert guest.select_one('a[href="/study/login"]').get_text(strip=True) == 'Войти'
-    register_url = guest.select_one('a[href="/study/register"]')['href']
+    assert guest.select_one('a[href="/login"]').get_text(strip=True) == 'Войти'
+    register_url = guest.select_one('a[href="/register"]')['href']
     form = BeautifulSoup(client.get(register_url).text, 'html.parser').select_one('.study-auth form')
     assert form.select_one('input[name="username"]')
     assert form.select_one('input[name="password"]')
@@ -98,11 +98,46 @@ def test_main_header_registration_and_authenticated_navigation(client):
     medicine_id = client.get('/api/study/products').json()['items'][0]['source_medicine_id']
     for path in ('/', '/pharmacies?city=Кокшетау', '/medicine/' + medicine_id, '/study'):
         account = header(path)
-        assert account.select_one('a[href="/study/orders"]').get_text(strip=True) == 'header_buyer'
-        assert account.select_one('a[href="/study/cart"]')
-        assert not account.select_one('a[href="/study/register"]')
+        assert account.select_one('a[href="/account"]').get_text(strip=True) == 'header_buyer'
+        assert account.select_one('a[href="/cart"]')
+        assert not account.select_one('a[href="/register"]')
 
-    assert client.post('/study/logout', data={'csrf': csrf}, follow_redirects=False).status_code == 303
-    assert header().select_one('a[href="/study/register"]')
+    assert client.post('/logout', data={'csrf': csrf}, follow_redirects=False).status_code == 303
+    assert header().select_one('a[href="/register"]')
     client.cookies.set(ACCESS_COOKIE, 'invalid-token')
-    assert header().select_one('a[href="/study/login"]')
+    assert header().select_one('a[href="/login"]')
+
+
+def test_medicine_card_has_visible_order_path_and_real_form(client):
+    """Именно справочная карточка ведёт к существующему товару, без выдуманных цен."""
+    product = client.get('/api/study/products').json()['items'][0]
+    source_id = product['source_medicine_id']
+    page = BeautifulSoup(client.get('/medicine/' + source_id).text, 'html.parser')
+    panel = page.select_one('.medicine-purchase-panel')
+    assert panel.select_one('.purchase-label').get_text(strip=True) == 'Условная цена'
+    assert panel.select_one('a.primary-button')['href'].startswith('/login?next=')
+    form = BeautifulSoup(client.get('/register').text, 'html.parser').select_one('.study-auth form')
+    csrf = form.select_one('input[name="csrf"]')['value']
+    assert client.post('/register', data={
+        'csrf': csrf, 'username': 'medicine_buyer', 'password': 'medicine-test-password',
+    }).status_code == 200
+    page = BeautifulSoup(client.get('/medicine/' + source_id).text, 'html.parser')
+    form = page.select_one('.medicine-purchase-panel form')
+    data = {node['name']: node['value'] for node in form.select('input[name]')}
+    assert data['product_id'] == product['id']
+    assert client.post(form['action'], data=data).status_code == 200
+    cart = BeautifulSoup(client.get('/cart').text, 'html.parser')
+    assert cart.select_one('.study-line-name a').get_text(strip=True) == product['name']
+    # Серверная выдача и AJAX используют тот же блок, включая актуальный CSRF.
+    fragment = BeautifulSoup(client.get('/ui/catalog?q=' + product['name']).text, 'html.parser')
+    assert fragment.select_one('.has-order form[action="/cart/items"]')
+    state = __import__('json').loads(fragment.select_one('.catalog-data').string)
+    assert state['shopProducts'][source_id]['id'] == product['id']
+    assert state['csrf']
+    # Большой справочник не превращается в тысячи вымышленных товаров с ценой.
+    real = BeautifulSoup(client.get('/').text, 'html.parser')
+    state = __import__('json').loads(real.select_one('#iriy-state').string)
+    unmatched = next(item for item in state['items'] if item['id'] not in state['shopProducts'])
+    other = BeautifulSoup(client.get('/medicine/' + unmatched['id']).text, 'html.parser')
+    assert other.select_one('.purchase-unavailable a')['href'] == '/catalog'
+    assert not other.select_one('.purchase-price')

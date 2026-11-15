@@ -4,6 +4,12 @@
  * Другие модули вызывают t(key, ...values) и не работают со словарями напрямую.
  */
 const tables = {}
+let localeAssets = {}
+try {
+  localeAssets = JSON.parse(document.getElementById('iriy-state')?.textContent || '{}').localeAssets || {}
+} catch {
+  /* Статическая страница без серверного состояния использует обычный путь. */
+}
 let locale = 'ru'
 let localeRequest = 0
 try {
@@ -36,7 +42,7 @@ export async function setLocale(language) {
   const request = ++localeRequest
   try {
     if (language !== 'ru' && !tables[language]) {
-      const response = await fetch(`/locales/${language}.json`)
+      const response = await fetch(localeAssets[language] || `/locales/${language}.json`)
       if (!response.ok) throw new Error('Не удалось загрузить перевод')
       tables[language] = await response.json()
     }

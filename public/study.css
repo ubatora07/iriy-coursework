@@ -87,3 +87,69 @@
   .study-auth { padding: 22px; }
 }
 @media (max-width: 320px) { .study-grid { grid-template-columns: 1fr; } }
+
+/* Торговые действия встроены в общий сайт, заметка сохраняет условный характер цен. */
+.commerce-content { margin-top: 26px; }
+.commerce-breadcrumb { display: inline-flex; min-height: 28px; font-size: 13px; }
+.study-notice { display: flex; align-items: flex-start; gap: 10px; }
+.study-notice > svg { flex-shrink: 0; margin-top: 2px; color: #3b65a8; }
+.commerce-cart-shortcut { gap: 8px; flex-shrink: 0; }
+.commerce-steps { gap: 10px 24px; }
+.commerce-steps > a { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; }
+.commerce-steps > a > span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; color: #5f7393; background: #eaf0f8; font-size: 12px; }
+.commerce-steps > a[aria-current="step"] { color: #254ebd; font-weight: 750; }
+.commerce-steps > a[aria-current="step"] > span { color: #fff; background: #3868f0; }
+.study-button, .study-secondary { min-height: 44px; gap: 8px; }
+.study-button > svg, .study-secondary > svg { flex-shrink: 0; }
+.study-origin a { display: inline-flex; align-items: center; gap: 5px; text-decoration: underline; text-underline-offset: 3px; }
+.commerce-product-purchase { margin-top: 22px; }
+.commerce-product-purchase input { min-height: 44px; }
+.commerce-field { display: grid; gap: 7px; }
+.study-auth .study-form > small { margin-top: -10px; }
+.study-auth .commerce-auth-switch { margin: 22px 0 0; font-size: 13px; }
+.commerce-auth-switch a { font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+.study-auth .commerce-auth-return { border-radius: 9px; padding: 10px 12px; background: #eef4ff; color: #35557e; }
+.commerce-account { max-width: 1000px; margin-top: 24px; }
+.commerce-account-profile { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.commerce-account-profile > div:nth-child(2) { flex: 1; min-width: 140px; }
+.commerce-account-profile h2 { margin: 4px 0 10px; overflow-wrap: anywhere; }
+.commerce-account-profile .study-tag { margin: 0; }
+.commerce-profile-icon { display: grid; place-items: center; width: 56px; height: 56px; flex: 0 0 56px; border-radius: 16px; background: linear-gradient(135deg, #edf4ff, #dceaff); color: #3868f0; }
+.commerce-role { display: inline-flex; border: 1px solid #d7e6fa; border-radius: 7px; background: #edf5ff; padding: 5px 9px; color: #355d9a; font-size: 12px; font-weight: 650; }
+.commerce-account-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.commerce-account-card { display: flex; align-items: center; gap: 16px; min-width: 0; min-height: 122px; }
+.commerce-account-card > div { flex: 1; min-width: 0; }
+.commerce-account-card > svg { flex-shrink: 0; color: #3868f0; }
+.commerce-account-card h3 { margin: 0 0 8px; overflow-wrap: anywhere; }
+.commerce-account-card p { margin: 0; color: #65748c; font-size: 13px; line-height: 1.5; }
+.commerce-admin-card { background: linear-gradient(130deg, #fff, #f0f7ff); }
+.commerce-cart-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); align-items: start; gap: 22px; }
+.commerce-cart-layout .study-line { gap: 16px; }
+.commerce-cart-layout .study-checkout { margin: 0; width: 100%; }
+.commerce-cart-layout .study-checkout h2 { margin: 0; }
+.commerce-cart-layout .study-checkout .study-price { margin-top: 14px; }
+.commerce-empty { padding: 34px 26px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.commerce-empty h2, .commerce-empty p { margin: 0; }
+.commerce-empty p { color: #65748c; line-height: 1.6; }
+.study-order-link > div { display: grid; gap: 7px; flex: 1; }
+.study-order-link > div > span { color: #65748c; }
+.commerce-order-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.commerce-order-heading h2, .commerce-order-heading p { margin: 0; }
+.commerce-order-heading p { margin-top: 10px; }
+@media (hover: hover) and (pointer: fine) {
+  .commerce-account-card:hover { border-color: #b8cff5; box-shadow: 0 4px 14px #3868f00c; }
+}
+@media (max-width: 900px) {
+  .commerce-cart-layout { grid-template-columns: minmax(0, 1fr); }
+  .commerce-cart-layout .study-checkout { max-width: none; }
+}
+@media (max-width: 700px) {
+  .commerce-account-actions { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .commerce-account-card { min-height: 100px; padding: 18px; }
+  .commerce-account-profile { gap: 14px; }
+  .commerce-profile-icon { width: 48px; height: 48px; flex-basis: 48px; border-radius: 13px; }
+  .commerce-account-profile h2 { font-size: 21px; }
+  .commerce-steps { column-gap: 14px; font-size: 12px; }
+  .commerce-cart-shortcut { padding-inline: 11px; }
+  .commerce-empty { padding: 26px 20px; }
+}

@@ -9,12 +9,14 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/vendor/fonts.css">
   <link rel="stylesheet" href="/vendor/reset.css">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="{{ static_url('/style.css') }}">
+  <link rel="stylesheet" href="{{ static_url('/static/commerce.css') }}">
   <link rel="stylesheet" href="/vendor/leaflet.css">
   {% block head %}{% endblock %}
   {% block styles %}{% endblock %}
   <script src="/vendor/leaflet.js" defer></script>
-  <script type="module" src="/js/app.js"></script>
+  <script type="importmap">{{ import_map|tojson }}</script>
+  <script type="module" src="{{ static_url('/js/app.js') }}"></script>
 </head>
 <body>
 {% from 'macros.html' import brand with context %}
@@ -37,28 +39,30 @@
     </div>
     <nav class="header-account-nav" aria-label="{{ t('Учётная запись') }}">
       {% if user %}
-      <a class="header-account-link" href="/study/orders" aria-label="{{ t('Личный кабинет') }}: {{ user.username }}" title="{{ user.username }}"><span class="header-account-name">{{ user.username }}</span></a>
-      <a class="header-account-primary" href="/study/cart">{{ t('Корзина') }}</a>
+      <a class="header-account-link" href="/account" aria-label="{{ t('Личный кабинет') }}: {{ user.username }}" title="{{ user.username }}">{{ icon('UserRound', 17) }}<span class="header-account-name">{{ user.username }}</span></a>
+      <a class="header-account-primary" href="/cart">{{ icon('ShoppingCart', 17) }}{{ t('Корзина') }}{% if cart_count|default(0) %}<span class="commerce-count">{{ number(cart_count) }}</span>{% endif %}</a>
       {% else %}
-      <a class="header-account-link" href="/study/login">{{ t('Войти') }}</a>
-      <a class="header-account-primary" href="/study/register">{{ t('Регистрация') }}</a>
+      <a class="header-account-link" href="/login{% if next_path %}?next={{ next_path|urlencode }}{% endif %}">{{ t('Войти') }}</a>
+      <a class="header-account-primary" href="/register{% if next_path %}?next={{ next_path|urlencode }}{% endif %}">{{ t('Регистрация') }}</a>
       {% endif %}
     </nav>
-  </div><nav class="container desktop-nav" aria-label="{{ t('Основная навигация') }}">
-    <a href="/#results" data-action="all">{{ icon('Cross', 15) }}{{ t('Все лекарства и товары') }}</a>
-    <a href="/?category=vitamins#results" data-category="vitamins">{{ t('Витамины и добавки') }}</a>
-    <a href="/?category=care#results" data-category="care">{{ t('Уход и здоровье') }}</a>
-    <a href="/?category=cold#results" data-category="cold">{{ t('От простуды') }}</a>
-    <a href="/pharmacies" class="nav-map" data-action="map">{{ icon('MapPin', 15) }}{{ t('Аптеки') }}{{ icon('ArrowUpRight', 14) }}</a>
+  </div>{% set section = commerce_section|default('') %}<nav class="container desktop-nav primary-site-nav" aria-label="{{ t('Основная навигация') }}">
+    <a href="/" {% if not section and page != 'pharmacies' %}class="active" aria-current="page"{% endif %}>{{ icon('Cross', 16) }}{{ t('Лекарства') }}</a>
+    <a href="/catalog" {% if section in ['catalog', 'product'] %}class="active" aria-current="page"{% endif %}>{{ icon('LayoutGrid', 16) }}{{ t('Каталог товаров') }}</a>
+    <a href="/pharmacies" {% if page == 'pharmacies' %}class="active" aria-current="page"{% endif %}>{{ icon('MapPin', 16) }}{{ t('Аптеки') }}</a>
+    <a href="/cart" {% if section == 'cart' %}class="active" aria-current="page"{% endif %}>{{ icon('ShoppingCart', 16) }}{{ t('Корзина') }}{% if cart_count|default(0) %}<span class="commerce-nav-count">{{ number(cart_count) }}</span>{% endif %}</a>
+    <a href="/account" {% if section in ['account', 'orders', 'login', 'register'] %}class="active" aria-current="page"{% endif %}>{{ icon('UserRound', 16) }}{{ t('Личный кабинет') }}</a>
+    {% if user and user.role == 'admin' %}<a href="/admin" {% if section == 'admin' %}class="active" aria-current="page"{% endif %}>{{ icon('ShieldCheck', 16) }}{{ t('Управление каталогом') }}</a>{% endif %}
+    <a href="/?favorites=" data-action="favorites">{{ icon('Heart', 16) }}{{ t('Избранное') }}</a>
   </nav></header>
   <main class="container">{% block content %}{% endblock %}</main>
   <div id="iriy-assistant-widget" class="container assistant-main assistant-surface" hidden></div>
   <button class="assistant-launcher" data-action="chat" aria-label="{{ t('Чат с помощником') }}" aria-expanded="false" aria-controls="iriy-assistant-widget">{{ icon('MessageCircle', 27, 'stroke-width="1.8"') }}<span>{{ t('Помощник Ирий') }}</span></button>
-  <footer class="footer"><div class="container"><div class="footer-main"><div>{{ brand() }}<p>{{ t('Немного заботы. Каждый день.') }}</p></div><div class="footer-links"><button data-info="about">{{ t('О сервисе') }}</button><button data-info="help">{{ t('Как это работает') }}</button><button data-info="partners">{{ t('Источники данных') }}</button><a href="/pharmacies" data-action="map">{{ t('Аптеки') }}</a><a href="/study">{{ t('Учебный раздел') }}</a></div><span class="footer-demo">{{ t('Сделано для Казахстана') }}<br><span>{{ t('© Ирий, 2026') }}</span></span></div>
+  <footer class="footer"><div class="container"><div class="footer-main"><div>{{ brand() }}<p>{{ t('Немного заботы. Каждый день.') }}</p></div><div class="footer-links"><button data-info="about">{{ t('О сервисе') }}</button><button data-info="help">{{ t('Как это работает') }}</button><button data-info="partners">{{ t('Источники данных') }}</button><a href="/pharmacies">{{ t('Аптеки') }}</a><a href="/catalog">{{ t('Каталог товаров') }}</a><a href="/account">{{ t('Личный кабинет') }}</a><a href="/docs">Swagger API</a><a href="/redoc">ReDoc</a></div><span class="footer-demo">{{ t('Сделано для Казахстана') }}<br><span>{{ t('© Ирий, 2026') }}</span></span></div>
     <div class="coursework-footer"><div class="coursework-author"><span>{{ t('Курсовая работа') }}</span><strong>Красько Павел</strong><a href="mailto:ubatora07@gmail.com">{{ icon('Mail', 14) }}ubatora07@gmail.com</a></div><button class="coursework-download" data-action="coursework"><span class="coursework-file-icon">{{ icon('FileText', 21) }}</span><span><strong>{{ t('Скачать курсовую') }}</strong><small>DOCX · {{ t('Доступ по паролю') }}</small></span>{{ icon('Download', 18) }}</button></div>
     <div class="footer-note"><span>{{ t('Имеются противопоказания. Необходима консультация специалиста.') }}</span><span>{{ t('Каталог: Europharma. Карта и аптеки: © OpenStreetMap. Цены и остатки не подключены.') }}</span></div>
   </div></footer>
-  <nav class="mobile-nav" aria-label="{{ t('Мобильная навигация') }}"><a href="/" data-action="home">{{ icon('Home', 21) }}{{ t('Главная') }}</a><a href="/pharmacies" data-action="map">{{ icon('MapPin', 21) }}{{ t('Аптеки') }}</a><button data-action="assistant-page">{{ icon('MessageCircle', 21) }}{{ t('Помощник') }}</button><button data-action="favorites">{{ icon('Heart', 21) }}{{ t('Избранное') }}</button></nav>
+  <nav class="mobile-nav commerce-mobile-nav" aria-label="{{ t('Мобильная навигация') }}"><a href="/">{{ icon('Home', 21) }}{{ t('Главная') }}</a><a href="/catalog">{{ icon('LayoutGrid', 21) }}{{ t('Каталог') }}</a><a href="/cart">{{ icon('ShoppingCart', 21) }}{{ t('Корзина') }}</a><a href="/account">{{ icon('UserRound', 21) }}{{ t('Кабинет') }}</a><button data-action="assistant-page">{{ icon('MessageCircle', 21) }}{{ t('Помощник') }}</button></nav>
   <div class="toast-region" role="status" aria-live="polite"></div>
 </div></div>
 <script id="iriy-state" type="application/json">{{ initial_state|tojson }}</script>

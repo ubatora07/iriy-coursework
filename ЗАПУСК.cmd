@@ -12,10 +12,12 @@ if not exist ".venv\iriy-installed" (
 )
 .venv\Scripts\python.exe -m app.setup init
 if errorlevel 1 goto error
-echo Откройте http://127.0.0.1:4180/
-.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 4180
+.venv\Scripts\python.exe -m app.launch
+if errorlevel 1 goto error
+exit /b 0
 :error
 echo.
 echo Если появилась ошибка, прочитайте сообщение выше.
 pause
+exit /b 1
 
