@@ -9,6 +9,7 @@ from sqlalchemy import delete, func, select
 from .config import BASE_DIR, DATA_DIR
 from .database import Base, SessionLocal, engine
 from .models import CartItem, Medicine, Order, OrderItem, Pharmacy, TrainingCategory, TrainingProduct, User
+from .product_descriptions import descriptions, reviewed_product
 
 IMPORT_DIR = DATA_DIR / "imports"
 CATEGORY_NAMES = {"cold": "Простуда", "pain": "От боли", "vitamins": "Витамины",
@@ -21,7 +22,8 @@ def read_import(name):
 
 def prepare_imports():
     """Исходные снимки передаются с проектом и никогда не берутся из соседнего checkout."""
-    for name in ("catalog.json", "catalog-sources.json", "pharmacies-cache.json", "kokshetau-user-pharmacies.json"):
+    for name in ("catalog.json", "catalog-sources.json", "pharmacies-cache.json", "kokshetau-user-pharmacies.json",
+                 "training-descriptions.json"):
         if not (IMPORT_DIR / name).is_file():
             raise RuntimeError(f"Нет файла импорта data/imports/{name}. Восстановите его из исходного комплекта.")
 
@@ -49,24 +51,39 @@ def seed_training(db):
         source_items = db.scalars(select(Medicine).where(Medicine.category == slug).order_by(Medicine.position).limit(4))
         for index, source in enumerate(source_items, start=1):
             data = deepcopy(source.data)
+            review = reviewed_product(data)
             db.add(TrainingProduct(id=f"training-{slug}-{index}", category_id=slug, name=source.name,
-                                   description=data.get("description") or data.get("subtitle") or "Учебная копия карточки справочника.",
+                                   description=review["description"] if review else data.get("description") or "",
                                    price_tiyn=30000 + category_index * 25000 + index * 17500,
                                    source_medicine_id=source.id, snapshot=data))
 
 
+def upgrade_product_descriptions(db):
+    # Обновляем только старую автоматически скопированную фасовку исходного товара.
+    products = db.scalars(select(TrainingProduct).where(TrainingProduct.source_medicine_id.in_(descriptions())))
+    for product in products:
+        snapshot = product.snapshot
+        review = reviewed_product(snapshot)
+        if (review and product.name == snapshot.get("name") and not snapshot.get("description")
+                and product.description == snapshot.get("subtitle")):
+            product.description = review["description"]
+
+
 def initialize_database():
     prepare_imports()
-    Base.metadata.create_all(engine)
-    with SessionLocal() as db:
+    with SessionLocal(bind=engine) as db:
         # Состояние seed находится в самом файле SQLite, поэтому удалённые администратором
         # учебные товары не появляются заново после перезапуска.
-        first_start = db.connection().exec_driver_sql("PRAGMA user_version").scalar() == 0
+        connection = db.connection()
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
+        Base.metadata.create_all(connection)
+        version = connection.exec_driver_sql("PRAGMA user_version").scalar_one()
         seed_reference(db)
-        if first_start:
-            if not db.scalar(select(func.count()).select_from(TrainingCategory)):
-                seed_training(db)
-            db.connection().exec_driver_sql("PRAGMA user_version=1")
+        if version == 0 and not db.scalar(select(func.count()).select_from(TrainingCategory)):
+            seed_training(db)
+        if version < 2:
+            upgrade_product_descriptions(db)
+            connection.exec_driver_sql("PRAGMA user_version=2")
         db.commit()
 
 

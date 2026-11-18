@@ -54,10 +54,10 @@ def numeric(value):
 class PharmacyQuery(BaseModel):
     """Параметры реального справочника. Пустые координаты означают их отсутствие."""
     model_config = ConfigDict(str_strip_whitespace=True, allow_inf_nan=False)
-    city: StrictStr = Field(min_length=1, max_length=100)
-    lat: float | None = Field(default=None, ge=-90, le=90)
-    lon: float | None = Field(default=None, ge=-180, le=180)
-    radius: float | None = Field(default=None, gt=0, le=50000)
+    city: StrictStr = Field(min_length=1, max_length=100, description="Название города Казахстана")
+    lat: float | None = Field(default=None, ge=-90, le=90, description="Широта, указывается вместе с долготой")
+    lon: float | None = Field(default=None, ge=-180, le=180, description="Долгота, указывается вместе с широтой")
+    radius: float | None = Field(default=None, gt=0, le=50000, description="Радиус поиска в метрах; требует координаты")
 
     @field_validator("lat", "lon", "radius", mode="before")
     @classmethod

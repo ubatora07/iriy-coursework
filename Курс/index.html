@@ -217,7 +217,7 @@ async def revalidate_own_assets(request, call_next):
 &lt;body&gt;
 {% from &#x27;macros.html&#x27; import brand with context %}
 &lt;div id=&quot;root&quot;&gt;&lt;div class=&quot;app-shell&quot; data-page=&quot;{{ page }}&quot;&gt;
-  &lt;a class=&quot;skip-link&quot; href=&quot;/#results&quot; data-action=&quot;skip&quot;&gt;{{ t(&#x27;Перейти к лекарствам&#x27;) }}&lt;/a&gt;</code></pre>
+  &lt;a class=&quot;skip-link&quot; href=&quot;{{ &#x27;#results&#x27; if page == &#x27;home&#x27; else &#x27;#main-content&#x27; }}&quot; data-action=&quot;skip&quot;&gt;{{ t(&#x27;Перейти к лекарствам&#x27; if page == &#x27;home&#x27; else &#x27;Перейти к содержимому&#x27;) }}&lt;/a&gt;</code></pre>
 <h2>Практика</h2><p>Откройте исходный код страницы браузером и найдите название лекарства. Измените небольшой текст в шаблоне, обновите страницу и верните текст.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Изменяется содержание, оформление остаётся прежним. Не вводите пользовательский текст через отключение HTML-экранирования.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
@@ -314,9 +314,9 @@ Admin = Annotated[User, Depends(auth.require_admin)]
 RecordId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
-@router.post(&quot;/auth/register&quot;, response_model=schemas.UserRead, status_code=201, tags=[&quot;Авторизация&quot;])
-def register(data: schemas.UserCreate, request: Request, db: DB):
-    auth.limit_login(request)</code></pre>
+def errors(*statuses):
+    descriptions = {401: &quot;Требуется действительный токен или верные данные для входа&quot;,
+                    403: &quot;Действие доступно только администратору&quot;,</code></pre>
 <h2>Практика</h2><p>Откройте F12 → Network, обновите каталог и откройте один запрос. Найдите метод, статус и ответ. Сравните /catalog и /api/study/products.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Первый адрес возвращает HTML, второй — структурированные данные. 200 означает успешное чтение, но само по себе не доказывает правильность содержимого.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
@@ -326,13 +326,13 @@ def register(data: schemas.UserCreate, request: Request, db: DB):
 <div class="lesson-body"><h2>Что происходит</h2><p>Декоратор над функцией задаёт маршрут. Параметры пути, строки запроса и тела поступают в функцию после проверки. Depends передаёт общую зависимость: например, сессию БД или текущего пользователя. Это позволяет один раз написать получение пользователя и применять его в нескольких маршрутах.</p><p>У REST API общий префикс /api: путь /study/categories в декораторе ниже становится /api/study/categories. Пользовательские HTML-страницы открываются по /catalog, /cart, /account и /admin. Старые /study-адреса страниц сохранены для закладок и используют те же обработчики.</p>
 <div class="callout"><strong>Путь действия</strong><p>URL и метод → подходящий декоратор → зависимости → функция → ответ.</p></div>
 <h2>Где читать код</h2><p><code>app/routers/api.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
-<pre><code>@router.get(&quot;/users/me&quot;, response_model=schemas.UserRead, tags=[&quot;Авторизация&quot;])
+<pre><code>@router.get(&quot;/users/me&quot;, response_model=schemas.UserRead, tags=[&quot;Авторизация&quot;], responses=errors(401))
 @router.get(&quot;/auth/me&quot;, response_model=schemas.UserRead, tags=[&quot;Авторизация&quot;], include_in_schema=False)
 def me(user: Buyer):
     return user
 
 
-@router.post(&quot;/auth/logout&quot;, status_code=204, tags=[&quot;Авторизация&quot;])
+@router.post(&quot;/auth/logout&quot;, status_code=204, tags=[&quot;Авторизация&quot;], responses=errors(401))
 def logout(db: DB, user: Buyer):
     auth.logout(db, user)
     return Response(status_code=204)
@@ -343,13 +343,13 @@ def categories(db: DB):
     return shop.categories(db)
 
 
-@router.get(&quot;/study/categories/{identifier}&quot;, response_model=schemas.CategoryRead, tags=[&quot;Учебные категории&quot;])
+@router.get(&quot;/study/categories/{identifier}&quot;, response_model=schemas.CategoryRead,
+            tags=[&quot;Учебные категории&quot;], responses=errors(404))
 def category(identifier: str, db: DB):
     return shop.category(db, identifier)
 
 
-@router.post(&quot;/study/categories&quot;, response_model=schemas.CategoryRead, status_code=201, tags=[&quot;Учебные категории&quot;])
-def create_category(data: schemas.CategoryCreate, db: DB, admin: Admin):</code></pre>
+@router.post(&quot;/study/categories&quot;, response_model=schemas.CategoryRead, status_code=201,</code></pre>
 <h2>Практика</h2><p>Откройте /docs, разверните один GET и выполните Try it out. Найдите соответствующий декоратор в исходнике.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Результат Swagger соответствует прямому HTTP-запросу. Вы можете указать конкретную функцию, которая обработала запрос.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
@@ -427,14 +427,14 @@ class CartItem(Base):</code></pre>
 <h2>Где читать код</h2><p><code>app/schemas.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
 <pre><code>class ProductCreate(InputModel):
     name: str = Field(min_length=1, max_length=500)
-    description: str = Field(default=&quot;&quot;, max_length=6000)
+    description: str = Field(min_length=1, max_length=6000)
     category_id: str = Field(min_length=1, max_length=60)
     price_tiyn: int = Field(gt=0, le=100_000_000, strict=True)
 
 
 class ProductUpdate(InputModel):
     name: str | None = Field(default=None, min_length=1, max_length=500)
-    description: str | None = Field(default=None, max_length=6000)
+    description: str | None = Field(default=None, min_length=1, max_length=6000)
     category_id: str | None = Field(default=None, min_length=1, max_length=60)
     price_tiyn: int | None = Field(default=None, gt=0, le=100_000_000, strict=True)
 
@@ -499,22 +499,22 @@ class ProductRead(BaseModel):
         source_items = db.scalars(select(Medicine).where(Medicine.category == slug).order_by(Medicine.position).limit(4))
         for index, source in enumerate(source_items, start=1):
             data = deepcopy(source.data)
+            review = reviewed_product(data)
             db.add(TrainingProduct(id=f&quot;training-{slug}-{index}&quot;, category_id=slug, name=source.name,
-                                   description=data.get(&quot;description&quot;) or data.get(&quot;subtitle&quot;) or &quot;Учебная копия карточки справочника.&quot;,
+                                   description=review[&quot;description&quot;] if review else data.get(&quot;description&quot;) or &quot;&quot;,
                                    price_tiyn=30000 + category_index * 25000 + index * 17500,
                                    source_medicine_id=source.id, snapshot=data))
 
 
-def initialize_database():
-    prepare_imports()
-    Base.metadata.create_all(engine)
-    with SessionLocal() as db:
-        # Состояние seed находится в самом файле SQLite, поэтому удалённые администратором
-        # учебные товары не появляются заново после перезапуска.
-        first_start = db.connection().exec_driver_sql(&quot;PRAGMA user_version&quot;).scalar() == 0
-        seed_reference(db)
-        if first_start:
-            if not db.scalar(select(func.count()).select_from(TrainingCategory)):</code></pre>
+def upgrade_product_descriptions(db):
+    # Обновляем только старую автоматически скопированную фасовку исходного товара.
+    products = db.scalars(select(TrainingProduct).where(TrainingProduct.source_medicine_id.in_(descriptions())))
+    for product in products:
+        snapshot = product.snapshot
+        review = reviewed_product(snapshot)
+        if (review and product.name == snapshot.get(&quot;name&quot;) and not snapshot.get(&quot;description&quot;)
+                and product.description == snapshot.get(&quot;subtitle&quot;)):
+            product.description = review[&quot;description&quot;]</code></pre>
 <h2>Практика</h2><p>Откройте одно средство в справочнике и его учебную копию. Сравните ID, подписи, цену и источник.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Корзина содержит только TrainingProduct. Справочная карточка показывает действие существующей учебной копии, если такая связь есть; это не делает Medicine товаром корзины. Настоящие стоимость и наличие уточняют в аптеке.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
@@ -614,7 +614,7 @@ def update_cart_item(db, user, identifier, data):
     cart_item(db, user, identifier).quantity = data.quantity
     commit(db)
     return cart(db, user)</code></pre>
-<h2>Практика</h2><p>На главной откройте описание «Декатилен №20 табл». Гость нажимает «Войти и добавить», затем входит или переходит по ссылке «Зарегистрироваться». После входа открывается /products/{id}: нажмите «В корзину». Сам вход ничего не добавляет. На /cart измените количество на 2, сохраните, обновите страницу, затем удалите позицию.</p>
+<h2>Практика</h2><p>На главной откройте описание «Декатилен №20 табл». Гость нажимает «Войти и добавить», затем входит или переходит по ссылке «Зарегистрироваться». После входа открывается /products/{id}: нажмите «В корзину». Сам вход ничего не добавляет. На /cart измените количество на 2, дождитесь пересчёта суммы, обновите страницу, затем удалите позицию.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Количество сохраняется в БД, сумма меняется по условной цене, удалённая позиция исчезает. Избранное настоящего справочника при этом не меняется.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-15" aria-labelledby="lesson-15-title">
@@ -656,30 +656,30 @@ def update_cart_item(db, user, identifier, data):
 <div class="lesson-body"><h2>Что происходит</h2><p>Leaflet показывает карту в браузере, OpenStreetMap предоставляет основу. Сервер отдаёт справочные записи аптек. Координаты могут отсутствовать — тогда точка не рисуется. Если геолокация отклонена, расстояние считается от явно обозначенного центра города. Наличие аптеки не доказывает наличие лекарства.</p>
 <div class="callout"><strong>Путь действия</strong><p>Выбор города или геопозиции → /api/pharmacies → список и допустимые точки Leaflet → ссылка маршрута.</p></div>
 <h2>Где читать код</h2><p><code>app/routers/reference.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
-<pre><code>&quot;&quot;&quot;Совместимые API справочника: реальные данные не связаны с учебным магазином.&quot;&quot;&quot;
-
-import os
-
-from fastapi import APIRouter, Depends, Request
-from sqlalchemy import select
-from starlette.responses import JSONResponse, Response
-
-from app.catalog import medicine_dict
-from app.database import get_db
-from app.models import Medicine
-from app.integrations.assistant import create_assistant_reply
-from app.integrations.common import IntegrationError, RateLimit, check_origin, read_json, source_query, until_disconnect
-from app.integrations.coursework import coursework_download
-from app.integrations.pharmacies import search_pharmacies
-from app.integrations.sources import medicine_details, medicine_image
-
-router = APIRouter(prefix=&quot;/api&quot;, tags=[&quot;Реальный справочник&quot;])
-assistant_requests = RateLimit(12)
+<pre><code>async def pharmacies(request: Request, db=Depends(get_db)):
+    try:
+        params = {name: request.query_params.get(name) for name in (&quot;city&quot;, &quot;lat&quot;, &quot;lon&quot;, &quot;radius&quot;)}
+        result = await until_disconnect(request, search_pharmacies(db, **params), 85)
+        return json_response(result)
+    except Exception as error:
+        return failure(error)
 
 
-def json_response(data, status=200, private=False):
-    return JSONResponse(data, status_code=status, headers={
-        &quot;Cache-Control&quot;: &quot;private, no-store&quot; if private else &quot;no-cache&quot;,</code></pre>
+@router.get(&quot;/medicine-details&quot;, response_model=MedicineDetails, summary=&quot;Сведения о лекарстве по ссылке из каталога&quot;,
+            openapi_extra=query_spec(SourceQuery, {&quot;url&quot;: &quot;https://europharma.kz/paratsetamol-05-g-no-10-tabl&quot;}),
+            responses=error_responses(400, 404, 499, 502, 504))
+async def details(request: Request, db=Depends(get_db)):
+    try:
+        result = await until_disconnect(request,
+                                        medicine_details(source_query(request.query_params), catalogue(db)), 20)
+        return json_response(result)
+    except Exception as error:
+        return failure(error)
+
+
+@router.get(&quot;/image&quot;, response_class=Response, summary=&quot;Изображение упаковки по ссылке из каталога&quot;,
+            openapi_extra=query_spec(SourceQuery, {&quot;url&quot;: &quot;https://st.europharma.kz/cache/product/4126/x800_3190.jpeg&quot;}),
+            responses={200: {&quot;content&quot;: {f&quot;image/{kind}&quot;: {&quot;schema&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;format&quot;: &quot;binary&quot;}}</code></pre>
 <h2>Практика</h2><p>Выберите Кокшетау, запретите геолокацию, откройте аптеку без подтверждённых координат и аптеку с точкой.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Нет случайной точки для неизвестного адреса. Подписи читаемы, логотип вписан в рамку, ссылка маршрута открывает реальный поиск или объект.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
@@ -689,32 +689,27 @@ def json_response(data, status=200, private=False):
 <div class="lesson-body"><h2>Что происходит</h2><p>Ключ OpenAI нужен только серверу. Браузер передаёт текст в собственный API, сервер проверяет размер и частоту, обращается к провайдеру и сверяет ID с настоящим каталогом. Ответ не является диагнозом или рецептом. Если ключ не настроен либо источник недоступен, интерфейс показывает честное состояние. Фиктивный ответ не подставляется.</p>
 <div class="callout"><strong>Путь действия</strong><p>Сообщение → локальный API → проверка → OpenAI и разрешённые источники → проверенные карточки → чат.</p></div>
 <h2>Где читать код</h2><p><code>app/routers/reference.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
-<pre><code>&quot;&quot;&quot;Совместимые API справочника: реальные данные не связаны с учебным магазином.&quot;&quot;&quot;
+<pre><code>async def assistant(request: Request, db=Depends(get_db)):
+    try:
+        check_origin(request)
+        if request.headers.get(&quot;content-type&quot;, &quot;&quot;).split(&quot;;&quot;, 1)[0].strip().lower() != &quot;application/json&quot;:
+            raise IntegrationError(&quot;Ожидается JSON.&quot;, 415, &quot;INVALID_REQUEST&quot;)
+        identity = request.client.host if request.client else &quot;local&quot;
+        if not assistant_requests.allow(identity):
+            raise IntegrationError(&quot;Слишком много сообщений. Подождите минуту.&quot;, 429, &quot;RATE_LIMIT&quot;)
+        body = await read_json(request, 26000)
+        items = catalogue(db)
 
-import os
+        async def read_details(item):
+            return await medicine_details(item.get(&quot;sourceUrl&quot;), items)
 
-from fastapi import APIRouter, Depends, Request
-from sqlalchemy import select
-from starlette.responses import JSONResponse, Response
-
-from app.catalog import medicine_dict
-from app.database import get_db
-from app.models import Medicine
-from app.integrations.assistant import create_assistant_reply
-from app.integrations.common import IntegrationError, RateLimit, check_origin, read_json, source_query, until_disconnect
-from app.integrations.coursework import coursework_download
-from app.integrations.pharmacies import search_pharmacies
-from app.integrations.sources import medicine_details, medicine_image
-
-router = APIRouter(prefix=&quot;/api&quot;, tags=[&quot;Реальный справочник&quot;])
-assistant_requests = RateLimit(12)
-
-
-def json_response(data, status=200, private=False):
-    return JSONResponse(data, status_code=status, headers={
-        &quot;Cache-Control&quot;: &quot;private, no-store&quot; if private else &quot;no-cache&quot;,</code></pre>
+        reply = create_assistant_reply(body, items, os.getenv(&quot;OPENAI_API_KEY&quot;), read_details,
+                                       model=os.getenv(&quot;OPENAI_MODEL&quot;) or &quot;gpt-5-mini&quot;)
+        return json_response(await until_disconnect(request, reply, 75), private=True)
+    except Exception as error:
+        return failure(error, private=True)</code></pre>
 <h2>Практика</h2><p>Без ключа откройте помощник и объясните его состояние. Изучите Stop, Retry и новый разговор. Проверьте, что ключ не виден в Network браузера.</p>
-<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Настоящие вызовы возможны только при серверном ключе. Остановка не добавляет поздний ответ в очищенную историю. Приватный документ и настройки не раздаются как статика.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Настоящие вызовы возможны только при серверном ключе. Остановка не добавляет поздний ответ в очищенную историю. Настройки сервера и ключ OpenAI остаются на сервере.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-18" aria-labelledby="lesson-18-title">
 <p class="lesson-number">Урок 18 из 18</p><h1 id="lesson-18-title" tabindex="-1">Тестирование Swagger и защита</h1>
@@ -725,7 +720,6 @@ def json_response(data, status=200, private=False):
 <pre><code>&quot;&quot;&quot;Регрессии на временной SQLite. Настоящие аккаунты и внешние API не затрагиваются.&quot;&quot;&quot;
 import asyncio
 import json
-import warnings
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -745,7 +739,8 @@ from app.models import CartItem, Medicine, Order, OrderItem, Pharmacy, TrainingC
 from app.routers import api, study
 
 
-@pytest.fixture</code></pre>
+@pytest.fixture
+def system(tmp_path, monkeypatch):</code></pre>
 <h2>Практика</h2><p>Пройдите демонстрацию за 5–7 минут: главная → описание связанного средства → вход или регистрация → карточка товара → корзина → заказ → личный кабинет и история → Swagger. Покажите отдельно управление каталогом под администратором и отказ покупателю. На каждом шаге найдите обработчик, схему и таблицу. Запустите pytest по README.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Вы можете объяснить путь запроса и границы данных. Укажите библиотеки и помощь инструментов честно. Статус соответствия определяется проверенными требованиями; преподаватель и сроки в бланке заполняются по реальным данным.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section></div>

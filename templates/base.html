@@ -21,7 +21,7 @@
 <body>
 {% from 'macros.html' import brand with context %}
 <div id="root"><div class="app-shell" data-page="{{ page }}">
-  <a class="skip-link" href="/#results" data-action="skip">{{ t('Перейти к лекарствам') }}</a>
+  <a class="skip-link" href="{{ '#results' if page == 'home' else '#main-content' }}" data-action="skip">{{ t('Перейти к лекарствам' if page == 'home' else 'Перейти к содержимому') }}</a>
   <header class="site-header"><div class="container header-inner">
     {{ brand() }}
     <div class="header-search">
@@ -35,6 +35,10 @@
     <div class="header-actions">
       <button class="city-button" data-action="city">{{ icon('MapPin', 19) }}<span>{{ t(city) }}</span>{{ icon('ChevronDown', 14) }}</button>
       <div class="language-picker"><button type="button" class="language-trigger" data-action="language" aria-label="{{ t('Язык интерфейса') }}" aria-haspopup="menu" aria-expanded="false">{{ icon('Globe2', 16) }}<span>{{ {'ru':'RU','kk':'ҚАЗ','en':'EN'}[locale] }}</span>{{ icon('ChevronDown', 11) }}</button></div>
+      <details class="api-docs">
+        <summary aria-label="{{ t('Документация API') }}" title="{{ t('Документация API') }}">API {{ icon('ChevronDown', 11) }}</summary>
+        <nav class="api-docs-links" aria-label="{{ t('Документация API') }}"><a href="/docs">Swagger UI</a><a href="/redoc">ReDoc</a></nav>
+      </details>
       <span class="header-divider"></span><button class="favorite-nav" data-action="favorites" aria-label="{{ t('Избранное: {0}', favorites|length) }}">{{ icon('Heart', 21) }}<span>{{ t('Избранное') }}</span></button>
     </div>
     <nav class="header-account-nav" aria-label="{{ t('Учётная запись') }}">
@@ -55,13 +59,9 @@
     {% if user and user.role == 'admin' %}<a href="/admin" {% if section == 'admin' %}class="active" aria-current="page"{% endif %}>{{ icon('ShieldCheck', 16) }}{{ t('Управление каталогом') }}</a>{% endif %}
     <a href="/?favorites=" data-action="favorites">{{ icon('Heart', 16) }}{{ t('Избранное') }}</a>
   </nav></header>
-  <main class="container">{% block content %}{% endblock %}</main>
-  <div id="iriy-assistant-widget" class="container assistant-main assistant-surface" hidden></div>
+  <main id="main-content" class="container" tabindex="-1">{% block content %}{% endblock %}</main>
+  <div tabindex="-1" id="iriy-assistant-widget" class="container assistant-main assistant-surface" hidden></div>
   <button class="assistant-launcher" data-action="chat" aria-label="{{ t('Чат с помощником') }}" aria-expanded="false" aria-controls="iriy-assistant-widget">{{ icon('MessageCircle', 27, 'stroke-width="1.8"') }}<span>{{ t('Помощник Ирий') }}</span></button>
-  <footer class="footer"><div class="container"><div class="footer-main"><div>{{ brand() }}<p>{{ t('Немного заботы. Каждый день.') }}</p></div><div class="footer-links"><button data-info="about">{{ t('О сервисе') }}</button><button data-info="help">{{ t('Как это работает') }}</button><button data-info="partners">{{ t('Источники данных') }}</button><a href="/pharmacies">{{ t('Аптеки') }}</a><a href="/catalog">{{ t('Каталог товаров') }}</a><a href="/account">{{ t('Личный кабинет') }}</a><a href="/docs">Swagger API</a><a href="/redoc">ReDoc</a></div><span class="footer-demo">{{ t('Сделано для Казахстана') }}<br><span>{{ t('© Ирий, 2026') }}</span></span></div>
-    <div class="coursework-footer"><div class="coursework-author"><span>{{ t('Курсовая работа') }}</span><strong>Красько Павел</strong><a href="mailto:ubatora07@gmail.com">{{ icon('Mail', 14) }}ubatora07@gmail.com</a></div><button class="coursework-download" data-action="coursework"><span class="coursework-file-icon">{{ icon('FileText', 21) }}</span><span><strong>{{ t('Скачать курсовую') }}</strong><small>DOCX · {{ t('Доступ по паролю') }}</small></span>{{ icon('Download', 18) }}</button></div>
-    <div class="footer-note"><span>{{ t('Имеются противопоказания. Необходима консультация специалиста.') }}</span><span>{{ t('Каталог: Europharma. Карта и аптеки: © OpenStreetMap. Цены и остатки не подключены.') }}</span></div>
-  </div></footer>
   <nav class="mobile-nav commerce-mobile-nav" aria-label="{{ t('Мобильная навигация') }}"><a href="/">{{ icon('Home', 21) }}{{ t('Главная') }}</a><a href="/catalog">{{ icon('LayoutGrid', 21) }}{{ t('Каталог') }}</a><a href="/cart">{{ icon('ShoppingCart', 21) }}{{ t('Корзина') }}</a><a href="/account">{{ icon('UserRound', 21) }}{{ t('Кабинет') }}</a><button data-action="assistant-page">{{ icon('MessageCircle', 21) }}{{ t('Помощник') }}</button></nav>
   <div class="toast-region" role="status" aria-live="polite"></div>
 </div></div>

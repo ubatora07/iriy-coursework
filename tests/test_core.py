@@ -1,7 +1,6 @@
 """Регрессии на временной SQLite. Настоящие аккаунты и внешние API не затрагиваются."""
 import asyncio
 import json
-import warnings
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -118,6 +117,7 @@ def test_admin_crud_and_pydantic_validation(system):
     assert client.post("/api/study/categories", json=category, headers=buyer).status_code == 403
     assert client.post("/api/study/categories", json=category, headers=admin).status_code == 201
     data = {"name": "Тестовая карточка", "description": "Описание", "price_tiyn": 12345, "category_id": category["id"]}
+    assert client.post("/api/study/products", json={**data, "description": "  "}, headers=admin).status_code == 422
     response = client.post("/api/study/products", json=data, headers=admin)
     assert response.status_code == 201, response.text
     identifier = response.json()["id"]
@@ -131,11 +131,13 @@ def test_admin_crud_and_pydantic_validation(system):
         assert client.patch("/api/study/products/" + identifier, json=change, headers=admin).status_code == 422
     assert client.patch("/api/study/products/" + identifier, json={"name": "Обновлено"}, headers=admin).status_code == 200
     assert client.get("/api/study/products/" + identifier).json()["description"] == "Описание"
-    replacement = client.put("/api/study/products/" + identifier, json={
-        "name": "Полная замена", "price_tiyn": 50000, "category_id": category["id"],
-    }, headers=admin)
+    updated = {"name": "Полная замена", "price_tiyn": 50000, "category_id": category["id"]}
+    assert client.put("/api/study/products/" + identifier, json=updated, headers=admin).status_code == 422
+    assert client.patch("/api/study/products/" + identifier, json={"description": "   "}, headers=admin).status_code == 422
+    replacement = client.put("/api/study/products/" + identifier,
+                             json={**updated, "description": "Новое описание"}, headers=admin)
     assert replacement.status_code == 200
-    assert replacement.json()["description"] == ""
+    assert replacement.json()["description"] == "Новое описание"
     assert replacement.json()["name"] == "Полная замена"
     assert replacement.json()["price_tiyn"] == 50000
     assert replacement.json()["id"] == identifier
@@ -253,6 +255,31 @@ def test_openapi_has_real_oauth_models_and_validation(system):
     assert schema["components"]["securitySchemes"]["OAuth2PasswordBearer"]["flows"]["password"]["tokenUrl"] == "/api/auth/token"
     assert "422" in schema["paths"]["/api/study/products"]["post"]["responses"]
     assert "password_hash" not in schema["components"]["schemas"]["UserRead"]["properties"]
+    operations = schema["paths"]
+    for path, method, statuses in (
+            ("/api/auth/register", "post", (409, 429)),
+            ("/api/users/me", "get", (401,)),
+            ("/api/study/categories/{identifier}", "delete", (401, 403, 404, 409)),
+            ("/api/study/products/{identifier}", "get", (404,)),
+            ("/api/study/orders", "post", (401, 409)),
+            ("/api/study/orders/{identifier}", "get", (401, 404))):
+        documented = operations[path][method]["responses"]
+        for status in statuses:
+            assert documented[str(status)]["content"]["application/json"]["schema"]["$ref"].endswith("/ShopError")
+    assert "403" not in operations["/api/study/products"]["get"]["responses"]
+    assert "409" not in operations["/api/study/orders"]["get"]["responses"]
+    cart_url = "/api/study/cart/items"
+    variants = operations[cart_url]["post"]["responses"]["422"]["content"]["application/json"]["schema"]["anyOf"]
+    assert {v["$ref"].split("/")[-1] for v in variants} == {"ShopError", "HTTPValidationError"}
+    buyer = account(system)
+    product_id = first_product(client)["id"]
+    def add(quantity):
+        return client.post(cart_url, json={"product_id": product_id, "quantity": quantity}, headers=buyer)
+    invalid = add(0)
+    assert invalid.status_code == 422 and isinstance(invalid.json()["detail"], list)
+    assert add(99).status_code == 200
+    excessive = add(1)
+    assert excessive.status_code == 422 and isinstance(excessive.json()["detail"], str)
 
 
 def test_failed_checkout_rolls_back_order_and_keeps_cart(system):
@@ -291,7 +318,7 @@ def test_ssr_admin_edits_only_training_catalog(system):
     assert response.status_code == 303
     saved = client.get(f"/api/study/products/{product['id']}").json()
     assert saved["price_tiyn"] == 12345
-    assert saved["snapshot"] == before
+    assert saved["snapshot"] == product["snapshot"]
     document = client.get(f"/study/products/{product['id']}")
     assert document.status_code == 200
     assert "<script>alert(1)</script>" not in document.text
@@ -300,6 +327,7 @@ def test_ssr_admin_edits_only_training_catalog(system):
     assert client.post(f"/study/admin/products/{product['id']}", data={**form, "price": "1e999999999"}).status_code == 422
     with factory() as db:
         assert db.get(Medicine, product["source_medicine_id"]).data == before
+        assert db.get(TrainingProduct, product["id"]).snapshot == before
 
 
 def test_password_exact_bytes_and_login_rate_limit(system):
@@ -365,7 +393,7 @@ def test_admin_cli_never_prints_rejected_password(system, monkeypatch):
         assert db.scalar(select(func.count()).select_from(User)) == 0
 
 
-def test_reference_rejects_fake_json_mime_and_documents_one_coursework_method():
+def test_reference_preserves_query_errors_and_json_content_type():
     from app.integrations.common import IntegrationError, read_json
     from app.routers.reference import router
     application = FastAPI()
@@ -373,20 +401,11 @@ def test_reference_rejects_fake_json_mime_and_documents_one_coursework_method():
     application.dependency_overrides[get_db] = lambda: None
     with TestClient(application) as client:
         for mime in ("application/json-evil", "text/plain; note=application/json"):
-            for path in ("/api/coursework", "/api/assistant"):
-                assert client.post(path, content=b"{}", headers={"Content-Type": mime}).status_code == 415
+            assert client.post("/api/assistant", content=b"{}", headers={"Content-Type": mime}).status_code == 415
             request = Request({"type": "http", "headers": [(b"content-type", mime.encode())]})
             with pytest.raises(IntegrationError) as error:
                 asyncio.run(read_json(request, 100))
             assert error.value.status == 415
-        with warnings.catch_warnings(record=True) as caught:
-            schema = client.get("/openapi.json").json()
-        assert set(schema["paths"]["/api/coursework"]) == {"post"}
-        assert not any("Duplicate Operation ID" in str(warning.message) for warning in caught)
-        for method in ("GET", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS"):
-            response = client.request(method, "/api/coursework")
-            assert response.status_code == 405
-            assert response.headers["allow"] == "POST"
         for path in ("/api/image", "/api/medicine-details"):
             assert client.get(path).status_code == 400
             assert client.get(path, params={"url": "x" * 2049}).status_code == 400
@@ -395,12 +414,6 @@ def test_reference_rejects_fake_json_mime_and_documents_one_coursework_method():
             response = client.get("/api/pharmacies", params=params)
             assert response.status_code == 400
             assert response.json()["code"] == code
-        from app.integrations import coursework
-        coursework.attempts.entries.clear()
-        for body in ({"password": 123}, {"password": ""}, {"password": "x" * 129}, []):
-            response = client.post("/api/coursework", json=body)
-            assert response.status_code == 401
-            assert response.json() == {"code": "WRONG_PASSWORD"}
 
 
 def test_malformed_provider_message_is_private_invalid_reply(monkeypatch):

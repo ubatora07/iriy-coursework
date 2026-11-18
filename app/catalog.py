@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 
 from .models import Medicine
+from .product_descriptions import public_medicine_record
 
 LETTER = r"[^\W\d_]"
 TOPICS = [
@@ -37,7 +38,7 @@ def keyword_intent(query):
 
 
 def medicine_dict(medicine):
-    return dict(medicine.data)
+    return public_medicine_record(medicine.data)
 
 
 def get_medicine(db, identifier):
@@ -76,6 +77,8 @@ def search_medicines(db, q="", category="all", page=1, page_size=24, prescriptio
     if sort == "name":
         results.sort(key=lambda item: [(0, int(part)) if part.isdigit() else (1, part) for part in re.split(r"(\d+)", item["name"].casefold())])
     total = len(results)
+    pages = max(1, ceil(total / page_size))
+    page = min(page, pages)
     start = (page - 1) * page_size
     return {"items": results[start:start + page_size], "total": total, "page": page,
-            "page_size": page_size, "pages": max(1, ceil(total / page_size))}
+            "page_size": page_size, "pages": pages}

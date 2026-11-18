@@ -5,8 +5,6 @@
   <div class="popular-searches"><span>{{ t('Быстрый поиск') }}</span>{% for word in ['Парацетамол','Нурофен','Магний','Витамин D3'] %}<a href="/?q={{ word|urlencode }}#results" data-query="{{ word }}">{{ t(word) }}{{ icon('ArrowUpRight', 11) }}</a>{% endfor %}</div>
   <a class="catalog-order-link" href="/catalog">{{ icon('ShoppingCart', 19) }}<span>{{ t('Товары с учебным заказом') }}</span>{{ icon('ArrowRight', 17) }}</a>
   {% include 'catalog.html' %}
-  <section class="nearby-banner"><div class="nearby-visual" aria-hidden="true"><span class="nearby-road road-one"></span><span class="nearby-road road-two"></span><span class="nearby-building building-one"></span><span class="nearby-building building-two"></span><span class="nearby-pin">{{ icon('Cross', 27) }}</span><i></i></div><div><span class="nearby-kicker">{{ t('Ваш город. Ваш маршрут.') }}</span><h2>{{ t('За здоровьем — недалеко.') }}</h2><p>{{ t('Реальные адреса на карте. Маршрут в 2ГИС.') }}</p></div><a href="/pharmacies" data-action="map">{{ t('Найти аптеку') }}{{ icon('ArrowUpRight', 18) }}</a></section>
-  <section class="how-it-works" aria-label="{{ t('Как пользоваться сервисом') }}">{% for title, caption in [('Найдите средство','По названию или действующему веществу'),('Изучите сведения','Описание, условия отпуска и инструкция'),('Выберите аптеку','Уточните цену и наличие перед визитом')] %}<div><span>0{{ loop.index }}</span><div><h3>{{ t(title) }}</h3><p>{{ t(caption) }}</p></div></div>{% endfor %}</section>
 </div>
 <div id="pharmacies-page" {% if page != 'pharmacies' %}hidden{% endif %}>{% if page == 'pharmacies' %}{% include 'pharmacies.html' %}{% endif %}</div>
 {% endblock %}

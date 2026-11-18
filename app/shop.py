@@ -96,9 +96,10 @@ def products(db, query):
     if query.max_price is not None:
         statement = statement.where(TrainingProduct.price_tiyn <= query.max_price)
     total = db.scalar(select(func.count()).select_from(statement.subquery()))
-    rows = db.scalars(statement.order_by(TrainingProduct.id).offset((query.page - 1) * query.page_size).limit(query.page_size))
-    return {"items": list(rows), "total": total, "page": query.page, "page_size": query.page_size,
-            "pages": max(1, ceil(total / query.page_size))}
+    pages = max(1, ceil(total / query.page_size))
+    page = min(query.page, pages)
+    rows = db.scalars(statement.order_by(TrainingProduct.id).offset((page - 1) * query.page_size).limit(query.page_size))
+    return {"items": list(rows), "total": total, "page": page, "page_size": query.page_size, "pages": pages}
 
 
 def create_product(db, data):

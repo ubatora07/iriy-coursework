@@ -44,6 +44,11 @@ def test_real_ssr_and_no_javascript_category(client):
 
 
 def test_docs_local_assets_and_unique_operations(client):
+    home = BeautifulSoup(client.get('/').text, 'html.parser')
+    assert not home.select_one('footer, [data-action="coursework"]')
+    menu = home.select_one('header details.api-docs')
+    assert menu.select_one('summary')
+    assert {link['href'] for link in menu.select('a')} == {'/docs', '/redoc'}
     for address in ('/docs', '/redoc'):
         response = client.get(address)
         assert response.status_code == 200

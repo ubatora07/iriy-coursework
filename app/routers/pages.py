@@ -1,11 +1,11 @@
 """Обычные GET-страницы и HTML-фрагмент поиска из тех же Jinja-шаблонов."""
 import re
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, Query, Request
-from fastapi.exceptions import RequestValidationError
-from pydantic import BaseModel, Field, ValidationError
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -16,6 +16,7 @@ from app.integrations.pharmacies import pharmacy_snapshot
 from app.rendering import CATEGORIES, preferences, render
 
 router = APIRouter()
+HTML_ERRORS = {"content": {"text/html": {"schema": {"type": "string"}}}}
 TOPIC_LABELS = ['Насморк и уход за носом', 'Головная боль', 'Температура', 'Аллергия', 'Боль в горле', 'Кашель', 'Простуда']
 
 
@@ -29,17 +30,11 @@ class CatalogQuery(BaseModel):
     favorites: str | None = Field(default=None, max_length=120000)
     page: int = Field(default=1, ge=1, le=10000)
     medicine: str | None = Field(default=None, max_length=120)
+    city: str | None = Field(default=None, description="Город интерфейса")
+    lang: str | None = Field(default=None, description="Язык интерфейса (ru, kk, en)")
 
 
-def page_query(request):
-    try:
-        return CatalogQuery.model_validate(dict(request.query_params))
-    except ValidationError as error:
-        raise RequestValidationError(error.errors()) from error
-
-
-def catalog_context(request, db):
-    params = page_query(request)
+def catalog_context(request, db, params):
     query, category, prescription, sort = params.q, params.category, params.prescription, params.sort
     photos = params.photos_only in ('1', 'true')
     favorites_only = params.favorites is not None
@@ -49,6 +44,7 @@ def catalog_context(request, db):
                    prescription=prescription, photos_only=photos,
                    favorite_ids=favorites if favorites_only else None, sort=sort)
     result = catalog.search_medicines(db, **options)
+    page = result['page']
     shelves = []
     if category == 'all' and not query.strip() and not favorites_only:
         for group in CATEGORIES[1:] + [{'id': 'other', 'label': 'Другие товары'}]:
@@ -89,14 +85,14 @@ def catalog_context(request, db):
                 **shop.site_context(request, db))
 
 
-@router.get('/')
-def home(request: Request, db: Session = Depends(get_db)):
-    return render(request, 'home.html', catalog_context(request, db))
+@router.get('/', response_class=HTMLResponse, responses={422: HTML_ERRORS})
+def home(request: Request, query: Annotated[CatalogQuery, Query()], db: Session = Depends(get_db)):
+    return render(request, 'home.html', catalog_context(request, db, query))
 
 
-@router.get('/ui/catalog', include_in_schema=False)
-def catalog_fragment(request: Request, db: Session = Depends(get_db)):
-    return render(request, 'catalog.html', catalog_context(request, db))
+@router.get('/ui/catalog', include_in_schema=False, response_class=HTMLResponse)
+def catalog_fragment(request: Request, query: Annotated[CatalogQuery, Query()], db: Session = Depends(get_db)):
+    return render(request, 'catalog.html', catalog_context(request, db, query))
 
 
 @router.get('/ui/suggestions', include_in_schema=False)
@@ -104,15 +100,15 @@ def suggestions(q: str = Query('', max_length=200), db: Session = Depends(get_db
     return catalog.search_medicines(db, q=q, page_size=4) if q.strip() else {'items': [], 'total': 0}
 
 
-@router.get('/pharmacies')
-def pharmacies(request: Request, db: Session = Depends(get_db)):
-    values = catalog_context(request, db)
+@router.get('/pharmacies', response_class=HTMLResponse, responses={404: HTML_ERRORS, 422: HTML_ERRORS})
+def pharmacies(request: Request, query: Annotated[CatalogQuery, Query()], db: Session = Depends(get_db)):
+    values = catalog_context(request, db, query)
     _, city = preferences(request)
     # Постоянный снимок доступен без внешнего запроса. JS добавляет карту/геопозицию.
     data = pharmacy_snapshot(db, city)
     values.update(page='pharmacies', pharmacy_data=data, pharmacy_items=data.get('items', [])[:30])
     values['initial_state']['page'] = 'pharmacies'
-    identifier = page_query(request).medicine
+    identifier = query.medicine
     if identifier:
         medicine = catalog.medicine_dict(catalog.get_medicine(db, identifier))
         values['pharmacy_medicine'] = medicine
@@ -120,7 +116,7 @@ def pharmacies(request: Request, db: Session = Depends(get_db)):
     return render(request, 'home.html', values)
 
 
-@router.get('/medicine/{identifier}')
+@router.get('/medicine/{identifier}', response_class=HTMLResponse, responses={404: HTML_ERRORS, 422: HTML_ERRORS})
 def medicine(request: Request, identifier: str, db: Session = Depends(get_db)):
     item = catalog.medicine_dict(catalog.get_medicine(db, identifier))
     locale, city = preferences(request)

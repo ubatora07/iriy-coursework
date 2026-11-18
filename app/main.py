@@ -6,7 +6,6 @@ from fastapi import FastAPI, Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
-from fastapi.exception_handlers import request_validation_exception_handler
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy.orm import Session
 
@@ -14,6 +13,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
 from app.database import get_db
+from app.schemas import validation_message, validation_reason
 from app.setup import initialize_database
 from app.models import Medicine
 from app.catalog import medicine_dict
@@ -77,6 +77,10 @@ def commerce_page(path):
             or path.startswith(('/products/', '/cart/', '/orders/', '/admin/')))
 
 
+def reference_page(path):
+    return path in ('/', '/pharmacies', '/ui/catalog') or path.startswith('/medicine/')
+
+
 def error_page_context(request):
     """Повторно читаем только навигацию; ошибка страницы не завершает вход пользователя."""
     provider = request.app.dependency_overrides.get(get_db, get_db)
@@ -94,13 +98,14 @@ async def readable_error(request, error):
     if error.status_code in (302, 303, 307, 308) and error.headers and error.headers.get('Location'):
         from fastapi.responses import RedirectResponse
         return RedirectResponse(error.headers['Location'], status_code=error.status_code)
-    if commerce_page(request.url.path):
+    if commerce_page(request.url.path) or reference_page(request.url.path):
         from app.rendering import render
         from app.auth import set_csrf_cookie
         navigation = error_page_context(request)
         response = render(request, 'study/error.html', {
             **navigation,
             'error': str(error.detail), 'status': error.status_code,
+            'reference_error': reference_page(request.url.path),
         }, status_code=error.status_code)
         set_csrf_cookie(response, navigation['csrf'])
         return response
@@ -109,11 +114,10 @@ async def readable_error(request, error):
 
 @app.exception_handler(RequestValidationError)
 async def readable_validation_error(request, error):
-    if commerce_page(request.url.path):
-        messages = [" / ".join(str(value) for value in item["loc"]) + ": " + item["msg"]
-                    for item in error.errors()]
-        return await readable_error(request, StarletteHTTPException(422, "; ".join(messages)))
-    return await request_validation_exception_handler(request, error)
+    if commerce_page(request.url.path) or reference_page(request.url.path):
+        return await readable_error(request, StarletteHTTPException(422, validation_message(error)))
+    details = [{"loc": item["loc"], "type": item["type"], "msg": validation_reason(item)} for item in error.errors()]
+    return JSONResponse({"detail": details}, status_code=422)
 
 
 @app.get('/data/catalog.json', include_in_schema=False)

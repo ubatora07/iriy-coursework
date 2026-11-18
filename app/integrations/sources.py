@@ -11,6 +11,7 @@ from urllib.parse import urlsplit, urlunsplit
 from bs4 import BeautifulSoup
 
 from app.config import BASE_DIR
+from app.product_descriptions import reviewed_product
 from .common import IntegrationError, fetch_limited
 
 CACHE_DIR = Path(BASE_DIR) / ".cache" / "sources-python"
@@ -138,8 +139,14 @@ async def write_cache(key, data):
 
 async def medicine_details(url, catalog, client=None):
     url = source_url(url)
-    if not any(item.get("sourceUrl") == url for item in catalog):
+    item = next((item for item in catalog if item.get("sourceUrl") == url), None)
+    if item is None:
         raise IntegrationError("Товара с такой ссылкой нет в импортированном каталоге.", 404, "UNKNOWN_PRODUCT")
+    review = reviewed_product(item)
+    if review and review.get("sourceConflict"):
+        # У источника смешаны сведения. Даже закэшированный старый ответ с OTC здесь неприменим.
+        return {"description": review["description"], "rx": None, "instructionUrl": None, "sections": [],
+                "sourceUrl": url, "sourceName": item.get("sourceName") or "Europharma Казахстан"}
     key = cache_key(url)
     saved = await read_cache(key, 7 * 86400)
     if saved is not None:

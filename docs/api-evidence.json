@@ -1,0 +1,1047 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/auth/register",
+    "status": 201,
+    "response": {
+      "id": 1,
+      "username": "student_demo",
+      "role": "buyer"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/me",
+    "status": 200,
+    "response": {
+      "id": 1,
+      "username": "student_demo",
+      "role": "buyer"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/study/products?page=1&page_size=12",
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "training-allergy-1",
+          "category_id": "allergy",
+          "name": "Цетрин форте №30 таблетки",
+          "description": "№30 таблетки",
+          "price_tiyn": 122500,
+          "source_medicine_id": "europharma-49596",
+          "snapshot": {
+            "id": "europharma-49596",
+            "sourceId": "49596",
+            "name": "Цетрин форте №30 таблетки",
+            "subtitle": "№30 таблетки",
+            "ingredient": null,
+            "manufacturer": "Dr. Reddy’s Laboratories Limited/Др. Редди'с Лабор",
+            "category": "allergy",
+            "pack": "box",
+            "tone": "mint",
+            "sourceUrl": "https://europharma.kz/tsetrin-forte-no30-tabletki",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": false,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:13:09Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/49596/x800_6789e5c01d391.jpg",
+            "imageVerifiedAt": "2026-10-15T04:29:44Z",
+            "sourceCategory": "Средства от аллергии",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "139263",
+            "imageContentType": "image/jpeg",
+            "detailVerifiedAt": "2026-10-15T04:29:44Z"
+          }
+        },
+        {
+          "id": "training-allergy-2",
+          "category_id": "allergy",
+          "name": "Дезлоратадин-Тева 5 мг №10",
+          "description": "Респираторная система. Антигистаминные препараты системного действия. Антигистаминные препараты системного действия другие. Респираторная система. Дезлоратадин.",
+          "price_tiyn": 140000,
+          "source_medicine_id": "europharma-47045",
+          "snapshot": {
+            "id": "europharma-47045",
+            "sourceId": "47045",
+            "name": "Дезлоратадин-Тева 5 мг №10",
+            "subtitle": "5 мг №10",
+            "ingredient": null,
+            "manufacturer": "Actavis Ltd (MALTA)",
+            "category": "allergy",
+            "pack": "box",
+            "tone": "rose",
+            "sourceUrl": "https://europharma.kz/dezloratadin-teva-5-mg-no10",
+            "sourceName": "Europharma Казахстан",
+            "description": "Респираторная система. Антигистаминные препараты системного действия. Антигистаминные препараты системного действия другие. Респираторная система. Дезлоратадин.",
+            "rx": true,
+            "instructionUrl": "https://europharma.kz/dezloratadin-teva-5-mg-no10#tab1",
+            "importedAt": "2026-10-15T04:13:16Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/47045/x800_686e4f40a0ef0.jpg",
+            "imageVerifiedAt": "2026-10-15T04:29:41Z",
+            "sourceCategory": "Средства от аллергии",
+            "sourcePrescriptionStatus": "https://schema.org/PrescriptionOnly",
+            "descriptionKind": "source-therapeutic-group-excerpt",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "136415",
+            "imageContentType": "image/jpeg",
+            "detailVerifiedAt": "2026-10-15T04:29:41Z"
+          }
+        },
+        {
+          "id": "training-allergy-3",
+          "category_id": "allergy",
+          "name": "Фенистил 30 г гель",
+          "description": "Препараты для лечения зуда кожи (включая антигистаминные препараты и анестетики). Антигистаминные препараты для местного применения. Диметинден.",
+          "price_tiyn": 157500,
+          "source_medicine_id": "europharma-10642",
+          "snapshot": {
+            "id": "europharma-10642",
+            "sourceId": "10642",
+            "name": "Фенистил 30 г гель",
+            "subtitle": "30 г гель",
+            "ingredient": "Диметинден",
+            "manufacturer": "Novartis Consumer Health",
+            "category": "allergy",
+            "pack": "tube",
+            "tone": "yellow",
+            "sourceUrl": "https://europharma.kz/fenistil-30-g-gel",
+            "sourceName": "Europharma Казахстан",
+            "description": "Препараты для лечения зуда кожи (включая антигистаминные препараты и анестетики). Антигистаминные препараты для местного применения. Диметинден.",
+            "rx": false,
+            "instructionUrl": "https://europharma.kz/fenistil-30-g-gel#tab1",
+            "importedAt": "2026-10-15T04:12:35Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/10642/x800_5f59b7f32658d.png",
+            "imageVerifiedAt": "2026-10-15T04:29:45Z",
+            "sourceCategory": "Средства от аллергии",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "descriptionKind": "source-therapeutic-group-excerpt",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "1384",
+            "imageContentType": "image/png",
+            "detailVerifiedAt": "2026-10-15T04:29:45Z"
+          }
+        },
+        {
+          "id": "training-allergy-4",
+          "category_id": "allergy",
+          "name": "Зодак 10 мг, №10, табл.",
+          "description": "Респираторная система. Антигистаминные препараты системного действия. Производные пиперазина. Цетиризин.",
+          "price_tiyn": 175000,
+          "source_medicine_id": "europharma-6022",
+          "snapshot": {
+            "id": "europharma-6022",
+            "sourceId": "6022",
+            "name": "Зодак 10 мг, №10, табл.",
+            "subtitle": "10 мг, №10, табл.",
+            "ingredient": "Цетиризин",
+            "manufacturer": "Зентива а.с.",
+            "category": "allergy",
+            "pack": "box",
+            "tone": "yellow",
+            "sourceUrl": "https://europharma.kz/zodak-10-mg-no10-tabl",
+            "sourceName": "Europharma Казахстан",
+            "description": "Респираторная система. Антигистаминные препараты системного действия. Производные пиперазина. Цетиризин.",
+            "rx": true,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:12:26Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/6022/x800_5f5f330b299d6.jpg",
+            "imageVerifiedAt": "2026-10-15T04:27:58Z",
+            "sourceCategory": "Средства от аллергии",
+            "descriptionKind": "source-therapeutic-group-excerpt",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "1717",
+            "detailVerifiedAt": "2026-10-15T04:27:58Z"
+          }
+        },
+        {
+          "id": "training-care-1",
+          "category_id": "care",
+          "name": "Бепантен Derma Гель для душа, 200 мл",
+          "description": "200 мл",
+          "price_tiyn": 147500,
+          "source_medicine_id": "europharma-51745",
+          "snapshot": {
+            "id": "europharma-51745",
+            "sourceId": "51745",
+            "name": "Бепантен Derma Гель для душа, 200 мл",
+            "subtitle": "200 мл",
+            "ingredient": null,
+            "manufacturer": "ГП Гринцах Продукционс ГмбХ",
+            "category": "care",
+            "pack": "tube",
+            "tone": "blue",
+            "sourceUrl": "https://europharma.kz/bepanten-derma-gel-dlya-dusha-200-ml",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": false,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:11:17Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/51745/x800_6aad38a605b9c.jpg",
+            "imageVerifiedAt": "2026-10-15T04:29:47Z",
+            "sourceCategory": "Основной уход за телом",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "140545",
+            "imageContentType": "image/jpeg",
+            "detailVerifiedAt": "2026-10-15T04:29:47Z"
+          }
+        },
+        {
+          "id": "training-care-2",
+          "category_id": "care",
+          "name": "Молочко для тела и рук увлажняющее с д-пантенолом и витамином Е 195 мл",
+          "description": "МОЛОЧКО BIOTEQ KIDS ДЛЯ ТЕЛА И РУК УВЛАЖНЯЮЩЕЕ С Д-ПАНТЕНОЛОМ И ВИТАМИНОМ ЕМолочко с нежной, тающей текстурой наполнит живительной влагой сухую и обезвоженную кожу, подарит…",
+          "price_tiyn": 165000,
+          "source_medicine_id": "europharma-49814",
+          "snapshot": {
+            "id": "europharma-49814",
+            "sourceId": "49814",
+            "name": "Молочко для тела и рук увлажняющее с д-пантенолом и витамином Е 195 мл",
+            "subtitle": "195 мл",
+            "ingredient": null,
+            "manufacturer": "BIOTEQ",
+            "category": "care",
+            "pack": "box",
+            "tone": "peach",
+            "sourceUrl": "https://europharma.kz/molochko-dlya-tela-i-ruk-uvlazhnyayushcheye-s-d-pantenolom-i-vitaminom-ye-195-ml",
+            "sourceName": "Europharma Казахстан",
+            "description": "МОЛОЧКО BIOTEQ KIDS ДЛЯ ТЕЛА И РУК УВЛАЖНЯЮЩЕЕ С Д-ПАНТЕНОЛОМ И ВИТАМИНОМ ЕМолочко с нежной, тающей текстурой наполнит живительной влагой сухую и обезвоженную кожу, подарит…",
+            "rx": null,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:12:39Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/49814/x800_653f6be0bda40.jpeg",
+            "imageVerifiedAt": "2026-10-15T04:29:47Z",
+            "sourceCategory": "Кремы, гели, лосьоны",
+            "descriptionKind": "source-product-description-excerpt",
+            "sourceTypes": [
+              "Product"
+            ],
+            "sourceSku": "139783",
+            "imageContentType": "image/jpeg",
+            "detailVerifiedAt": "2026-10-15T04:29:47Z"
+          }
+        },
+        {
+          "id": "training-care-3",
+          "category_id": "care",
+          "name": "Афлодерм 0,05%, 20 гр, крем",
+          "description": "0,05%, 20 гр, крем",
+          "price_tiyn": 182500,
+          "source_medicine_id": "europharma-223",
+          "snapshot": {
+            "id": "europharma-223",
+            "sourceId": "223",
+            "name": "Афлодерм 0,05%, 20 гр, крем",
+            "subtitle": "0,05%, 20 гр, крем",
+            "ingredient": null,
+            "manufacturer": "Belupo",
+            "category": "care",
+            "pack": "tube",
+            "tone": "blue",
+            "sourceUrl": "https://europharma.kz/afloderm-005-20-gr-krem",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": null,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:13:28Z",
+            "metadataLevel": "listing",
+            "imageUrl": "https://st.europharma.kz/cache/product/223/160x160_8993.jpeg",
+            "imageVerifiedAt": "2026-10-15T04:26:11Z"
+          }
+        },
+        {
+          "id": "training-care-4",
+          "category_id": "care",
+          "name": "Белогент 15 гр, крем",
+          "description": "15 гр, крем",
+          "price_tiyn": 200000,
+          "source_medicine_id": "europharma-228",
+          "snapshot": {
+            "id": "europharma-228",
+            "sourceId": "228",
+            "name": "Белогент 15 гр, крем",
+            "subtitle": "15 гр, крем",
+            "ingredient": null,
+            "manufacturer": "Belupo",
+            "category": "care",
+            "pack": "tube",
+            "tone": "mint",
+            "sourceUrl": "https://europharma.kz/belogent-15-gr-krem",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": null,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:13:32Z",
+            "metadataLevel": "listing",
+            "imageUrl": "https://st.europharma.kz/cache/product/228/160x160_9103.jpeg",
+            "imageVerifiedAt": "2026-10-15T04:26:27Z"
+          }
+        },
+        {
+          "id": "training-cold-1",
+          "category_id": "cold",
+          "name": "Декатилен № 20 табл",
+          "description": "Респираторная система. Препараты для лечения заболеваний горла. Антисептики. Прочие препараты",
+          "price_tiyn": 47500,
+          "source_medicine_id": "europharma-7990",
+          "snapshot": {
+            "id": "europharma-7990",
+            "sourceId": "7990",
+            "name": "Декатилен № 20 табл",
+            "subtitle": "№ 20 табл",
+            "ingredient": "Деквалиния хлорид+Лизоцима гидрохлорид",
+            "manufacturer": "Acino Pharma AG",
+            "category": "cold",
+            "pack": "box",
+            "tone": "yellow",
+            "sourceUrl": "https://europharma.kz/dekatilen-no-20-tabl",
+            "sourceName": "Europharma Казахстан",
+            "description": "Респираторная система. Препараты для лечения заболеваний горла. Антисептики. Прочие препараты",
+            "rx": false,
+            "instructionUrl": "https://europharma.kz/dekatilen-no-20-tabl#tab1",
+            "importedAt": "2026-10-15T04:11:31Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/7990/x800_686e4f5403ea7.jpg",
+            "imageVerifiedAt": "2026-10-15T04:29:43Z",
+            "sourceCategory": "Лечение лор заболеваний",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "descriptionKind": "source-therapeutic-group-excerpt",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "5916",
+            "imageContentType": "image/jpeg",
+            "detailVerifiedAt": "2026-10-15T04:29:43Z"
+          }
+        },
+        {
+          "id": "training-cold-2",
+          "category_id": "cold",
+          "name": "АЦЦ 600 мг № 10 шипуч табл",
+          "description": "Респираторная система. Препараты, применяемые при кашле и простудных заболеваниях. Экспекторанты, исключая комбинации с подавляющими кашель. Муколитики. Ацетилцистеин",
+          "price_tiyn": 65000,
+          "source_medicine_id": "europharma-2331",
+          "snapshot": {
+            "id": "europharma-2331",
+            "sourceId": "2331",
+            "name": "АЦЦ 600 мг № 10 шипуч табл",
+            "subtitle": "600 мг № 10 шипуч табл",
+            "ingredient": "Ацетилцистеин",
+            "manufacturer": "Сандоз Фармасьютикалс д.д.",
+            "category": "cold",
+            "pack": "box",
+            "tone": "violet",
+            "sourceUrl": "https://europharma.kz/atsts-600-mg-no-10-shipuch-tabl",
+            "sourceName": "Europharma Казахстан",
+            "description": "Респираторная система. Препараты, применяемые при кашле и простудных заболеваниях. Экспекторанты, исключая комбинации с подавляющими кашель. Муколитики. Ацетилцистеин",
+            "rx": false,
+            "instructionUrl": "https://europharma.kz/atsts-600-mg-no-10-shipuch-tabl#tab1",
+            "importedAt": "2026-10-15T04:11:10Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/2331/x800_5efad97a9d699.png",
+            "imageVerifiedAt": "2026-10-15T04:29:41Z",
+            "sourceCategory": "Противокашлевые препараты",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "descriptionKind": "source-therapeutic-group-excerpt",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "6306",
+            "imageContentType": "image/png",
+            "detailVerifiedAt": "2026-10-15T04:29:41Z"
+          }
+        },
+        {
+          "id": "training-cold-3",
+          "category_id": "cold",
+          "name": "МаксиГриппин® порошок мед-лимон 5 г № 10 саше",
+          "description": "5 г № 10 саше",
+          "price_tiyn": 82500,
+          "source_medicine_id": "europharma-207",
+          "snapshot": {
+            "id": "europharma-207",
+            "sourceId": "207",
+            "name": "МаксиГриппин® порошок мед-лимон 5 г № 10 саше",
+            "subtitle": "5 г № 10 саше",
+            "ingredient": null,
+            "manufacturer": "Natur Produkt",
+            "category": "cold",
+            "pack": "box",
+            "tone": "violet",
+            "sourceUrl": "https://europharma.kz/maksigrippin-poroshok-med-limon-5-g-no-10-sashe",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": null,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:13:20Z",
+            "metadataLevel": "listing",
+            "imageUrl": "https://st.europharma.kz/cache/product/207/160x160_6299c8d97d2c9.jpg",
+            "imageVerifiedAt": "2026-10-15T04:25:54Z"
+          }
+        },
+        {
+          "id": "training-cold-4",
+          "category_id": "cold",
+          "name": "МаксиГриппин® со вкусом малины № 10 табл. шипуч.",
+          "description": "№ 10 табл. шипуч.",
+          "price_tiyn": 100000,
+          "source_medicine_id": "europharma-208",
+          "snapshot": {
+            "id": "europharma-208",
+            "sourceId": "208",
+            "name": "МаксиГриппин® со вкусом малины № 10 табл. шипуч.",
+            "subtitle": "№ 10 табл. шипуч.",
+            "ingredient": null,
+            "manufacturer": "Natur Produkt",
+            "category": "cold",
+            "pack": "box",
+            "tone": "yellow",
+            "sourceUrl": "https://europharma.kz/maksigrippin-so-vkusom-maliny-no-10-tabl-shipuch",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": null,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:13:20Z",
+            "metadataLevel": "listing",
+            "imageUrl": "https://st.europharma.kz/cache/product/208/160x160_6299c978b5490.jpg",
+            "imageVerifiedAt": "2026-10-15T04:25:55Z"
+          }
+        }
+      ],
+      "total": 24,
+      "page": 1,
+      "page_size": 12,
+      "pages": 2
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/study/products?page=2&page_size=12",
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "training-other-1",
+          "category_id": "other",
+          "name": "Аква Марис Плюс 30 мл спрей назальный",
+          "description": "30 мл спрей назальный",
+          "price_tiyn": 172500,
+          "source_medicine_id": "europharma-2459",
+          "snapshot": {
+            "id": "europharma-2459",
+            "sourceId": "2459",
+            "name": "Аква Марис Плюс 30 мл спрей назальный",
+            "subtitle": "30 мл спрей назальный",
+            "ingredient": "Морская вода",
+            "manufacturer": "Ядран-Галенски Лабораторий а.о.",
+            "category": "other",
+            "pack": "spray",
+            "tone": "rose",
+            "sourceUrl": "https://europharma.kz/akva-maris-plyus-30-ml-sprey-nazalnyy",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": false,
+            "instructionUrl": "https://europharma.kz/akva-maris-plyus-30-ml-sprey-nazalnyy#tab1",
+            "importedAt": "2026-10-15T04:12:43Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/2459/x800_5ee867a2462bb.jpg",
+            "imageVerifiedAt": "2026-10-15T04:29:44Z",
+            "sourceCategory": "Лечение лор заболеваний",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "3222",
+            "imageContentType": "image/jpeg",
+            "detailVerifiedAt": "2026-10-15T04:29:44Z"
+          }
+        },
+        {
+          "id": "training-other-2",
+          "category_id": "other",
+          "name": "Стрепсилс Плюс №24, табл.",
+          "description": "№24, табл.",
+          "price_tiyn": 190000,
+          "source_medicine_id": "europharma-10205",
+          "snapshot": {
+            "id": "europharma-10205",
+            "sourceId": "10205",
+            "name": "Стрепсилс Плюс №24, табл.",
+            "subtitle": "№24, табл.",
+            "ingredient": "Амилметакрезол*+Дихлорбензиловый спирт+Лидокаин",
+            "manufacturer": "Рекитт Бенкизер Хэлскер Интернешнл Лтд",
+            "category": "other",
+            "pack": "box",
+            "tone": "rose",
+            "sourceUrl": "https://europharma.kz/strepsils-plus-no24-tabl",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": false,
+            "instructionUrl": "https://europharma.kz/strepsils-plus-no24-tabl#tab1",
+            "importedAt": "2026-10-15T04:13:28Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/10205/x800_5f990c7090de6.png",
+            "imageVerifiedAt": "2026-10-15T04:29:43Z",
+            "sourceCategory": "Лечение лор заболеваний",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "46788",
+            "imageContentType": "image/png",
+            "detailVerifiedAt": "2026-10-15T04:29:43Z"
+          }
+        },
+        {
+          "id": "training-other-3",
+          "category_id": "other",
+          "name": "Називин 0,01% 5 мл капли",
+          "description": "Препараты для лечения заболеваний носа. Деконгенстанты и другие препараты для местного применения. Симпатомиметики. Оксиметазолин",
+          "price_tiyn": 207500,
+          "source_medicine_id": "europharma-3157",
+          "snapshot": {
+            "id": "europharma-3157",
+            "sourceId": "3157",
+            "name": "Називин 0,01% 5 мл капли",
+            "subtitle": "0,01% 5 мл капли",
+            "ingredient": "Оксиметазолин",
+            "manufacturer": "Nycomed Austria GmbH",
+            "category": "other",
+            "pack": "bottle",
+            "tone": "blue",
+            "sourceUrl": "https://europharma.kz/nazivin-001-5-ml-kapli",
+            "sourceName": "Europharma Казахстан",
+            "description": "Препараты для лечения заболеваний носа. Деконгенстанты и другие препараты для местного применения. Симпатомиметики. Оксиметазолин",
+            "rx": false,
+            "instructionUrl": "https://europharma.kz/nazivin-001-5-ml-kapli#tab1",
+            "importedAt": "2026-10-15T04:11:49Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/3157/x800_61a5d585e193e.jpg",
+            "imageVerifiedAt": "2026-10-15T04:29:45Z",
+            "sourceCategory": "Лечение лор заболеваний",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "descriptionKind": "source-therapeutic-group-excerpt",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "5483",
+            "imageContentType": "image/jpeg",
+            "detailVerifiedAt": "2026-10-15T04:29:45Z"
+          }
+        },
+        {
+          "id": "training-other-4",
+          "category_id": "other",
+          "name": "Панадол детский 125 мг/5мл 100 мл суспензия для приема внутрь",
+          "description": "125 мг/5мл 100 мл суспензия для приема внутрь",
+          "price_tiyn": 225000,
+          "source_medicine_id": "europharma-7249",
+          "snapshot": {
+            "id": "europharma-7249",
+            "sourceId": "7249",
+            "name": "Панадол детский 125 мг/5мл 100 мл суспензия для приема внутрь",
+            "subtitle": "125 мг/5мл 100 мл суспензия для приема внутрь",
+            "ingredient": "Парацетамол",
+            "manufacturer": "ФАРМАКЛЕР",
+            "category": "other",
+            "pack": "bottle",
+            "tone": "blue",
+            "sourceUrl": "https://europharma.kz/panadol-detskiy-125-mg5ml-100-ml-suspenziya-dlya-priyema-vnutr",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": false,
+            "instructionUrl": "https://europharma.kz/panadol-detskiy-125-mg5ml-100-ml-suspenziya-dlya-priyema-vnutr#tab1",
+            "importedAt": "2026-10-15T04:11:48Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/7249/x800_5f3a4c48e86f5.png",
+            "imageVerifiedAt": "2026-10-15T04:29:43Z",
+            "sourceCategory": "Лекарственные средства",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "2512",
+            "imageContentType": "image/png",
+            "detailVerifiedAt": "2026-10-15T04:29:43Z"
+          }
+        },
+        {
+          "id": "training-pain-1",
+          "category_id": "pain",
+          "name": "Парацетамол 0,5 г № 10 табл",
+          "description": "Анальгетики-антипиретики другие. Анилиды. Парацетамол.",
+          "price_tiyn": 72500,
+          "source_medicine_id": "europharma-4126",
+          "snapshot": {
+            "id": "europharma-4126",
+            "sourceId": "4126",
+            "name": "Парацетамол 0,5 г № 10 табл",
+            "subtitle": "0,5 г № 10 табл",
+            "ingredient": "Парацетамол",
+            "manufacturer": "Ирбитский химико-фармацев",
+            "category": "pain",
+            "pack": "box",
+            "tone": "yellow",
+            "sourceUrl": "https://europharma.kz/paratsetamol-05-g-no-10-tabl",
+            "sourceName": "Europharma Казахстан",
+            "description": "Анальгетики-антипиретики другие. Анилиды. Парацетамол.",
+            "rx": false,
+            "instructionUrl": "https://europharma.kz/paratsetamol-05-g-no-10-tabl#tab1",
+            "importedAt": "2026-10-15T04:11:10Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/4126/x800_3190.jpeg",
+            "imageVerifiedAt": "2026-10-15T04:29:42Z",
+            "sourceCategory": "Жаропонижающие",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "descriptionKind": "source-therapeutic-group-excerpt",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "3190",
+            "imageContentType": "image/jpeg",
+            "detailVerifiedAt": "2026-10-15T04:29:42Z"
+          }
+        },
+        {
+          "id": "training-pain-2",
+          "category_id": "pain",
+          "name": "Нурофен 200 мг, № 12, табл.",
+          "description": "Противовоспалительные и противоревматические препараты. Нестероидные противовоспалительные препараты. Пропионовой кислоты производные. Ибупрофен",
+          "price_tiyn": 90000,
+          "source_medicine_id": "europharma-10204",
+          "snapshot": {
+            "id": "europharma-10204",
+            "sourceId": "10204",
+            "name": "Нурофен 200 мг, № 12, табл.",
+            "subtitle": "200 мг, № 12, табл.",
+            "ingredient": "Ибупрофен",
+            "manufacturer": "Рекитт Бенкизер Хэлскер Интернешнл Лтд",
+            "category": "pain",
+            "pack": "box",
+            "tone": "yellow",
+            "sourceUrl": "https://europharma.kz/nurofen-200-mg-no-12-tabl",
+            "sourceName": "Europharma Казахстан",
+            "description": "Противовоспалительные и противоревматические препараты. Нестероидные противовоспалительные препараты. Пропионовой кислоты производные. Ибупрофен",
+            "rx": false,
+            "instructionUrl": "https://europharma.kz/nurofen-200-mg-no-12-tabl#tab1",
+            "importedAt": "2026-10-15T04:13:28Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/10204/x800_5f8fb4dd5e12d.png",
+            "imageVerifiedAt": "2026-10-15T04:29:43Z",
+            "sourceCategory": "Жаропонижающие",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "descriptionKind": "source-therapeutic-group-excerpt",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "10818",
+            "imageContentType": "image/png",
+            "detailVerifiedAt": "2026-10-15T04:29:43Z"
+          }
+        },
+        {
+          "id": "training-pain-3",
+          "category_id": "pain",
+          "name": "Ибупрофен 400 мг № 20 табл п/о",
+          "description": "400 мг № 20 табл п/о",
+          "price_tiyn": 107500,
+          "source_medicine_id": "europharma-43149",
+          "snapshot": {
+            "id": "europharma-43149",
+            "sourceId": "43149",
+            "name": "Ибупрофен 400 мг № 20 табл п/о",
+            "subtitle": "400 мг № 20 табл п/о",
+            "ingredient": null,
+            "manufacturer": "Синтез Акционерное Курган",
+            "category": "pain",
+            "pack": "box",
+            "tone": "violet",
+            "sourceUrl": "https://europharma.kz/ibuprofen-400-mg-no-20-tabl-po",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": false,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:12:32Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/43149/x800_655484871d523.jpeg",
+            "imageVerifiedAt": "2026-10-15T04:29:44Z",
+            "sourceCategory": "Противовоспалительные средства",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "130064",
+            "imageContentType": "image/jpeg",
+            "detailVerifiedAt": "2026-10-15T04:29:44Z"
+          }
+        },
+        {
+          "id": "training-pain-4",
+          "category_id": "pain",
+          "name": "Кетонал 5% 30 гр крем",
+          "description": "5% 30 гр крем",
+          "price_tiyn": 125000,
+          "source_medicine_id": "europharma-3325",
+          "snapshot": {
+            "id": "europharma-3325",
+            "sourceId": "3325",
+            "name": "Кетонал 5% 30 гр крем",
+            "subtitle": "5% 30 гр крем",
+            "ingredient": "Кетопрофен",
+            "manufacturer": "Сандоз Фармасьютикалс д.д.",
+            "category": "pain",
+            "pack": "tube",
+            "tone": "blue",
+            "sourceUrl": "https://europharma.kz/ketonal-5-30-gr-krem",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": false,
+            "instructionUrl": "https://europharma.kz/ketonal-5-30-gr-krem#tab1",
+            "importedAt": "2026-10-15T04:13:48Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/3325/x800_5f4f3ddb392d1.png",
+            "imageVerifiedAt": "2026-10-15T04:29:45Z",
+            "sourceCategory": "Анальгетики",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "2074",
+            "imageContentType": "image/png",
+            "detailVerifiedAt": "2026-10-15T04:29:45Z"
+          }
+        },
+        {
+          "id": "training-vitamins-1",
+          "category_id": "vitamins",
+          "name": "Магнетаб №50",
+          "description": "№50",
+          "price_tiyn": 97500,
+          "source_medicine_id": "europharma-57939",
+          "snapshot": {
+            "id": "europharma-57939",
+            "sourceId": "57939",
+            "name": "Магнетаб №50",
+            "subtitle": "№50",
+            "ingredient": null,
+            "manufacturer": null,
+            "category": "vitamins",
+            "pack": "box",
+            "tone": "violet",
+            "sourceUrl": "https://europharma.kz/magnetab-no50",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": false,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:11:49Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/57939/x800_699c95e6776d5.jpg",
+            "imageVerifiedAt": "2026-10-15T04:29:48Z",
+            "sourceCategory": "Витамины и минералы",
+            "sourcePrescriptionStatus": "https://schema.org/OTC",
+            "sourceTypes": [
+              "Product",
+              "Drug"
+            ],
+            "sourceSku": "149325",
+            "imageContentType": "image/jpeg",
+            "detailVerifiedAt": "2026-10-15T04:29:48Z"
+          }
+        },
+        {
+          "id": "training-vitamins-2",
+          "category_id": "vitamins",
+          "name": "NB Витамин Д3 400 МЕ №100 таб.",
+          "description": "400 МЕ №100 таб.",
+          "price_tiyn": 115000,
+          "source_medicine_id": "europharma-52224",
+          "snapshot": {
+            "id": "europharma-52224",
+            "sourceId": "52224",
+            "name": "NB Витамин Д3 400 МЕ №100 таб.",
+            "subtitle": "400 МЕ №100 таб.",
+            "ingredient": null,
+            "manufacturer": "«Nature’s Bounty, Inc»",
+            "category": "vitamins",
+            "pack": "box",
+            "tone": "mint",
+            "sourceUrl": "https://europharma.kz/nb-vitamin-d3-400-me-no100-tab",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": null,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:10:48Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/52224/x800_6731cc2b3486f.jpeg",
+            "imageVerifiedAt": "2026-10-15T04:29:47Z",
+            "sourceCategory": "Витамины и БАДы",
+            "sourceTypes": [
+              "Product"
+            ],
+            "sourceSku": "142756",
+            "imageContentType": "image/jpeg",
+            "detailVerifiedAt": "2026-10-15T04:29:47Z"
+          }
+        },
+        {
+          "id": "training-vitamins-3",
+          "category_id": "vitamins",
+          "name": "NOW Омега-3 30 капс 1000мг",
+          "description": "1000мг",
+          "price_tiyn": 132500,
+          "source_medicine_id": "europharma-54887",
+          "snapshot": {
+            "id": "europharma-54887",
+            "sourceId": "54887",
+            "name": "NOW Омега-3 30 капс 1000мг",
+            "subtitle": "1000мг",
+            "ingredient": null,
+            "manufacturer": "США",
+            "category": "vitamins",
+            "pack": "box",
+            "tone": "rose",
+            "sourceUrl": "https://europharma.kz/now-omega-3-30-kaps-1000mg",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": null,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:12:04Z",
+            "metadataLevel": "product-jsonld",
+            "imageUrl": "https://st.europharma.kz/cache/product/54887/x800_679a1936c5864.jpg",
+            "imageVerifiedAt": "2026-10-15T04:29:47Z",
+            "sourceCategory": "Витамины и БАДы",
+            "sourceTypes": [
+              "Product"
+            ],
+            "sourceSku": "145906",
+            "imageContentType": "image/jpeg",
+            "detailVerifiedAt": "2026-10-15T04:29:47Z"
+          }
+        },
+        {
+          "id": "training-vitamins-4",
+          "category_id": "vitamins",
+          "name": "Витамин Е 400 мг №30 капс",
+          "description": "400 мг №30 капс",
+          "price_tiyn": 150000,
+          "source_medicine_id": "europharma-505",
+          "snapshot": {
+            "id": "europharma-505",
+            "sourceId": "505",
+            "name": "Витамин Е 400 мг №30 капс",
+            "subtitle": "400 мг №30 капс",
+            "ingredient": null,
+            "manufacturer": "Минскинтеркапс УП",
+            "category": "vitamins",
+            "pack": "box",
+            "tone": "blue",
+            "sourceUrl": "https://europharma.kz/vitamin-e-400-mg-no30-kaps",
+            "sourceName": "Europharma Казахстан",
+            "description": null,
+            "rx": null,
+            "instructionUrl": null,
+            "importedAt": "2026-10-15T04:13:40Z",
+            "metadataLevel": "listing",
+            "imageUrl": "https://st.europharma.kz/cache/product/505/160x160_5da547dd845b8.jpg",
+            "imageVerifiedAt": "2026-10-15T04:26:59Z"
+          }
+        }
+      ],
+      "total": 24,
+      "page": 2,
+      "page_size": 12,
+      "pages": 2
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/study/cart/items",
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": 1,
+          "product": {
+            "id": "training-allergy-1",
+            "category_id": "allergy",
+            "name": "Цетрин форте №30 таблетки",
+            "description": "№30 таблетки",
+            "price_tiyn": 122500,
+            "source_medicine_id": "europharma-49596",
+            "snapshot": {
+              "id": "europharma-49596",
+              "sourceId": "49596",
+              "name": "Цетрин форте №30 таблетки",
+              "subtitle": "№30 таблетки",
+              "ingredient": null,
+              "manufacturer": "Dr. Reddy’s Laboratories Limited/Др. Редди'с Лабор",
+              "category": "allergy",
+              "pack": "box",
+              "tone": "mint",
+              "sourceUrl": "https://europharma.kz/tsetrin-forte-no30-tabletki",
+              "sourceName": "Europharma Казахстан",
+              "description": null,
+              "rx": false,
+              "instructionUrl": null,
+              "importedAt": "2026-10-15T04:13:09Z",
+              "metadataLevel": "product-jsonld",
+              "imageUrl": "https://st.europharma.kz/cache/product/49596/x800_6789e5c01d391.jpg",
+              "imageVerifiedAt": "2026-10-15T04:29:44Z",
+              "sourceCategory": "Средства от аллергии",
+              "sourcePrescriptionStatus": "https://schema.org/OTC",
+              "sourceTypes": [
+                "Product",
+                "Drug"
+              ],
+              "sourceSku": "139263",
+              "imageContentType": "image/jpeg",
+              "detailVerifiedAt": "2026-10-15T04:29:44Z"
+            }
+          },
+          "quantity": 2,
+          "subtotal_tiyn": 245000
+        }
+      ],
+      "total_tiyn": 245000
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/study/cart/items",
+    "status": 422,
+    "response": {
+      "detail": [
+        {
+          "type": "greater_than_equal",
+          "loc": [
+            "body",
+            "quantity"
+          ],
+          "msg": "Input should be greater than or equal to 1",
+          "input": 0,
+          "ctx": {
+            "ge": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/study/cart/items",
+    "status": 422,
+    "response": {
+      "detail": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "body",
+            "product_id"
+          ],
+          "msg": "String should match pattern '^training-[a-zA-Z0-9-]+$'",
+          "input": "europharma-2459",
+          "ctx": {
+            "pattern": "^training-[a-zA-Z0-9-]+$"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/study/categories",
+    "status": 403,
+    "response": {
+      "detail": "Доступно только администратору"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/study/orders",
+    "status": 201,
+    "response": {
+      "id": 1,
+      "created_at": "2026-11-13T14:58:26.564941",
+      "total_tiyn": 245000,
+      "items": [
+        {
+          "product_id": "training-allergy-1",
+          "name": "Цетрин форте №30 таблетки",
+          "price_tiyn": 122500,
+          "quantity": 2
+        }
+      ]
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/study/orders",
+    "status": 200,
+    "response": [
+      {
+        "id": 1,
+        "created_at": "2026-11-13T14:58:26.564941",
+        "total_tiyn": 245000,
+        "items": [
+          {
+            "product_id": "training-allergy-1",
+            "name": "Цетрин форте №30 таблетки",
+            "price_tiyn": 122500,
+            "quantity": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/study/categories",
+    "status": 201,
+    "response": {
+      "id": "qa-category",
+      "name": "Учебная проверка"
+    }
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/study/categories/qa-category",
+    "status": 204,
+    "response": ""
+  }
+]

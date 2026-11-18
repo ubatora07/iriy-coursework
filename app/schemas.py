@@ -5,10 +5,53 @@ from typing import Literal
 from urllib.parse import unquote, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from .product_descriptions import public_medicine_record
 
 
 class InputModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class ShopError(BaseModel):
+    detail: str
+
+
+def validation_reason(item):
+    """Читаемая причина для форм и REST. Введённые значения в неё не попадают."""
+    if item["type"] == "value_error":
+        return item["msg"].removeprefix("Value error, ")
+    field = item["loc"][-1] if item["loc"] else ""
+    reasons = {
+        "page": "Введите целый положительный номер страницы в допустимом диапазоне.",
+        "page_size": "На странице может быть от 1 до 100 товаров.",
+        "q": "Поисковый запрос должен содержать не более 200 символов.",
+        "category": "Выберите категорию из списка.",
+        "prescription": "Выберите условие отпуска из списка.",
+        "sort": "Выберите порядок сортировки из списка.",
+        "quantity": "Введите целое количество от 1 до 99.",
+        "description": "Введите описание товара длиной от 1 до 6000 символов.",
+        "username": "Проверьте длину и допустимые символы логина.",
+        "password": "Проверьте длину пароля.",
+        "confirm_training": "Подтвердите, что заказ является учебным",
+        "category_id": "Выберите категорию из списка.",
+        "price_tiyn": "Укажите положительную условную цену в пределах 1 000 000 тенге.",
+        "name": "Проверьте название и его длину.",
+        "identifier": "Укажите корректный идентификатор записи.",
+        "id": "Код категории должен начинаться с латинской буквы и содержать только строчные латинские буквы, цифры или дефис.",
+        "product_id": "Выберите товар из учебного каталога.",
+        "min_price": "Проверьте границы диапазона цены.",
+        "max_price": "Проверьте границы диапазона цены.",
+        "photos_only": "Выберите допустимое значение фильтра фотографий.",
+    }
+    if field in reasons:
+        return reasons[field]
+    if item["type"] == "extra_forbidden":
+        return "Передан неизвестный параметр."
+    return "Проверьте значение указанного поля."
+
+
+def validation_message(error):
+    return validation_reason(error.errors()[0])
 
 
 class CategoryCreate(InputModel):
@@ -26,14 +69,14 @@ class CategoryRead(CategoryCreate):
 
 class ProductCreate(InputModel):
     name: str = Field(min_length=1, max_length=500)
-    description: str = Field(default="", max_length=6000)
+    description: str = Field(min_length=1, max_length=6000)
     category_id: str = Field(min_length=1, max_length=60)
     price_tiyn: int = Field(gt=0, le=100_000_000, strict=True)
 
 
 class ProductUpdate(InputModel):
     name: str | None = Field(default=None, min_length=1, max_length=500)
-    description: str | None = Field(default=None, max_length=6000)
+    description: str | None = Field(default=None, min_length=1, max_length=6000)
     category_id: str | None = Field(default=None, min_length=1, max_length=60)
     price_tiyn: int | None = Field(default=None, gt=0, le=100_000_000, strict=True)
 
@@ -53,6 +96,11 @@ class ProductRead(BaseModel):
     price_tiyn: int
     source_medicine_id: str | None
     snapshot: dict
+
+    @field_validator("snapshot")
+    @classmethod
+    def reviewed_snapshot(cls, snapshot):
+        return public_medicine_record(snapshot)
 
 
 class ProductQuery(InputModel):

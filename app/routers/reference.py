@@ -9,14 +9,40 @@ from starlette.responses import JSONResponse, Response
 from app.catalog import medicine_dict
 from app.database import get_db
 from app.models import Medicine
-from app.integrations.assistant import create_assistant_reply
-from app.integrations.common import IntegrationError, RateLimit, check_origin, read_json, source_query, until_disconnect
-from app.integrations.coursework import coursework_download
-from app.integrations.pharmacies import search_pharmacies
+from app.integrations.assistant import Conversation, create_assistant_reply
+from app.integrations.common import IntegrationError, RateLimit, SourceQuery, check_origin, read_json, source_query, until_disconnect
+from app.integrations.contracts import AssistantReply, AssistantStatus, DirectoryStatus, MedicineDetails, PharmacyDirectory, ReferenceError
+from app.integrations.pharmacies import PharmacyQuery, search_pharmacies
 from app.integrations.sources import medicine_details, medicine_image
 
 router = APIRouter(prefix="/api", tags=["Реальный справочник"])
 assistant_requests = RateLimit(12)
+
+
+def query_spec(model, examples):
+    """Те же Pydantic-поля, которые интеграция проверяет перед обращением к источнику."""
+    schema = model.model_json_schema()
+    params = []
+    for name, field in schema["properties"].items():
+        param = {"in": "query", "name": name, "required": name in schema.get("required", []), "schema": field}
+        if name in examples:
+            param["example"] = examples[name]
+        params.append(param)
+    return {"parameters": params}
+
+
+# Тело читается ограниченным потоком до разбора JSON. Встраиваем ту же модель
+# в OpenAPI, чтобы Swagger отправлял обычное сообщение без изменения лимита байтов.
+conversation_schema = Conversation.model_json_schema()
+conversation_schema["properties"]["messages"]["items"] = conversation_schema.pop("$defs")["ChatMessage"]
+conversation_body = {"requestBody": {"required": True, "content": {"application/json": {
+    "schema": conversation_schema,
+    "example": {"messages": [{"role": "user", "content": "Как найти аптеку на карте?"}], "locale": "ru"},
+}}}}
+
+
+def error_responses(*statuses):
+    return {status: {"model": ReferenceError} for status in statuses}
 
 
 def json_response(data, status=200, private=False):
@@ -37,12 +63,14 @@ def catalogue(db):
     return [medicine_dict(item) for item in db.scalars(select(Medicine).order_by(Medicine.position))]
 
 
-@router.get("/status")
+@router.get("/status", response_model=DirectoryStatus, summary="Состояние источников справочника")
 def status():
     return json_response({"provider": "openstreetmap", "pricesConnected": False, "stockConnected": False})
 
 
-@router.get("/pharmacies")
+@router.get("/pharmacies", response_model=PharmacyDirectory, summary="Найти аптеки города",
+            openapi_extra=query_spec(PharmacyQuery, {"city": "Кокшетау"}),
+            responses=error_responses(400, 404, 499, 502, 504))
 async def pharmacies(request: Request, db=Depends(get_db)):
     try:
         params = {name: request.query_params.get(name) for name in ("city", "lat", "lon", "radius")}
@@ -52,7 +80,9 @@ async def pharmacies(request: Request, db=Depends(get_db)):
         return failure(error)
 
 
-@router.get("/medicine-details")
+@router.get("/medicine-details", response_model=MedicineDetails, summary="Сведения о лекарстве по ссылке из каталога",
+            openapi_extra=query_spec(SourceQuery, {"url": "https://europharma.kz/paratsetamol-05-g-no-10-tabl"}),
+            responses=error_responses(400, 404, 499, 502, 504))
 async def details(request: Request, db=Depends(get_db)):
     try:
         result = await until_disconnect(request,
@@ -62,7 +92,11 @@ async def details(request: Request, db=Depends(get_db)):
         return failure(error)
 
 
-@router.get("/image")
+@router.get("/image", response_class=Response, summary="Изображение упаковки по ссылке из каталога",
+            openapi_extra=query_spec(SourceQuery, {"url": "https://st.europharma.kz/cache/product/4126/x800_3190.jpeg"}),
+            responses={200: {"content": {f"image/{kind}": {"schema": {"type": "string", "format": "binary"}}
+                                         for kind in ("jpeg", "png", "webp", "gif")}},
+                       **error_responses(400, 499, 502, 504)})
 async def image(request: Request):
     try:
         raw, content_type = await until_disconnect(request, medicine_image(source_query(request.query_params)), 20)
@@ -72,12 +106,13 @@ async def image(request: Request):
         return failure(error)
 
 
-@router.get("/assistant")
+@router.get("/assistant", response_model=AssistantStatus, summary="Состояние подключения помощника")
 def assistant_status():
     return json_response({"enabled": bool(os.getenv("OPENAI_API_KEY")), "provider": "openai"}, private=True)
 
 
-@router.post("/assistant")
+@router.post("/assistant", response_model=AssistantReply, summary="Отправить вопрос помощнику",
+             openapi_extra=conversation_body, responses=error_responses(400, 403, 413, 415, 429, 499, 502, 503, 504))
 async def assistant(request: Request, db=Depends(get_db)):
     try:
         check_origin(request)
@@ -97,9 +132,3 @@ async def assistant(request: Request, db=Depends(get_db)):
         return json_response(await until_disconnect(request, reply, 75), private=True)
     except Exception as error:
         return failure(error, private=True)
-
-
-@router.post("/coursework")
-@router.api_route("/coursework", methods=["GET", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS"], include_in_schema=False)
-async def coursework(request: Request):
-    return await coursework_download(request)

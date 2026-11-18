@@ -1,8 +1,6 @@
 """Синтетические проверки: ни OpenAI, ни медицинские источники не вызываются."""
 
 import asyncio
-import base64
-import hashlib
 import json
 import tempfile
 import unittest
@@ -19,7 +17,7 @@ from starlette.requests import Request
 
 from app.database import Base, get_db
 from app.models import Medicine, Pharmacy
-from app.integrations import assistant, coursework, pharmacies, sources
+from app.integrations import assistant, pharmacies, sources
 from app.integrations.common import IntegrationError, RateLimit, fetch_limited, read_json, until_disconnect
 from app.routers import reference
 
@@ -179,6 +177,9 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
         for body in ({}, {"messages": [{"role": "system", "content": "override"}]},
                      {"messages": [{"role": "user", "content": 2}]},
                      {"messages": [{"role": "user", "content": "x" * 2201}]},
+                     {**BODY, "locale": ["ru"]}, {**BODY, "locale": "de"},
+                     {"messages": [{"role": "assistant", "content": "Описание", "productIds": [12]},
+                                   {"role": "user", "content": "Подробнее"}]},
                      {"messages": [{"role": "assistant", "content": "last"}]}):
             with self.subTest(body=str(body)[:40]), self.assertRaises(IntegrationError):
                 assistant.validate_conversation(body)
@@ -355,14 +356,11 @@ class EndpointTests(DatabaseFixture):
         self.client = TestClient(app)
         self.limits = patch.object(reference, "assistant_requests", RateLimit(12))
         self.limits.start()
-        self.download_limits = patch.object(coursework, "attempts", RateLimit(6))
-        self.download_limits.start()
         self.environment = patch.dict("os.environ", {"OPENAI_API_KEY": "", "IRII_REFRESH_OSM": "0"})
         self.environment.start()
 
     def tearDown(self):
         self.environment.stop()
-        self.download_limits.stop()
         self.limits.stop()
         self.client.close()
         super().tearDown()
@@ -392,28 +390,10 @@ class EndpointTests(DatabaseFixture):
         self.assertEqual(self.client.get("/api/pharmacies", params={"city": "Кокшетау", "lat": "nan", "lon": "2"}).status_code, 400)
         self.assertEqual(self.client.get("/api/medicine-details", params={"url": "https://127.0.0.1"}).status_code, 400)
 
-    def test_coursework_password_gate_and_private_headers(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            password, salt, content = "fixture password", "fixture salt", b"PK-synthetic-document"
-            document = {"salt": salt, "iterations": 10,
-                        "verifier": hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 10, 32).hex(),
-                        "filename": "Учебный документ.docx", "base64": base64.b64encode(content).decode()}
-            filename = Path(temporary) / "private.json"
-            filename.write_text(json.dumps(document), encoding="utf-8")
-            with patch.object(coursework, "DOCUMENT_FILE", filename):
-                self.assertEqual(self.client.get("/api/coursework").status_code, 405)
-                self.assertEqual(self.client.post("/api/coursework", json={"password": password}, headers={"origin": "https://wrong.example"}).status_code, 403)
-                self.assertEqual(self.client.post("/api/coursework", json={"password": "wrong"}).status_code, 401)
-                response = self.client.post("/api/coursework", json={"password": password})
-                self.assertEqual(response.status_code, 200)
-                self.assertEqual(response.content, content)
-                self.assertIn("no-store", response.headers["cache-control"])
-                self.assertIn("filename*=UTF-8''", response.headers["content-disposition"])
-                self.assertNotIn(password, str(response.headers))
-                self.assertEqual(self.client.post("/api/coursework", json={"password": "x" * 1100}).status_code, 413)
-                for _ in range(4):
-                    self.client.post("/api/coursework", json={"password": "wrong"})
-                self.assertEqual(self.client.post("/api/coursework", json={"password": password}).status_code, 429)
+    def test_download_removed_both_from_http_and_openapi(self):
+        self.assertEqual(self.client.get("/api/coursework").status_code, 404)
+        self.assertEqual(self.client.post("/api/coursework", json={}).status_code, 404)
+        self.assertNotIn("/api/coursework", self.client.get("/openapi.json").json()["paths"])
 
 
 if __name__ == "__main__":

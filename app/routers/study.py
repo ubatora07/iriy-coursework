@@ -34,11 +34,6 @@ def json_cart_request(request):
     return False
 
 
-def validation_message(error):
-    return "; ".join(" / ".join(str(key) for key in item["loc"]) + ": " + item["msg"]
-                     for item in error.errors())
-
-
 class CartNegotiationRoute(APIRoute):
     """AJAX получает ошибки JSON, включая Pydantic-параметры до обработчика."""
     def get_route_handler(self):
@@ -50,7 +45,7 @@ class CartNegotiationRoute(APIRoute):
             try:
                 return await handler(request)
             except RequestValidationError as error:
-                return JSONResponse({"detail": validation_message(error)}, status_code=422)
+                return JSONResponse({"detail": schemas.validation_message(error)}, status_code=422)
             except StarletteHTTPException as error:
                 if error.status_code in (303, 401):
                     return JSONResponse({"detail": "Войдите в аккаунт заново",
@@ -91,7 +86,7 @@ def validate(model, data):
     try:
         return model.model_validate(data)
     except ValidationError as error:
-        raise HTTPException(422, validation_message(error)) from error
+        raise HTTPException(422, schemas.validation_message(error)) from error
 
 
 async def form_data(request):
@@ -136,8 +131,7 @@ def return_path(value=None):
     try:
         return auth.safe_next(value)
     except ValidationError as error:
-        messages = [item["msg"] for item in error.errors()]
-        raise HTTPException(422, "; ".join(messages)) from error
+        raise HTTPException(422, schemas.validation_message(error)) from error
 
 
 @router.get("")
@@ -306,8 +300,7 @@ def order(request: Request, identifier: RecordId, db: Session = Depends(get_db))
 @router.get("/admin")
 def admin(request: Request, db: Session = Depends(get_db)):
     auth.page_user(request, db, required=True, admin=True)
-    number = integer(request.query_params.get("page", 1))
-    query = validate(schemas.ProductQuery, {"page": number, "page_size": 24})
+    query = validate(schemas.ProductQuery, {"page": request.query_params.get("page", 1), "page_size": 24})
     return page(request, db, "admin.html", {"result": shop.products(db, query), "study_categories": shop.categories(db)})
 
 

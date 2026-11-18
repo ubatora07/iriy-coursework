@@ -4,7 +4,7 @@ import asyncio
 import json
 import re
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StrictStr, ValidationError
 
@@ -16,12 +16,12 @@ INSTRUCTIONS = Path(__file__).with_name("assistant_prompt.txt").read_text(encodi
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
     content: StrictStr = Field(min_length=1, max_length=2200)
-    productIds: Any = None
+    productIds: list[Annotated[StrictStr, Field(min_length=1, max_length=99)]] = Field(default_factory=list, max_length=3)
 
 
 class Conversation(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=24)
-    locale: Any = "ru"
+    locale: Literal["ru", "kk", "en"] = "ru"
 
 
 def validate_conversation(body):
@@ -34,13 +34,11 @@ def validate_conversation(body):
         if not item.content.strip():
             raise IntegrationError("Сообщение слишком длинное или имеет неверный формат.", 400, "INVALID_MESSAGES")
         total += len(item.content)
-        ids = item.productIds if item.role == "assistant" and isinstance(item.productIds, list) else []
         messages.append({"role": item.role, "content": item.content.strip(),
-                         "productIds": [value for value in ids if isinstance(value, str) and len(value) < 100][:3]})
+                         "productIds": item.productIds if item.role == "assistant" else []})
     if total > 18000 or messages[-1]["role"] != "user":
         raise IntegrationError("Начните новый разговор: этот уже слишком длинный.", 400, "CONVERSATION_LIMIT")
-    locale = conversation.locale if conversation.locale in ("ru", "kk", "en") else "ru"
-    return messages, locale
+    return messages, conversation.locale
 
 
 def normalize(value):

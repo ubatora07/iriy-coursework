@@ -244,7 +244,10 @@ function renderPage() {
   if ($('#pharmacies-page')) $('#pharmacies-page').hidden = page !== 'pharmacies'
   $('main').classList.toggle('assistant-main', page === 'assistant')
   $('main').hidden = page === 'assistant' && !$('#home-page')
-  $('.footer').hidden = page === 'assistant'
+  const skip = $('.skip-link')
+  const inCatalog = page === 'home' && $('#results')
+  skip.href = inCatalog ? '#results' : page === 'assistant' ? '#iriy-assistant-widget' : '#main-content'
+  skip.textContent = t(inCatalog ? 'Перейти к лекарствам' : 'Перейти к содержимому')
   const surface = $('#iriy-assistant-widget')
   surface.hidden = desktop() ? !state.chatOpen : state.page !== 'assistant'
   if (desktop()) { surface.setAttribute('role', 'dialog'); surface.setAttribute('aria-modal', 'false'); surface.setAttribute('aria-label', t('Чат с помощником Ирий')) }
@@ -342,7 +345,6 @@ async function changeLanguage(locale) {
     updateCommerce(requestCartRevision === commerceRevision ? nextState : { ...nextState, cartCount: commerce.cartCount })
     // Общий чат остаётся тем же DOM-узлом и сохраняет сообщения.
     $('.site-header').replaceWith(next.querySelector('.site-header'))
-    $('.footer').replaceWith(next.querySelector('.footer'))
     if (state.page === 'study') {
       // Переводим и учебные страницы, сохраняя ещё не отправленный ввод.
       const drafts = [...$('main').querySelectorAll('form')].map(form => ({
@@ -423,14 +425,18 @@ document.addEventListener('click', event => {
   else if (button.dataset.suggestion) { dialogs.openMedicine(medicineById(button.dataset.suggestion)); searchFocused = false; renderSuggestions() }
   else if (button.dataset.category) chooseCategory(button.dataset.category)
   else if (button.dataset.query) search(button.dataset.query)
-  else if (button.dataset.info) dialogs.openInfo(button.dataset.info)
   else if (button.dataset.locale) void changeLanguage(button.dataset.locale)
   else if (button.dataset.prescription) { state.prescription = button.dataset.prescription; state.visible = 24; state.pageNumber = 1; renderCatalog() }
   else if (button.dataset.scroll) { const track = button.closest('.category-shelf').querySelector('.shelf-track'); track.scrollBy({ left: Number(button.dataset.scroll) * Math.max(240, track.clientWidth - 80), behavior: motion() }) }
   else switch (button.dataset.action) {
     case 'home': reset(); navigate('home'); break
     case 'all': reset(); resultsScroll(); break
-    case 'skip': event.preventDefault(); resultsScroll(); requestAnimationFrame(() => $('#results').focus({ preventScroll: true })); break
+    case 'skip': {
+      const target = document.getElementById(button.hash.slice(1))
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      break
+    }
     case 'map': openMap(); break
     case 'city': chooseCity(); break
     case 'photos': state.photosOnly = !state.photosOnly; state.visible = 24; state.pageNumber = 1; renderCatalog(); break
@@ -442,15 +448,23 @@ document.addEventListener('click', event => {
     case 'favorites': state.favoritesOnly = state.page === 'home' ? !state.favoritesOnly : true; Object.assign(state, { query: '', category: 'all', prescription: 'all', photosOnly: false, visible: 24, pageNumber: 1 }); $('#medicine-search').value = ''; renderCatalog(); resultsScroll(); break
     case 'chat': if (state.chatOpen) closeChat(); else { state.chatOpen = true; renderPage(); $('.chat-close')?.focus({ preventScroll: true }) }; break
     case 'assistant-page': navigate('assistant'); break
-    case 'coursework': dialogs.openCoursework(); break
     case 'language': renderLanguage(button.getAttribute('aria-expanded') !== 'true'); break
     case 'hide-toast': hideToast(); break
   }
 })
 document.addEventListener('change', event => { if (event.target.id === 'catalog-sort') { state.sort = event.target.value; state.pageNumber = 1; renderCatalog() } })
-document.addEventListener('pointerdown', event => { if (!event.target.closest('.language-picker') && $('.language-menu')) renderLanguage() })
+document.addEventListener('pointerdown', event => {
+  if (!event.target.closest('.language-picker') && $('.language-menu')) renderLanguage()
+  if (!event.target.closest('.api-docs')) $('.api-docs[open]')?.removeAttribute('open')
+})
 document.addEventListener('keydown', event => {
   if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName) && !$('dialog[open]')) { event.preventDefault(); $('#medicine-search').focus() }
+  const docs = $('.api-docs[open]')
+  if (event.key === 'Escape' && docs) {
+    docs.open = false
+    docs.querySelector('summary').focus()
+    return
+  }
   const menu = event.target.closest('.language-menu')
   if (menu) {
     const buttons = [...menu.querySelectorAll('button')], index = buttons.indexOf(event.target.closest('button'))
