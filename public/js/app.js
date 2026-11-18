@@ -12,6 +12,7 @@ import { createPharmacies } from './pharmacies.js'
 import { createAssistant } from './assistant.js'
 import { createCartActions } from './cart-actions.js'
 import { enhanceForms } from './forms.js'
+import { refreshCheckout, setCheckoutCity } from './checkout.js'
 
 const $ = selector => document.querySelector(selector)
 const languages = [{ id: 'ru', label: 'Русский', short: 'RU' }, { id: 'kk', label: 'Қазақша', short: 'ҚАЗ' }, { id: 'en', label: 'English', short: 'EN' }]
@@ -69,7 +70,6 @@ const cartActions = createCartActions({
     latestCart = data
     updateCommerce(data); renderNavigation(); syncCartCount()
   },
-  notify: message => toast(message),
 })
 const forms = enhanceForms()
 
@@ -228,7 +228,7 @@ function renderNavigation() {
   $('.mobile-nav').innerHTML = [
     { action: 'home', glyph: 'Home', label: 'Главная', active: homeActive },
     { href: '/catalog', glyph: 'LayoutGrid', label: 'Каталог', active: catalogActive },
-    { href: '/cart', glyph: 'ShoppingCart', label: 'Корзина', active: commerce.section === 'cart', badge: commerce.cartCount },
+    { href: '/cart', glyph: 'ShoppingCart', label: 'Корзина', active: ['cart', 'checkout'].includes(commerce.section), badge: commerce.cartCount },
     { href: '/account', glyph: 'UserRound', label: 'Кабинет', active: accountActive },
     { action: 'assistant-page', glyph: 'MessageCircle', label: 'Помощник', active: state.page === 'assistant' },
   ].map(({ action, href, glyph, label, active, badge }) => {
@@ -298,7 +298,7 @@ function hideToast() {
   else toast.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180 }).finished.then(() => toast.remove())
 }
 function chooseCity() {
-  dialogs.openCity(state.city, city => { state.city = city; save('iriy.city.v1', city); setCookie('iriy_city', city); $('.city-button span').textContent = t(city); updatePharmacies(); toast(t('Город: {0}', t(city))) })
+  dialogs.openCity(state.city, city => { state.city = city; save('iriy.city.v1', city); setCookie('iriy_city', city); $('.city-button span').textContent = t(city); updatePharmacies(); setCheckoutCity(city); toast(t('Город: {0}', t(city))) })
 }
 function locate() {
   if (!navigator.geolocation) { state.geoState = 'Выберите город вручную'; updatePharmacies(); return }
@@ -350,7 +350,7 @@ async function changeLanguage(locale) {
       const drafts = [...$('main').querySelectorAll('form')].map(form => ({
         action: form.getAttribute('action'),
         fields: [...form.querySelectorAll('input:not([type="hidden"]), textarea, select')].map(field => ({
-          name: field.name, value: field.value, checked: field.checked
+          key: field.id || field.name, value: field.value, checked: field.checked
         }))
       }))
       $('main').innerHTML = next.querySelector('main').innerHTML
@@ -358,7 +358,7 @@ async function changeLanguage(locale) {
         const draft = drafts.find(item => item.action === form.getAttribute('action'))
         if (!draft) continue
         for (const field of form.querySelectorAll('input:not([type="hidden"]), textarea, select')) {
-          const saved = draft.fields.find(item => item.name === field.name)
+          const saved = draft.fields.find(item => item.key === (field.id || field.name))
           if (!saved) continue
           field.value = saved.value
           if (field.type === 'checkbox' || field.type === 'radio') field.checked = saved.checked
@@ -372,7 +372,7 @@ async function changeLanguage(locale) {
     }
     bindSearch(); renderLanguage(); renderPage(); syncFavorites(); syncCartCount(); cartActions.refresh(); forms.refresh()
     if (requestCartRevision !== commerceRevision && latestCart) cartActions.reconcile(latestCart)
-    assistant.refresh(); dialogs.refresh()
+    assistant.refresh(); dialogs.refresh(); refreshCheckout()
     history.replaceState({}, '', url)
     $('.language-trigger').focus({ preventScroll: true })
   } catch { toast(t('Не удалось загрузить перевод')) }
@@ -485,7 +485,7 @@ const migrated = saved('iriy.ssr-preferences.v1', '')
 try { await setLocale(initial.locale) } catch { await setLocale('ru') }
 setCookie('iriy_locale', getLocale()); setCookie('iriy_city', state.city)
 cacheMedicines(initial.items || [])
-bindSearch(); renderLanguage(); mountPharmacies(); watchShelves(); syncFavorites()
+bindSearch(); renderLanguage(); mountPharmacies(); watchShelves(); syncFavorites(); refreshCheckout()
 assistant = createAssistant($('#iriy-assistant-widget'), {
   onFavorite: toggleFavorite, onOpen: medicine => dialogs.openMedicine(medicine),
   onFind: medicine => { openMap(medicine); if (desktop()) closeChat() }, onClose: closeChat,

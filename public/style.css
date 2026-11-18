@@ -117,10 +117,14 @@ h1,h2,h3,p {
   color: #fff;
   border-radius: 9px;
   transform: translateY(-150%);
+  clip-path: inset(50%);
+  pointer-events: none;
 }
 
 .skip-link:focus {
   transform: translateY(0);
+  clip-path: none;
+  pointer-events: auto;
 }
 
 .utility-bar {

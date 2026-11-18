@@ -113,7 +113,7 @@ def page_user(request, db, required=False, admin=False):
     if not user and required:
         destination = canonical_page_path(request.url.path)
         if request.method not in ("GET", "HEAD"):
-            destination = "/cart" if "/cart" in destination else "/account"
+            destination = "/checkout" if destination == "/orders" else ("/cart" if "/cart" in destination else "/account")
         raise HTTPException(303, headers={"Location": "/login?" + urlencode({"next": destination})})
     if admin and (not user or user.role != "admin"):
         raise HTTPException(403, "Доступно только администратору")

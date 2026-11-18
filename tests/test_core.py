@@ -49,7 +49,8 @@ def account(system, name="testbuyer", admin=False):
     data = {"username": name, "password": "test-local-password"}
     response = client.post("/api/auth/register", json=data)
     assert response.status_code == 201, response.text
-    assert set(response.json()) == {"id", "username", "role"}
+    assert set(response.json()) == {"id", "username", "display_name", "role"}
+    assert response.json()["display_name"] == name
     if admin:
         with factory() as db:
             db.get(User, response.json()["id"]).role = "admin"
@@ -67,6 +68,21 @@ def csrf(client, path="/study/login"):
     response = client.get(path)
     assert response.status_code == 200
     return BeautifulSoup(response.text, "html.parser").select_one('input[name="csrf"]')["value"]
+
+
+def test_display_name_upgrade_preserves_existing_login(system):
+    client, factory = system
+    token = account(system, "existing_buyer")
+    with factory() as db:
+        db.connection().exec_driver_sql("ALTER TABLE users DROP COLUMN display_name")
+        db.connection().exec_driver_sql("PRAGMA user_version=2")
+        db.commit()
+    setup.initialize_database()
+    setup.initialize_database()
+    response = client.get("/api/users/me", headers=token)
+    assert response.status_code == 200
+    assert response.json()["display_name"] == "existing_buyer"
+    assert client.post("/api/auth/token", data={"username": "existing_buyer", "password": "test-local-password"}).status_code == 200
 
 
 def test_seed_and_deleted_products_survive_restart(system):
@@ -180,7 +196,7 @@ def test_atomic_order_keeps_price_snapshot_and_ownership(system):
     assert client.post("/api/study/orders", json={"confirm_training": True, "total_tiyn": 1}, headers=buyer).status_code == 422
     # Два одновременных оформления не создают два заказа из одной корзины.
     with ThreadPoolExecutor(max_workers=2) as pool:
-        requests = [pool.submit(client.post, "/api/study/orders", json={"confirm_training": True}, headers=buyer) for _ in range(2)]
+        requests = [pool.submit(client.post, "/api/study/orders", json={}, headers=buyer) for _ in range(2)]
         responses = [future.result() for future in requests]
     assert sorted(response.status_code for response in responses) == [201, 409]
     order = next(response.json() for response in responses if response.status_code == 201)
@@ -239,8 +255,8 @@ def test_ssr_forms_csrf_and_shared_cart(system):
     assert client.post("/study/cart/items", data={"csrf": token, "product_id": product["id"], "quantity": 2}, follow_redirects=False).status_code == 303
     document = client.get("/study/cart")
     assert product["name"] in document.text
-    assert client.post("/study/orders", data={"csrf": token}).status_code == 422
-    response = client.post("/study/orders", data={"csrf": token, "confirm_training": "on"}, follow_redirects=False)
+    assert client.post("/study/orders", data={"csrf": token, "phone": "private"}).status_code == 422
+    response = client.post("/study/orders", data={"csrf": token}, follow_redirects=False)
     assert response.status_code == 303
     assert client.get(response.headers["location"]).status_code == 200
     assert client.get("/study/orders").status_code == 200

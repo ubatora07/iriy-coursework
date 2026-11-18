@@ -5,14 +5,17 @@ const formsSelector = 'form[data-cart-add], form[data-cart-update], form[data-ca
 const quantitySelector = '[data-quantity-control] input[name="quantity"]'
 const money = value => `${Math.floor(value / 100).toLocaleString('ru-RU')},${String(value % 100).padStart(2, '0')} ₸`
 
-export function createCartActions({ onCartChanged = () => {}, notify = () => {}, getCommerce = () => ({}) } = {}) {
+export function createCartActions({ onCartChanged = () => {}, getCommerce = () => ({}) } = {}) {
   const pending = new Map()
   const timers = new Map()
   const buttonStates = new Map()
   const confirmed = new Map()
+  const editedLines = new Set()
   let sequence = Promise.resolve()
   let destroyed = false
   let uncertain = false
+  let failures = 0
+  let openingCheckout = false
 
   const kind = form => form.hasAttribute('data-cart-add') ? 'add'
     : form.hasAttribute('data-cart-remove') ? 'remove' : 'update'
@@ -24,8 +27,7 @@ export function createCartActions({ onCartChanged = () => {}, notify = () => {},
   const buttons = form => [...form.querySelectorAll('button:not([type="button"]), input[type="submit"]')]
   const currentForm = record => record.form.isConnected ? record.form
     : [...document.querySelectorAll(formsSelector)].filter(form => key(form) === record.key && kind(form) === record.action).at(-1) || record.form
-  const checkoutBusy = () => [...document.querySelectorAll('form[aria-busy="true"]')]
-    .find(form => ['/orders', '/study/orders'].includes(new URL(form.action, location.origin).pathname))
+  const savedQuantity = input => Number(confirmed.get(lineId(input.form)) ?? input.defaultValue)
 
   function restoreButton(button) {
     const state = buttonStates.get(button)
@@ -55,12 +57,15 @@ export function createCartActions({ onCartChanged = () => {}, notify = () => {},
   }
 
   function showPending(record) {
+    if (record.action === 'update') {
+      currentForm(record).setAttribute('aria-busy', 'true')
+      return
+    }
     document.querySelectorAll(formsSelector).forEach(form => {
       if (key(form) !== record.key) return
       form.setAttribute('aria-busy', 'true')
-      const label = t(record.action === 'add' ? 'Добавляем…' : record.action === 'remove' ? 'Удаляем…' : 'Сохраняем…')
+      const label = t(record.action === 'add' ? 'Добавляем…' : 'Удаляем…')
       buttons(form).forEach(button => labelButton(button, label, 'pending'))
-      if (record.action === 'update' && kind(form) === 'update') feedback(form, label, false, '', false)
     })
   }
 
@@ -120,8 +125,12 @@ export function createCartActions({ onCartChanged = () => {}, notify = () => {},
     const value = Number(input.value)
     control.querySelectorAll('[data-quantity-step]').forEach(button => {
       const step = Number(button.dataset.quantityStep)
-      button.disabled = Number.isFinite(value) && input.value !== ''
+      const atLimit = Number.isFinite(value) && input.value !== ''
         && (step < 0 ? value <= Number(input.min || 1) : value >= Number(input.max || 99))
+      // A native disabled button drops keyboard focus when the last step is taken.
+      button.disabled = false
+      button.setAttribute('aria-disabled', String(atLimit))
+      button.tabIndex = atLimit ? -1 : 0
     })
   }
 
@@ -162,8 +171,9 @@ export function createCartActions({ onCartChanged = () => {}, notify = () => {},
     document.querySelectorAll('[data-cart-line]').forEach(line => {
       const item = items.get(line.dataset.cartLine)
       if (!item) {
-        removedFocus ||= line.contains(active)
+        removedFocus ||= line.contains(active) || (record.restoreFocus && active === document.body && record.lineId === line.dataset.cartLine)
         confirmed.delete(line.dataset.cartLine)
+        editedLines.delete(line.dataset.cartLine)
         line.remove()
       }
     })
@@ -181,10 +191,12 @@ export function createCartActions({ onCartChanged = () => {}, notify = () => {},
       line.querySelector('[data-cart-subtotal]')?.replaceChildren(document.createTextNode(money(item.subtotal_tiyn)))
       const input = line.querySelector('input[name="quantity"]')
       if (input) {
-        const previous = confirmed.get(String(item.id)) ?? input.defaultValue
-        const requestValue = record.lineId === String(item.id) ? record.quantity : null
-        if (input.value === String(previous) || (requestValue !== null && input.value === String(requestValue)))
+        // A response for an earlier click must not overwrite the value being edited.
+        if (!editedLines.has(line.dataset.cartLine) && input.value !== String(item.quantity))
           input.value = String(item.quantity)
+        if (record.action === 'update' && record.lineId === String(item.id)
+            && validQuantity(input) && Number(input.value) === item.quantity)
+          editedLines.delete(line.dataset.cartLine)
         input.defaultValue = String(item.quantity)
         confirmed.set(String(item.id), String(item.quantity))
         updateStepper(input)
@@ -233,6 +245,7 @@ export function createCartActions({ onCartChanged = () => {}, notify = () => {},
       const data = await response.json()
       if (destroyed) return
       if (!response.ok) {
+        failures++
         feedback(currentForm(record), response.status === 401 ? t('Чтобы продолжить, войдите в аккаунт.')
           : t(typeof data.detail === 'string' ? data.detail : 'Не удалось изменить корзину. Попробуйте ещё раз.'),
         true, response.status === 401 ? loginPath(data.loginUrl) : '')
@@ -244,12 +257,11 @@ export function createCartActions({ onCartChanged = () => {}, notify = () => {},
       catch { /* Серверное действие уже выполнено: сбой подписи не вызывает повтор POST. */ }
       renderCart(data, record)
       uncertain = false
-      const message = t(record.action === 'add' ? 'Товар добавлен в корзину'
-        : record.action === 'remove' ? 'Товар удалён из корзины' : 'Количество обновлено')
-      const target = currentForm(record)
-      if (record.action === 'remove' && !target.isConnected) notify(message)
-      else if (!feedback(target, message, false, '', record.action === 'add')) notify(message)
+      document.querySelector('[data-cart-checkout-error]')?.remove()
+      if (record.action === 'add')
+        feedback(currentForm(record), t('Товар добавлен в корзину'))
     } catch {
+      failures++
       uncertain = true
       if (!destroyed) feedback(currentForm(record), t(success
         ? 'Не удалось обновить вид корзины. Обновите страницу.'
@@ -259,28 +271,22 @@ export function createCartActions({ onCartChanged = () => {}, notify = () => {},
       pending.delete(record.key)
       if (!destroyed) finishButtons(record, success)
       // Это новое указанное пользователем количество, а не повтор неопределённого запроса.
-      if (success && !uncertain && record.queued && record.queued.isConnected && !destroyed) submit(record.queued)
-      if (success && !uncertain && !pending.size && !timers.size
-          && [...document.querySelectorAll('form[data-cart-update]')].every(form => {
-            const input = form.elements.namedItem('quantity')
-            return validQuantity(input) && input.value === String(confirmed.get(lineId(form)) ?? input.defaultValue)
-          })) document.querySelector('form[action="/orders"] > [data-cart-feedback]')?.remove()
+      if (success && !uncertain && record.queued && !destroyed) submit(record.queued)
     }
   }
 
   function submit(form) {
-    if (checkoutBusy()) {
-      feedback(form, t('Оформляем…'), false, '', false)
-      return
-    }
     const action = kind(form)
     const id = key(form)
+    // Changing the interface language replaces forms while requests can still be queued.
+    if (!form.isConnected) {
+      form = currentForm({ form, action, key: id })
+      if (!form.isConnected) return
+    }
     if (action === 'remove') {
       for (const draft of [...timers.keys()]) if (key(draft) === id) {
         clearTimeout(timers.get(draft)); timers.delete(draft)
       }
-      const earlier = pending.get(id)
-      if (earlier) earlier.queued = null
     }
     const input = form.elements.namedItem('quantity')
     if (input && !validQuantity(input)) {
@@ -291,19 +297,25 @@ export function createCartActions({ onCartChanged = () => {}, notify = () => {},
     if (url.origin !== location.origin || !/^\/(?:study\/)?cart\/items(?:\/\d+(?:\/delete)?)?\/?$/.test(url.pathname)) return
     const existing = pending.get(id)
     if (existing) {
-      if (action === 'update' && existing.action === 'update') {
+      if (action === 'remove' && existing.action === 'update') existing.queued = form
+      if (action === 'update' && existing.action === 'update' && !existing.queued?.matches('[data-cart-remove]')) {
         if (!existing.started) {
-          existing.params.set('quantity', input.value)
-          existing.quantity = input.value
-        } else existing.queued = input.value === String(existing.quantity) ? null : form
+          existing.params.set('quantity', String(Number(input.value)))
+        } else existing.queued = Number(input.value) === Number(existing.params.get('quantity')) ? null : form
       }
-      showPending(existing)
+      return
+    }
+    form.querySelector(':scope > [data-cart-feedback]')?.remove()
+    if (action === 'update' && Number(input.value) === savedQuantity(input) && !uncertain) {
+      editedLines.delete(lineId(form))
       return
     }
     const params = new URLSearchParams()
     for (const [name, value] of new FormData(form)) if (typeof value === 'string') params.append(name, value)
+    if (input) params.set('quantity', String(Number(input.value)))
     const record = { key: id, action, productId: productId(form), lineId: lineId(form), form,
-      quantity: input?.value ?? null, params, url: url.href, started: false, queued: null }
+      params, url: url.href, started: false, queued: null,
+      restoreFocus: action === 'remove' && form.contains(document.activeElement) }
     pending.set(id, record)
     showPending(record)
     // Последовательная отправка не позволяет запоздалому ответу вернуть старую сумму корзины.
@@ -312,8 +324,45 @@ export function createCartActions({ onCartChanged = () => {}, notify = () => {},
 
   function schedule(form, delay = 250) {
     clearTimeout(timers.get(form))
-    if (checkoutBusy()) { timers.delete(form); return }
     timers.set(form, setTimeout(() => { timers.delete(form); submit(form) }, delay))
+  }
+
+  // The last keystroke may still be debounced when checkout is clicked.
+  // Flush all rows and wait for any newer input made while the server was replying.
+  async function openCheckout(control, url) {
+    if (openingCheckout) return
+    openingCheckout = true
+    const initialFailures = failures
+    try {
+      while (!destroyed && control.isConnected) {
+        if (uncertain) {
+          feedback(control.parentElement, t('Не удалось получить ответ. Проверьте корзину перед повторным действием.'), true)
+          control.parentElement.querySelector(':scope > [data-cart-feedback]').dataset.cartCheckoutError = ''
+          return
+        }
+        for (const form of document.querySelectorAll('form[data-cart-update]')) {
+          const input = form.elements.namedItem('quantity')
+          clearTimeout(timers.get(form))
+          timers.delete(form)
+          const record = pending.get(key(form))
+          if (record?.action === 'remove' || record?.queued?.matches('[data-cart-remove]')) continue
+          if (!validQuantity(input)) {
+            feedback(form, t('Укажите количество от 1 до 99.'), true, '', false)
+            input.focus()
+            return
+          }
+          if (record || Number(input.value) !== savedQuantity(input)) submit(form)
+        }
+        if (!pending.size) {
+          if (!document.querySelector('[data-cart-content]')?.hidden) location.assign(url)
+          return
+        }
+        await sequence
+        if (failures !== initialFailures) return
+      }
+    } finally {
+      openingCheckout = false
+    }
   }
 
   function onSubmit(event) {
@@ -324,63 +373,51 @@ export function createCartActions({ onCartChanged = () => {}, notify = () => {},
       clearTimeout(timers.get(form))
       timers.delete(form)
       submit(form)
-    } else if (new URL(form.action, location.origin).pathname === '/orders') {
-      const drafts = [...document.querySelectorAll('form[data-cart-update]')].filter(draft => {
-        const input = draft.elements.namedItem('quantity')
-        return input && (!validQuantity(input) || input.value !== String(confirmed.get(lineId(draft)) ?? input.defaultValue))
-      })
-      if (!uncertain && !timers.size && !pending.size && !drafts.length) return
+    } else if (form.method === 'get' && new URL(form.action).pathname === '/checkout') {
       event.preventDefault()
-      if (uncertain) {
-        feedback(form, t('Не удалось получить ответ. Проверьте корзину перед повторным действием.'), true)
-        return
-      }
-      for (const draft of new Set([...timers.keys(), ...drafts])) {
-        clearTimeout(timers.get(draft)); timers.delete(draft); submit(draft)
-      }
-      feedback(form, t(drafts.some(draft => !validQuantity(draft.elements.namedItem('quantity')))
-        ? 'Укажите количество от 1 до 99.' : 'Дождитесь обновления корзины.'), true, '', false)
+      openCheckout(form, form.action)
     }
   }
 
   function onClick(event) {
+    const checkout = event.target.closest?.('a[data-cart-checkout], [data-cart-content] a[href="/checkout"]')
+    if (checkout && !event.defaultPrevented && event.button === 0
+        && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault()
+      openCheckout(checkout, checkout.href)
+      return
+    }
     const button = event.target.closest?.('[data-quantity-step]')
-    if (!button || button.disabled) return
+    if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return
     const input = button.closest('[data-quantity-control]')?.querySelector('input[name="quantity"]')
     if (!input) return
     event.preventDefault()
-    if (checkoutBusy()) {
-      feedback(input.form, t('Оформляем…'), false, '', false)
-      return
-    }
     const min = Number(input.min || 1), max = Number(input.max || 99)
     const current = input.value.trim() === '' ? NaN : Number(input.value)
     input.value = String(Math.min(max, Math.max(min, Number.isFinite(current)
       ? Math.trunc(current) + Number(button.dataset.quantityStep) : min)))
     input.dispatchEvent(new Event('input', { bubbles: true }))
-    updateStepper(input)
-    if (input.form?.matches('form[data-cart-update]')) schedule(input.form)
   }
 
   function onChange(event) {
     const input = event.target
     if (!input.matches?.(quantitySelector)) return
-    if (checkoutBusy()) { input.value = input.defaultValue; updateStepper(input); return }
     updateStepper(input)
-    if (input.form?.matches('form[data-cart-update]')) schedule(input.form)
+    if (input.form?.matches('form[data-cart-update]')) schedule(input.form, 0)
   }
 
   function onInput(event) {
     const input = event.target
     if (!input.matches?.(quantitySelector)) return
-    if (checkoutBusy()) { input.value = input.defaultValue; updateStepper(input); return }
     updateStepper(input)
     if (!input.form?.matches('form[data-cart-update]')) return
+    editedLines.add(lineId(input.form))
+    input.form.querySelector(':scope > [data-cart-feedback]')?.remove()
     if (validQuantity(input)) schedule(input.form)
     else {
       clearTimeout(timers.get(input.form)); timers.delete(input.form)
       const earlier = pending.get(key(input.form))
-      if (earlier?.action === 'update') earlier.queued = null
+      if (earlier?.queued?.matches('[data-cart-update]')) earlier.queued = null
     }
   }
 
@@ -421,7 +458,7 @@ export function createCartActions({ onCartChanged = () => {}, notify = () => {},
     refresh,
     reconcile(data) {
       if (destroyed || !validResult(data)) return false
-      renderCart(data, { lineId: '', quantity: null })
+      renderCart(data, {})
       return true
     },
     destroy() {

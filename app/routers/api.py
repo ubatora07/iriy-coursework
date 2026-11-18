@@ -70,61 +70,61 @@ def logout(db: DB, user: Buyer):
     return Response(status_code=204)
 
 
-@router.get("/study/categories", response_model=list[schemas.CategoryRead], tags=["Учебные категории"])
+@router.get("/study/categories", response_model=list[schemas.CategoryRead], tags=["Категории"])
 def categories(db: DB):
     return shop.categories(db)
 
 
 @router.get("/study/categories/{identifier}", response_model=schemas.CategoryRead,
-            tags=["Учебные категории"], responses=errors(404))
+            tags=["Категории"], responses=errors(404))
 def category(identifier: str, db: DB):
     return shop.category(db, identifier)
 
 
 @router.post("/study/categories", response_model=schemas.CategoryRead, status_code=201,
-             tags=["Учебные категории"], responses=errors(401, 403, 409))
+             tags=["Категории"], responses=errors(401, 403, 409))
 def create_category(data: schemas.CategoryCreate, db: DB, admin: Admin):
     return shop.create_category(db, data)
 
 
 @router.put("/study/categories/{identifier}", response_model=schemas.CategoryRead,
-            tags=["Учебные категории"], responses=errors(401, 403, 404, 409))
+            tags=["Категории"], responses=errors(401, 403, 404, 409))
 def update_category(identifier: str, data: schemas.CategoryUpdate, db: DB, admin: Admin):
     return shop.update_category(db, identifier, data)
 
 
 @router.delete("/study/categories/{identifier}", status_code=204,
-               tags=["Учебные категории"], responses=errors(401, 403, 404, 409))
+               tags=["Категории"], responses=errors(401, 403, 404, 409))
 def delete_category(identifier: str, db: DB, admin: Admin):
     shop.delete_category(db, identifier)
     return Response(status_code=204)
 
 
-@router.get("/study/products", response_model=schemas.ProductPage, tags=["Учебные товары"])
+@router.get("/study/products", response_model=schemas.ProductPage, tags=["Товары"])
 def products(db: DB, query: Annotated[schemas.ProductQuery, Query()]):
     return shop.products(db, query)
 
 
 @router.get("/study/products/{identifier}", response_model=schemas.ProductRead,
-            tags=["Учебные товары"], responses=errors(404))
+            tags=["Товары"], responses=errors(404))
 def product(identifier: str, db: DB):
     return shop.product(db, identifier)
 
 
 @router.post("/study/products", response_model=schemas.ProductRead, status_code=201,
-             tags=["Учебные товары"], responses=errors(401, 403, 404, 409))
+             tags=["Товары"], responses=errors(401, 403, 404, 409))
 def create_product(data: schemas.ProductCreate, db: DB, admin: Admin):
     return shop.create_product(db, data)
 
 
 @router.patch("/study/products/{identifier}", response_model=schemas.ProductRead,
-              tags=["Учебные товары"], responses=errors(401, 403, 404, 409))
+              tags=["Товары"], responses=errors(401, 403, 404, 409))
 def update_product(identifier: str, data: schemas.ProductUpdate, db: DB, admin: Admin):
     return shop.update_product(db, identifier, data)
 
 
 @router.put("/study/products/{identifier}", response_model=schemas.ProductRead,
-            tags=["Учебные товары"], responses=errors(401, 403, 404, 409))
+            tags=["Товары"], responses=errors(401, 403, 404, 409))
 def replace_product(identifier: str, data: schemas.ProductCreate, db: DB, admin: Admin):
     # PUT заменяет все изменяемые поля; PATCH принимает только изменения.
     replacement = schemas.ProductUpdate(**data.model_dump())
@@ -132,48 +132,48 @@ def replace_product(identifier: str, data: schemas.ProductCreate, db: DB, admin:
 
 
 @router.delete("/study/products/{identifier}", status_code=204,
-               tags=["Учебные товары"], responses=errors(401, 403, 404))
+               tags=["Товары"], responses=errors(401, 403, 404))
 def delete_product(identifier: str, db: DB, admin: Admin):
     shop.delete_product(db, identifier)
     return Response(status_code=204)
 
 
-@router.get("/study/cart", response_model=schemas.CartRead, tags=["Учебная корзина"], responses=errors(401))
+@router.get("/study/cart", response_model=schemas.CartRead, tags=["Корзина"], responses=errors(401))
 def cart(db: DB, user: Buyer):
     return shop.cart(db, user)
 
 
 @router.post("/study/cart/items", response_model=schemas.CartRead,
-             tags=["Учебная корзина"], responses=cart_add_errors)
+             tags=["Корзина"], responses=cart_add_errors)
 def add_cart_item(data: schemas.CartAdd, db: DB, user: Buyer):
     return shop.add_cart_item(db, user, data)
 
 
 @router.patch("/study/cart/items/{identifier}", response_model=schemas.CartRead,
-              tags=["Учебная корзина"], responses=errors(401, 404))
+              tags=["Корзина"], responses=errors(401, 404))
 def update_cart_item(identifier: RecordId, data: schemas.CartUpdate, db: DB, user: Buyer):
     return shop.update_cart_item(db, user, identifier, data)
 
 
 @router.delete("/study/cart/items/{identifier}", status_code=204,
-               tags=["Учебная корзина"], responses=errors(401, 404))
+               tags=["Корзина"], responses=errors(401, 404))
 def delete_cart_item(identifier: RecordId, db: DB, user: Buyer):
     shop.delete_cart_item(db, user, identifier)
     return Response(status_code=204)
 
 
 @router.post("/study/orders", response_model=schemas.OrderRead, status_code=201,
-             tags=["Учебные заказы"], responses=errors(401, 409))
+             tags=["Заказы"], responses=errors(401, 409))
 def checkout(data: schemas.OrderCreate, db: DB, user: Buyer):
     return shop.checkout(db, user)
 
 
-@router.get("/study/orders", response_model=list[schemas.OrderRead], tags=["Учебные заказы"], responses=errors(401))
+@router.get("/study/orders", response_model=list[schemas.OrderRead], tags=["Заказы"], responses=errors(401))
 def orders(db: DB, user: Buyer):
     return shop.orders(db, user)
 
 
 @router.get("/study/orders/{identifier}", response_model=schemas.OrderRead,
-            tags=["Учебные заказы"], responses=errors(401, 404))
+            tags=["Заказы"], responses=errors(401, 404))
 def order(identifier: RecordId, db: DB, user: Buyer):
     return shop.order(db, user, identifier)

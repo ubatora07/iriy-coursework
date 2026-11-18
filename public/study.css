@@ -7,7 +7,6 @@
 .study-heading, .study-section-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .study-heading > div { min-width: 0; }
 .study-docs { white-space: nowrap; font-size: 13px; }
-.study-notice { padding: 15px 18px; background: linear-gradient(110deg, #eaf2ff, #e9f9f5); border: 1px solid #dce9f7; border-radius: 14px; margin: 18px 0; line-height: 1.6; font-size: 14px; }
 .study-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid #e1e8f1; font-size: 14px; }
 .study-nav form { margin: 0; }
 .study-nav button { color: #254ebd; }
@@ -57,8 +56,6 @@
 .study-text-button { color: #a43d46; font-size: 13px; padding: 8px 0; }
 .study-checkout { max-width: 540px; margin: 24px 0 0 auto; }
 .study-checkout h3 { margin-bottom: 18px; }
-.study .study-checkbox { display: flex; flex-direction: row; align-items: flex-start; line-height: 1.5; }
-.study-checkbox input { width: 18px; height: 18px; flex: 0 0 18px; margin-top: 2px; accent-color: #3868f0; }
 .study-order-link { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
 .study-order-link span { font-size: 13px; }
 .study-muted { font-size: 13px; color: #69798e; line-height: 1.7; margin: 16px 0; }
@@ -91,14 +88,7 @@
 /* Торговые действия встроены в общий сайт, заметка сохраняет условный характер цен. */
 .commerce-content { margin-top: 26px; }
 .commerce-breadcrumb { display: inline-flex; min-height: 28px; font-size: 13px; }
-.study-notice { display: flex; align-items: flex-start; gap: 10px; }
-.study-notice > svg { flex-shrink: 0; margin-top: 2px; color: #3b65a8; }
 .commerce-cart-shortcut { gap: 8px; flex-shrink: 0; }
-.commerce-steps { gap: 10px 24px; }
-.commerce-steps > a { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; }
-.commerce-steps > a > span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; color: #5f7393; background: #eaf0f8; font-size: 12px; }
-.commerce-steps > a[aria-current="step"] { color: #254ebd; font-weight: 750; }
-.commerce-steps > a[aria-current="step"] > span { color: #fff; background: #3868f0; }
 .study-button, .study-secondary { min-height: 44px; gap: 8px; }
 .study-button > svg, .study-secondary > svg { flex-shrink: 0; }
 .study-origin a { display: inline-flex; align-items: center; gap: 5px; text-decoration: underline; text-underline-offset: 3px; }
@@ -128,6 +118,8 @@
 .commerce-cart-layout .study-checkout { margin: 0; width: 100%; }
 .commerce-cart-layout .study-checkout h2 { margin: 0; }
 .commerce-cart-layout .study-checkout .study-price { margin-top: 14px; }
+.commerce-cart-layout [data-cart-checkout] { margin-top: 16px; width: 100%; }
+.study-heading { margin-bottom: 22px; }
 .commerce-empty { padding: 34px 26px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 .commerce-empty h2, .commerce-empty p { margin: 0; }
 .commerce-empty p { color: #65748c; line-height: 1.6; }

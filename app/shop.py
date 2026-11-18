@@ -1,4 +1,6 @@
 """Одинаковые операции для JSON API и HTML-форм учебного магазина."""
+from hashlib import sha256
+import json
 from math import ceil
 from uuid import uuid4
 
@@ -37,7 +39,8 @@ def commit(db):
 
 
 def register(db, data):
-    user = User(username=data.username, password_hash=hash_password(data.password), role="buyer")
+    user = User(username=data.username, display_name=data.display_name or data.username,
+                password_hash=hash_password(data.password), role="buyer")
     db.add(user)
     commit(db)
     return user
@@ -50,7 +53,7 @@ def categories(db):
 def category(db, identifier):
     row = db.get(TrainingCategory, identifier)
     if not row:
-        raise HTTPException(404, "Учебная категория не найдена")
+        raise HTTPException(404, "Категория не найдена")
     return row
 
 
@@ -79,7 +82,7 @@ def delete_category(db, identifier):
 def product(db, identifier):
     row = db.get(TrainingProduct, identifier)
     if not row:
-        raise HTTPException(404, "Учебный товар не найден")
+        raise HTTPException(404, "Товар не найден")
     return row
 
 
@@ -164,7 +167,13 @@ def delete_cart_item(db, user, identifier):
     commit(db)
 
 
-def checkout(db, user):
+def cart_revision(cart_data):
+    lines = [(row["product"].id, row["product"].name, row["product"].price_tiyn, row["quantity"])
+             for row in cart_data["items"]]
+    return sha256(json.dumps(lines, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def checkout(db, user, *, expected_revision=None):
     # SQLite сериализует оформление: повторный запрос после первого увидит пустую корзину.
     # Чтение пользователя могло открыть транзакцию, поэтому начинаем write-транзакцию явно.
     user_id = user.id
@@ -175,6 +184,8 @@ def checkout(db, user):
         current = cart(db, user)
         if not current["items"]:
             raise HTTPException(409, "Корзина пуста")
+        if expected_revision is not None and cart_revision(current) != expected_revision:
+            raise HTTPException(409, "Состав или цена заказа изменились. Проверьте итог перед оформлением.")
         order = Order(user_id=user_id, total_tiyn=current["total_tiyn"])
         db.add(order)
         db.flush()
@@ -198,5 +209,5 @@ def orders(db, user):
 def order(db, user, identifier):
     row = db.scalar(select(Order).where(Order.id == identifier, Order.user_id == user.id))
     if not row:
-        raise HTTPException(404, "Ваш учебный заказ не найден")
+        raise HTTPException(404, "Заказ не найден")
     return row

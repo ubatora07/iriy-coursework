@@ -4,7 +4,7 @@
 <a class="study-back" href="/catalog" data-catalog-return>← {{ t('Каталог товаров') }}</a>
 <article class="study-product study-panel">
   <div class="study-image">{% if image_url(product.snapshot.get('imageUrl')) %}<img src="{{ image_url(product.snapshot.get('imageUrl')) }}" alt="{{ product.name }}">{% else %}{{ icon('Cross', 72) }}{% endif %}</div>
-  <div><h2>{{ product.name }}</h2>{% if product.description %}<p>{{ product.description }}</p>{% else %}<p class="study-muted">{{ t('Подробное описание пока не добавлено.') }}</p>{% endif %}<strong class="study-price">{{ money(product.price_tiyn) }}</strong><small>{{ t('Условная цена') }}</small>
+  <div><h2>{{ product.name }}</h2>{% if product.description %}<p>{{ product.description }}</p>{% else %}<p class="study-muted">{{ t('Подробное описание пока не добавлено.') }}</p>{% endif %}<strong class="study-price">{{ money(product.price_tiyn) }}</strong>
     {% if product.source_medicine_id %}<p class="study-origin"><a href="/medicine/{{ product.source_medicine_id }}">{{ t('Описание средства и инструкция') }} {{ icon('ArrowUpRight', 14) }}</a></p>{% endif %}
     {% if user %}<form class="study-inline commerce-product-purchase" action="/cart/items" method="post" data-cart-add><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="product_id" value="{{ product.id }}"><div class="commerce-field"><label for="product-quantity">{{ t('Количество') }}</label>{{ quantity() }}</div><button class="study-button">{{ icon('ShoppingCart', 18) }}{{ t('В корзину') }}</button></form>{% else %}<a class="study-button" href="/login?next={{ ('/products/' + product.id)|urlencode }}">{{ icon('ShoppingCart', 18) }}{{ t('Войти и добавить') }}</a>{% endif %}
   </div>

@@ -4,7 +4,7 @@ import getpass
 import json
 from copy import deepcopy
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, inspect, select
 
 from .config import BASE_DIR, DATA_DIR
 from .database import Base, SessionLocal, engine
@@ -83,7 +83,11 @@ def initialize_database():
             seed_training(db)
         if version < 2:
             upgrade_product_descriptions(db)
-            connection.exec_driver_sql("PRAGMA user_version=2")
+        if version < 3:
+            if "display_name" not in {column["name"] for column in inspect(connection).get_columns("users")}:
+                connection.exec_driver_sql("ALTER TABLE users ADD COLUMN display_name VARCHAR(80) NOT NULL DEFAULT ''")
+                connection.exec_driver_sql("UPDATE users SET display_name = username")
+            connection.exec_driver_sql("PRAGMA user_version=3")
         db.commit()
 
 
@@ -115,7 +119,8 @@ def main():
                 user.role = "admin"
                 user.token_version += 1
             else:
-                db.add(User(username=data.username, password_hash=hash_password(data.password), role="admin"))
+                db.add(User(username=data.username, display_name=data.username,
+                            password_hash=hash_password(data.password), role="admin"))
             db.commit()
         print("Администратор сохранён. Пароль хранится только в виде хеша.")
     else:

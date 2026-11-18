@@ -31,14 +31,14 @@ def validation_reason(item):
         "quantity": "Введите целое количество от 1 до 99.",
         "description": "Введите описание товара длиной от 1 до 6000 символов.",
         "username": "Проверьте длину и допустимые символы логина.",
+        "display_name": "Введите имя длиной от 1 до 80 символов.",
         "password": "Проверьте длину пароля.",
-        "confirm_training": "Подтвердите, что заказ является учебным",
         "category_id": "Выберите категорию из списка.",
-        "price_tiyn": "Укажите положительную условную цену в пределах 1 000 000 тенге.",
+        "price_tiyn": "Укажите положительную цену в пределах 1 000 000 тенге.",
         "name": "Проверьте название и его длину.",
         "identifier": "Укажите корректный идентификатор записи.",
         "id": "Код категории должен начинаться с латинской буквы и содержать только строчные латинские буквы, цифры или дефис.",
-        "product_id": "Выберите товар из учебного каталога.",
+        "product_id": "Выберите товар из каталога.",
         "min_price": "Проверьте границы диапазона цены.",
         "max_price": "Проверьте границы диапазона цены.",
         "photos_only": "Выберите допустимое значение фильтра фотографий.",
@@ -108,8 +108,8 @@ class ProductQuery(InputModel):
     category: str = Field(default="all", max_length=60)
     page: int = Field(default=1, ge=1, le=1_000_000)
     page_size: int = Field(default=12, ge=1, le=100)
-    min_price: int | None = Field(default=None, ge=0, le=100_000_000, description="Минимальная условная цена в тиын (100 тиын = 1 тенге)")
-    max_price: int | None = Field(default=None, ge=0, le=100_000_000, description="Максимальная условная цена в тиын (100 тиын = 1 тенге)")
+    min_price: int | None = Field(default=None, ge=0, le=100_000_000, description="Минимальная цена в тиын (100 тиын = 1 тенге)")
+    max_price: int | None = Field(default=None, ge=0, le=100_000_000, description="Максимальная цена в тиын (100 тиын = 1 тенге)")
 
     @model_validator(mode="after")
     def check_range(self):
@@ -131,6 +131,16 @@ class UserCreate(InputModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
     username: str = Field(min_length=3, max_length=80, pattern=r"^[a-zA-Z0-9_.@-]+$")
     password: str = Field(min_length=8, max_length=72)
+    display_name: str | None = Field(default=None, min_length=1, max_length=80)
+
+    @field_validator("display_name", mode="before")
+    @classmethod
+    def clean_display_name(cls, value):
+        if isinstance(value, str):
+            value = " ".join(value.split())
+            if value and not value.isprintable():
+                raise ValueError("Используйте для имени печатные символы.")
+        return value
 
     @field_validator("username")
     @classmethod
@@ -179,7 +189,7 @@ class ReturnPath(InputModel):
         path = parsed.path
         if parsed.scheme or parsed.netloc:
             raise ValueError("Адрес перехода должен вести на страницу этого сайта")
-        allowed = ("/", "/catalog", "/cart", "/orders", "/account", "/admin", "/pharmacies", "/study", "/study/")
+        allowed = ("/", "/catalog", "/cart", "/checkout", "/study/checkout", "/orders", "/account", "/admin", "/pharmacies", "/study", "/study/")
         prefixes = ("/products/", "/medicine/", "/orders/", "/admin/", "/study/products/", "/study/cart", "/study/orders", "/study/admin", "/study/account")
         if path not in allowed and not path.startswith(prefixes):
             raise ValueError("Укажите существующий раздел сайта для перехода")
@@ -190,6 +200,7 @@ class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     username: str
+    display_name: str
     role: Literal["buyer", "admin"]
 
 
@@ -208,13 +219,11 @@ class CartUpdate(InputModel):
 
 
 class OrderCreate(InputModel):
-    confirm_training: Literal[True]
-
-    @field_validator("confirm_training", mode="before")
+    @model_validator(mode="before")
     @classmethod
-    def explicit_confirmation(cls, value):
-        if value is not True:
-            raise ValueError("Подтвердите, что заказ является учебным")
+    def accept_legacy_request(cls, value):
+        if isinstance(value, dict) and value.get("confirm_training") is True:
+            return {key: item for key, item in value.items() if key != "confirm_training"}
         return value
 
 

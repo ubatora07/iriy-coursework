@@ -13,7 +13,7 @@
   <article class="study-card" id="product-{{ product.id }}">
     <a href="/products/{{ product.id }}" class="study-image" aria-label="{{ product.name }}">{% if image_url(product.snapshot.get('imageUrl')) %}<img src="{{ image_url(product.snapshot.get('imageUrl')) }}" alt="{{ product.name }}" loading="lazy">{% else %}{{ icon('Cross', 50) }}{% endif %}</a>
     <h3><a href="/products/{{ product.id }}">{{ product.name }}</a></h3>
-    <p class="study-description">{{ product.description }}</p><strong class="study-price">{{ money(product.price_tiyn) }}</strong><small>{{ t('Условная цена') }}</small>
+    <p class="study-description">{{ product.description }}</p><strong class="study-price">{{ money(product.price_tiyn) }}</strong>
     <div class="study-card-actions"><a class="study-secondary" href="/products/{{ product.id }}">{{ t('Подробнее') }}</a>
     {% if user %}<form action="/cart/items" method="post" data-cart-add><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="product_id" value="{{ product.id }}"><input type="hidden" name="quantity" value="1"><button class="study-button">{{ t('В корзину') }}</button></form>{% else %}<a class="study-button" href="/login?next={{ ('/products/' + product.id)|urlencode }}">{{ t('В корзину') }}</a>{% endif %}</div>
   </article>

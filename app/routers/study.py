@@ -8,13 +8,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.routing import APIRoute
 from pydantic import ValidationError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .. import auth, schemas, shop
 from ..config import ACCESS_COOKIE
 from ..database import get_db
-from ..rendering import render
+from ..models import Pharmacy
+from ..rendering import CITIES, preferences, render
+
 
 def json_cart_request(request):
     """JSON нужен только при явном Accept у существующей операции корзины."""
@@ -70,7 +73,7 @@ def page(request, db, template, values=None, status=200):
     context = {**shop.site_context(request, db), "money": money, "page": "study"}
     path = auth.canonical_page_path(request.url.path)
     context["commerce_section"] = "product" if path.startswith("/products/") else next(
-        (section for section in ("catalog", "login", "register", "account", "cart", "orders", "admin")
+        (section for section in ("catalog", "login", "register", "account", "cart", "checkout", "orders", "admin")
          if path == "/" + section or path.startswith("/" + section + "/")), "catalog")
     context.update(values or {})
     response = render(request, "study/" + template, context, status_code=status)
@@ -195,16 +198,18 @@ async def login(request: Request, db: Session = Depends(get_db)):
 async def register(request: Request, db: Session = Depends(get_db)):
     destination = "/account"
     username = ""
+    display_name = ""
     try:
         form = await form_data(request)
         username = str(form.get("username", ""))[:80]
+        display_name = str(form.get("display_name", ""))[:80]
         destination = return_path(form.pop("next", None))
         data = validate(schemas.UserCreate, form)
         auth.limit_login(request)
         user = shop.register(db, data)
     except HTTPException as error:
         return page(request, db, "auth.html", {"register": True, "next_path": destination,
-                    "username_value": username, "error": error.detail}, error.status_code)
+                    "username_value": username, "display_name_value": display_name, "error": error.detail}, error.status_code)
     response = redirect(destination)
     auth.set_login_cookie(response, user)
     return response
@@ -275,14 +280,47 @@ def cart_response(request, db, user):
     return response
 
 
+@router.get("/checkout")
+def checkout_page(request: Request, db: Session = Depends(get_db)):
+    user = auth.page_user(request, db, required=True)
+    current = shop.cart(db, user)
+    if not current["items"]:
+        return redirect("/cart")
+    _, city = preferences(request)
+    # Предлагаем только подписанные аптеки с улицей и номером дома из местного справочника.
+    cities = [city, *(other for other in CITIES if other != city)]
+    locations = {name: {} for name in cities}
+    for locality, pharmacy in db.execute(select(Pharmacy.city, Pharmacy.data).where(Pharmacy.city.in_(cities))):
+        name = (pharmacy.get("name") or "").strip()
+        address = (pharmacy.get("address") or "").strip()
+        address = ", ".join(part.strip() for part in address.split(",")
+                            if part.strip() and part.strip().casefold() != locality.casefold())
+        has_street = any(c.isalpha() for c in address.partition(",")[0])
+        if name and "не указано" not in name.lower() and has_street and any(c.isdigit() for c in address):
+            locations[locality][(name, address)] = pharmacy["id"]
+    pickup = {locality: sorted(addresses.items()) for locality, addresses in locations.items() if addresses}
+    return page(request, db, "checkout.html", {
+        "cart": current, "revision": shop.cart_revision(current), "pickup": pickup,
+        "changed": request.query_params.get("changed") == "1",
+    })
+
+
 @router.post("/orders")
 async def checkout(request: Request, db: Session = Depends(get_db)):
     user = auth.page_user(request, db, required=True)
     data = await form_data(request)
-    data["confirm_training"] = data.get("confirm_training") == "on"
+    revision = data.pop("cart_revision", None)
+    if data.get("confirm_training") == "on":  # Формы из прежней версии сайта.
+        data.pop("confirm_training")
     validate(schemas.OrderCreate, data)
-    order = shop.checkout(db, user)
-    return redirect(f"/orders/{order.id}")
+    try:
+        order = shop.checkout(db, user, expected_revision=revision)
+    except HTTPException as error:
+        if error.status_code != 409:
+            raise
+        return redirect("/checkout?changed=1" if shop.cart(db, user)["items"] else "/cart")
+    receipt = f"#receipt-{revision}" if revision else ""
+    return redirect(f"/orders/{order.id}{receipt}")
 
 
 @router.get("/orders")

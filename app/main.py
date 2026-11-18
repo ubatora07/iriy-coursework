@@ -29,8 +29,8 @@ async def lifespan(application):
 
 
 app = FastAPI(
-    title='Ирий — справочник и учебный каталог',
-    description='Настоящие справочные сведения и отдельные учебные заказы с условными ценами.',
+    title='Ирий — справочник лекарств и аптек',
+    description='Поиск лекарств и аптек Казахстана, каталог товаров, корзина и история заказов.',
     version='1.0.0',
     docs_url=None,
     redoc_url=None,
@@ -73,7 +73,7 @@ def redoc():
 
 
 def commerce_page(path):
-    return (path.startswith('/study') or path in ('/catalog', '/login', '/register', '/logout', '/account', '/cart', '/orders', '/admin')
+    return (path.startswith('/study') or path in ('/catalog', '/login', '/register', '/logout', '/account', '/cart', '/checkout', '/orders', '/admin')
             or path.startswith(('/products/', '/cart/', '/orders/', '/admin/')))
 
 

@@ -1,0 +1,51 @@
+{% extends 'study/layout.html' %}
+{% block study_content %}
+{% if changed %}<p class="checkout-alert" role="alert">{{ t('Состав или цена заказа изменились. Проверьте итог перед оформлением.') }}</p>{% endif %}
+<form id="pickup-payment-options" hidden></form>
+<form method="post" action="/orders" class="checkout-layout" data-checkout-form data-owner="{{ user.id }}" data-submit-once data-submitting-label="{{ t('Оформляем…') }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="cart_revision" value="{{ revision }}">
+  <div class="checkout-details study-panel">
+    <section class="checkout-section" aria-labelledby="pickup-title">
+      <div class="checkout-section-heading"><span class="checkout-icon">{{ icon('MapPin', 20) }}</span><h2 id="pickup-title">{{ t('Самовывоз из аптеки') }}</h2></div>
+      {% if pickup %}
+      <div class="checkout-pickup-fields">
+      <label data-checkout-city-field hidden>{{ t('Город получения') }}<select id="checkout-city" autocomplete="off">{% for locality in pickup %}<option value="{{ locality }}">{{ t(locality) }}</option>{% endfor %}</select></label>
+      <label>{{ t('Аптека для получения') }}
+      <select id="checkout-pickup" required autocomplete="off">
+        <option value="">{{ t('Выберите аптеку') }}</option>
+        {% for locality, places in pickup.items() %}<optgroup label="{{ t(locality) }}">
+          {% for (name, address), identifier in places %}<option value="{{ identifier }}" data-place="{{ name }}" data-address="{{ address }}" data-city="{{ locality }}">{{ name }} · {{ address }}</option>{% endfor %}
+        </optgroup>{% endfor %}
+      </select></label>
+      </div>
+      <div class="checkout-address" data-checkout-address hidden>{{ icon('MapPin', 17) }}<span></span></div>
+      {% else %}<p>{{ t('В справочнике пока нет аптек с адресом для самовывоза.') }}</p>{% endif %}
+    </section>
+    <section class="checkout-section" aria-labelledby="contact-title">
+      <div class="checkout-section-heading"><span class="checkout-icon">{{ icon('UserRound', 20) }}</span><h2 id="contact-title">{{ t('Получатель') }}</h2></div>
+      <div class="checkout-fields">
+        <label for="checkout-name">{{ t('Имя получателя') }}<input id="checkout-name" type="text" autocomplete="given-name" value="{{ user.display_name }}" required maxlength="80" pattern=".*\S.*"></label>
+        <label for="checkout-phone">{{ t('Номер телефона') }}<input id="checkout-phone" type="tel" autocomplete="tel" placeholder="+7 701 234 5678" required maxlength="24" pattern="(?:\+?7|8)(?:[\s\(\)\-]*[0-9]){10}[\s\)]*" title="{{ t('Введите номер Казахстана, начиная с +7 или 8.') }}"></label>
+      </div>
+      <label class="checkout-comment" for="checkout-comment"><span>{{ t('Комментарий к заказу') }} <small>{{ t('необязательно') }}</small></span><textarea id="checkout-comment" rows="2" maxlength="300"></textarea></label>
+    </section>
+    <fieldset class="checkout-payment">
+      <legend>{{ t('Оплата при получении') }}</legend>
+      <div class="checkout-pay-options">
+        <label><input type="radio" id="checkout-card" form="pickup-payment-options" name="pickup_payment" value="card" checked>{{ t('Картой') }}</label>
+        <label><input type="radio" id="checkout-cash" form="pickup-payment-options" name="pickup_payment" value="cash">{{ t('Наличными') }}</label>
+      </div>
+    </fieldset>
+  </div>
+  <aside class="checkout-summary study-panel" aria-labelledby="summary-title">
+    <div class="checkout-summary-heading"><h2 id="summary-title">{{ t('Ваш заказ') }}</h2><a href="/cart">{{ t('Изменить') }}</a></div>
+    <ul class="checkout-lines">{% for line in cart['items'] %}
+      {% set picture = image_url(line.product.snapshot.get('imageUrl')) %}
+      <li><span class="checkout-item-mark">{% if picture %}<img src="{{ picture }}" loading="lazy" alt="">{% else %}{{ icon('Cross', 16) }}{% endif %}</span><div><span class="checkout-item-name">{{ line.product.name }}</span><small>{{ line.quantity }} × {{ money(line.product.price_tiyn) }}</small></div><strong>{{ money(line.subtotal_tiyn) }}</strong></li>
+    {% endfor %}</ul>
+    <div class="checkout-total"><span>{{ t('Итого') }}</span><strong>{{ money(cart.total_tiyn) }}</strong></div>
+    <button class="study-button checkout-submit" type="submit" {% if not pickup %}disabled{% endif %}>{{ t('Оформить заказ') }}{{ icon('ArrowRight', 17) }}</button>
+  </aside>
+</form>
+{% endblock %}

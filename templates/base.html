@@ -43,7 +43,7 @@
     </div>
     <nav class="header-account-nav" aria-label="{{ t('Учётная запись') }}">
       {% if user %}
-      <a class="header-account-link" href="/account" aria-label="{{ t('Личный кабинет') }}: {{ user.username }}" title="{{ user.username }}">{{ icon('UserRound', 17) }}<span class="header-account-name">{{ user.username }}</span></a>
+      <a class="header-account-link" href="/account" aria-label="{{ t('Личный кабинет') }}: {{ user.display_name }}" title="{{ user.display_name }}">{{ icon('UserRound', 17) }}<span class="header-account-name" dir="auto">{{ user.display_name }}</span></a>
       <a class="header-account-primary" href="/cart">{{ icon('ShoppingCart', 17) }}{{ t('Корзина') }}<span class="commerce-count" data-cart-count {% if not cart_count|default(0) %}hidden{% endif %}>{{ number(cart_count) }}</span></a>
       {% else %}
       <a class="header-account-link" href="/login{% if next_path %}?next={{ next_path|urlencode }}{% endif %}">{{ t('Войти') }}</a>
@@ -54,7 +54,7 @@
     <a href="/" {% if not section and page != 'pharmacies' %}class="active" aria-current="page"{% endif %}>{{ icon('Cross', 16) }}{{ t('Лекарства') }}</a>
     <a href="/catalog" {% if section in ['catalog', 'product'] %}class="active" aria-current="page"{% endif %}>{{ icon('LayoutGrid', 16) }}{{ t('Каталог товаров') }}</a>
     <a href="/pharmacies" {% if page == 'pharmacies' %}class="active" aria-current="page"{% endif %}>{{ icon('MapPin', 16) }}{{ t('Аптеки') }}</a>
-    <a href="/cart" {% if section == 'cart' %}class="active" aria-current="page"{% endif %}>{{ icon('ShoppingCart', 16) }}{{ t('Корзина') }}<span class="commerce-nav-count" data-cart-count {% if not cart_count|default(0) %}hidden{% endif %}>{{ number(cart_count) }}</span></a>
+    <a href="/cart" {% if section in ['cart', 'checkout'] %}class="active" aria-current="page"{% endif %}>{{ icon('ShoppingCart', 16) }}{{ t('Корзина') }}<span class="commerce-nav-count" data-cart-count {% if not cart_count|default(0) %}hidden{% endif %}>{{ number(cart_count) }}</span></a>
     <a href="/account" {% if section in ['account', 'orders', 'login', 'register'] %}class="active" aria-current="page"{% endif %}>{{ icon('UserRound', 16) }}{{ t('Личный кабинет') }}</a>
     {% if user and user.role == 'admin' %}<a href="/admin" {% if section == 'admin' %}class="active" aria-current="page"{% endif %}>{{ icon('ShieldCheck', 16) }}{{ t('Управление каталогом') }}</a>{% endif %}
     <a href="/?favorites=" data-action="favorites">{{ icon('Heart', 16) }}{{ t('Избранное') }}</a>

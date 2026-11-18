@@ -57,12 +57,26 @@ def test_canonical_registration_cart_checkout_and_account(system):
     }).json()['items'][0]['id']
     assert client.post(f'/cart/items/{line_id}', data={'csrf': csrf, 'quantity': '3'},
                        follow_redirects=False).headers['location'] == '/cart'
-    assert client.get('/cart').status_code == 200
+    cart = BeautifulSoup(client.get('/cart').text, 'html.parser')
+    checkout = cart.select_one('[data-cart-checkout]')
+    assert checkout['href'] == '/checkout'
+    form = BeautifulSoup(client.get(checkout['href']).text, 'html.parser').select_one('[data-checkout-form]')
+    assert form.select_one('#checkout-pickup option[data-address]')
+    assert {field['name'] for field in form.select('[name]:not([form])')} == {'csrf', 'cart_revision'}
+    assert form.select_one('#checkout-cash')['form'] == 'pickup-payment-options'
+    revision = form.select_one('[name="cart_revision"]')['value']
     assert client.get('/account').status_code == 200
-    order = client.post('/orders', data={'csrf': csrf, 'confirm_training': 'on'}, follow_redirects=False)
+    client.post(f'/cart/items/{line_id}', data={'csrf': csrf, 'quantity': '4'})
+    changed = client.post('/orders', data={'csrf': csrf, 'cart_revision': revision}, follow_redirects=False)
+    assert changed.headers['location'] == '/checkout?changed=1'
+    form = BeautifulSoup(client.get(changed.headers['location']).text, 'html.parser')
+    assert form.select_one('[role="alert"]')
+    revision = form.select_one('[name="cart_revision"]')['value']
+    order = client.post('/orders', data={'csrf': csrf, 'cart_revision': revision}, follow_redirects=False)
     assert order.status_code == 303
     assert order.headers['location'].startswith('/orders/')
     assert client.get(order.headers['location']).status_code == 200
+    assert client.get('/checkout', follow_redirects=False).headers['location'] == '/cart'
     assert client.get('/orders').status_code == 200
     assert client.get('/study/orders').status_code == 200
     assert client.get('/admin').status_code == 403

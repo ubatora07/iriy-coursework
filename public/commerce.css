@@ -34,7 +34,7 @@
 [data-cart-count][hidden], [data-cart-content][hidden], [data-cart-empty][hidden] { display: none !important; }
 .quantity-control { display: inline-grid; grid-template-columns: 44px 44px 44px; align-items: stretch; border: 1px solid #dce5f4; border-radius: 9px; overflow: clip; background: #fff; }
 .quantity-control > button { min-height: 44px; padding: 0; color: #315cb9; background: linear-gradient(135deg, #f6f9ff, #edf4ff); font-size: 20px; }
-.quantity-control > button:disabled { color: #aab7ca; cursor: default; }
+.quantity-control > button:is(:disabled, [aria-disabled="true"]) { color: #aab7ca; cursor: default; }
 .quantity-control > button:focus-visible { outline-offset: -3px; }
 .study .quantity-control > input[type=number] { width: 44px; min-width: 0; min-height: 44px; border: 0; border-radius: 0; padding: 4px; text-align: center; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
 .quantity-control input::-webkit-inner-spin-button, .quantity-control input::-webkit-outer-spin-button { appearance: none; margin: 0; }
@@ -43,7 +43,7 @@
 .cart-action-feedback a { display: inline-flex; align-items: center; min-height: 32px; margin-inline-start: 7px; color: #254ebd; text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
 .cart-action-feedback--error { color: #a13740; }
 [data-cart-update] { width: 168px; max-width: 100%; flex: 0 1 168px; }
-[data-cart-update] > [data-cart-feedback] { min-height: 20px; margin-top: -6px; }
+[data-cart-fallback][hidden] { display: none; }
 .commerce-cart-layout [data-cart-subtotal] { min-width: 96px; text-align: end; }
 [data-cart-add] { flex-wrap: wrap; }
 [data-cart-add] button:disabled, [data-cart-remove] button:disabled { cursor: wait; opacity: .72; }
@@ -54,10 +54,6 @@
 .study .password-control input { width: 100%; padding-inline-end: 124px; }
 .password-control button { position: absolute; inset-block: 3px; inset-inline-end: 4px; padding: 6px 8px; border-radius: 6px; color: #254ebd; font-size: 11px; font-weight: 650; }
 .password-control button:focus-visible { outline-offset: -2px; }
-.confirmation-dialog { max-width: 480px; }
-.confirmation-dialog p { margin-top: 16px; line-height: 1.6; overflow-wrap: anywhere; color: #536b90; }
-.confirmation-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.danger-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 9px; border: 1px solid #e6b7bd; color: #972a37; background: linear-gradient(135deg, #fff8f8, #fde8ec); font-size: 13px; font-weight: 650; }
 [data-submit-once][aria-busy=true] button:disabled { cursor: wait; opacity: .72; }
 
 @media (max-width: 1100px) {

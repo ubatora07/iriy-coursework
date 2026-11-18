@@ -162,8 +162,8 @@
 <div class="callout"><strong>Путь действия</strong><p>ЗАПУСК.cmd → Uvicorn → app.main:app → обработчик страницы → HTML в браузере.</p></div>
 <h2>Где читать код</h2><p><code>app/main.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
 <pre><code>app = FastAPI(
-    title=&#x27;Ирий — справочник и учебный каталог&#x27;,
-    description=&#x27;Настоящие справочные сведения и отдельные учебные заказы с условными ценами.&#x27;,
+    title=&#x27;Ирий — справочник лекарств и аптек&#x27;,
+    description=&#x27;Поиск лекарств и аптек Казахстана, каталог товаров, корзина и история заказов.&#x27;,
     version=&#x27;1.0.0&#x27;,
     docs_url=None,
     redoc_url=None,
@@ -274,6 +274,7 @@ import { createPharmacies } from &#x27;./pharmacies.js&#x27;
 import { createAssistant } from &#x27;./assistant.js&#x27;
 import { createCartActions } from &#x27;./cart-actions.js&#x27;
 import { enhanceForms } from &#x27;./forms.js&#x27;
+import { refreshCheckout, setCheckoutCity } from &#x27;./checkout.js&#x27;
 
 const $ = selector =&gt; document.querySelector(selector)
 const languages = [{ id: &#x27;ru&#x27;, label: &#x27;Русский&#x27;, short: &#x27;RU&#x27; }, { id: &#x27;kk&#x27;, label: &#x27;Қазақша&#x27;, short: &#x27;ҚАЗ&#x27; }, { id: &#x27;en&#x27;, label: &#x27;English&#x27;, short: &#x27;EN&#x27; }]
@@ -282,8 +283,7 @@ function save(key, value) { try { localStorage.setItem(key, value) } catch { /* 
 function readFavorites() { try { const items = JSON.parse(saved(&#x27;iriy.favorites.v1&#x27;, &#x27;[]&#x27;)); return Array.isArray(items) ? [...new Set(items.filter(id =&gt; typeof id === &#x27;string&#x27;))] : [] } catch { return [] } }
 const initial = JSON.parse(document.querySelector(&#x27;#iriy-state&#x27;).textContent)
 const state = {
-  medicines: initial.items || [], catalogState: &#x27;ready&#x27;, query: initial.query || &#x27;&#x27;, category: initial.category || &#x27;all&#x27;, sort: initial.sort || &#x27;source&#x27;, prescription: initial.prescription || &#x27;all&#x27;,
-  photosOnly: initial.photosOnly || false, favoritesOnly: initial.favoritesOnly || false, favorites: readFavorites(), visible: 24, pageNumber: initial.pageNumber || 1,</code></pre>
+  medicines: initial.items || [], catalogState: &#x27;ready&#x27;, query: initial.query || &#x27;&#x27;, category: initial.category || &#x27;all&#x27;, sort: initial.sort || &#x27;source&#x27;, prescription: initial.prescription || &#x27;all&#x27;,</code></pre>
 <h2>Практика</h2><p>Добавьте средство в избранное, обновите страницу и найдите ключ iriy.favorites.v1 в Application → Local Storage. Не удаляйте все данные браузера.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>ID сохраняется после обновления. Если браузер запрещает хранилище, сайт продолжает работать, но сохранение между посещениями недоступно.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
@@ -338,13 +338,13 @@ def logout(db: DB, user: Buyer):
     return Response(status_code=204)
 
 
-@router.get(&quot;/study/categories&quot;, response_model=list[schemas.CategoryRead], tags=[&quot;Учебные категории&quot;])
+@router.get(&quot;/study/categories&quot;, response_model=list[schemas.CategoryRead], tags=[&quot;Категории&quot;])
 def categories(db: DB):
     return shop.categories(db)
 
 
 @router.get(&quot;/study/categories/{identifier}&quot;, response_model=schemas.CategoryRead,
-            tags=[&quot;Учебные категории&quot;], responses=errors(404))
+            tags=[&quot;Категории&quot;], responses=errors(404))
 def category(identifier: str, db: DB):
     return shop.category(db, identifier)
 
@@ -409,13 +409,11 @@ class User(Base):
     __tablename__ = &quot;users&quot;
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(80), unique=True, index=True)
+    display_name: Mapped[str] = mapped_column(String(80))
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20), default=&quot;buyer&quot;)
     token_version: Mapped[int] = mapped_column(Integer, default=0)
-    __table_args__ = (CheckConstraint(&quot;role IN (&#x27;buyer&#x27;, &#x27;admin&#x27;)&quot;),)
-
-
-class CartItem(Base):</code></pre>
+    __table_args__ = (CheckConstraint(&quot;role IN (&#x27;buyer&#x27;, &#x27;admin&#x27;)&quot;),)</code></pre>
 <h2>Практика</h2><p>Найдите price_tiyn и ограничение положительной цены. Затем найдите поле с ценой в Pydantic-схеме и сравните назначения.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>ORM описывает таблицу, Pydantic проверяет вход. Две проверки дополняют друг друга и не являются двумя независимыми базами.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
@@ -488,7 +486,7 @@ class ProductRead(BaseModel):
 <section class="lesson" id="lesson-11" aria-labelledby="lesson-11-title">
 <p class="lesson-number">Урок 11 из 18</p><h1 id="lesson-11-title" tabindex="-1">Учебные копии и условные цены</h1>
 <p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
-<div class="lesson-body"><h2>Что происходит</h2><p>При первом наполнении в каталог товаров /catalog копируются 24 записи: по четыре из шести категорий. У копии собственный ID и снимок исходных полей. Цену назначает учебное наполнение, она не получена от аптеки. source_medicine_id показывает происхождение карточки и позволяет интерфейсу найти существующий товар для корзины. В справочной карточке и описании такого средства видны условная цена и «В корзину» либо «Войти и добавить». Отсутствие связи обозначено в описании сообщением и ссылкой на каталог товаров. Это не подтверждает продажу или наличие в реальной аптеке. Повторная инициализация не восстанавливает удалённые администратором товары.</p>
+<div class="lesson-body"><h2>Что происходит</h2><p>При первом наполнении в каталог товаров /catalog копируются 24 записи: по четыре из шести категорий. У копии собственный ID и снимок исходных полей. Цену назначает учебное наполнение, она не получена от аптеки. source_medicine_id показывает происхождение карточки и позволяет интерфейсу найти существующий товар для корзины. В справочной карточке и описании такого средства показана сумма под подписью «Цена в каталоге». Покупателю доступна кнопка «В корзину», гостю — ссылка «Войти и добавить». Отсутствие связи обозначено в описании сообщением и ссылкой на каталог товаров. Это не подтверждает продажу или наличие в реальной аптеке. Повторная инициализация не восстанавливает удалённые администратором товары.</p>
 <div class="callout"><strong>Путь действия</strong><p>Первое наполнение → копия исходной карточки → самостоятельная TrainingProduct → учебные действия.</p></div>
 <h2>Где читать код</h2><p><code>app/setup.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
 <pre><code>def seed_training(db):
@@ -548,7 +546,7 @@ def user_from_token(db, token):
         user = None
     if not user or data.get(&quot;ver&quot;) != user.token_version:
         raise HTTPException(401, &quot;Войдите в аккаунт заново&quot;, headers={&quot;WWW-Authenticate&quot;: &quot;Bearer&quot;})</code></pre>
-<h2>Практика</h2><p>Зарегистрируйте покупателя. Выполните вход через /docs → Authorize и GET /api/users/me. Затем выйдите.</p>
+<h2>Практика</h2><p>В форме /register введите имя, логин и пароль. Проверьте имя в общей шапке и на /account. Выполните вход по логину через /docs → Authorize, затем вызовите GET /api/users/me и сравните поля username и display_name.</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Публичный ответ содержит сведения пользователя без хеша. После выхода старый токен становится недопустимым. Забытый пароль не восстанавливается чтением БД.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-13" aria-labelledby="lesson-13-title">
@@ -568,7 +566,7 @@ def user_from_token(db, token):
     if not user and required:
         destination = canonical_page_path(request.url.path)
         if request.method not in (&quot;GET&quot;, &quot;HEAD&quot;):
-            destination = &quot;/cart&quot; if &quot;/cart&quot; in destination else &quot;/account&quot;
+            destination = &quot;/checkout&quot; if destination == &quot;/orders&quot; else (&quot;/cart&quot; if &quot;/cart&quot; in destination else &quot;/account&quot;)
         raise HTTPException(303, headers={&quot;Location&quot;: &quot;/login?&quot; + urlencode({&quot;next&quot;: destination})})
     if admin and (not user or user.role != &quot;admin&quot;):
         raise HTTPException(403, &quot;Доступно только администратору&quot;)
@@ -581,7 +579,7 @@ def set_login_cookie(response, user):
 
 
 def logout(db, user):</code></pre>
-<h2>Практика</h2><p>Зарегистрируйтесь через /register и откройте /account: там видна роль «Покупатель», корзина и история. Попробуйте /admin — сервер должен отказать. Затем создайте администратора командой из README, войдите заново и откройте «Управление каталогом».</p>
+<h2>Практика</h2><p>Войдите как покупатель и откройте /account. Там видны ваше имя и ссылки на корзину и историю заказов. Попробуйте /admin — сервер должен отказать. Затем создайте администратора командой из README, войдите заново и откройте «Управление каталогом».</p>
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Покупатель получает отказ, администратор выполняет операцию. Непустая категория не удаляется, пока её товары не перенесены или удалены.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-14" aria-labelledby="lesson-14-title">
@@ -620,10 +618,10 @@ def update_cart_item(db, user, identifier, data):
 <section class="lesson" id="lesson-15" aria-labelledby="lesson-15-title">
 <p class="lesson-number">Урок 15 из 18</p><h1 id="lesson-15-title" tabindex="-1">Заказ транзакция и история</h1>
 <p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
-<div class="lesson-body"><h2>Что происходит</h2><p>Оформление состоит из нескольких связанных изменений: создать заказ, сохранить позиции и очистить корзину. Транзакция объединяет их: либо сохраняются все шаги, либо ни один. Сервер сам рассчитывает сумму. В OrderItem остаются название и цена на момент оформления, чтобы последующая правка каталога не переписала историю.</p>
-<div class="callout"><strong>Путь действия</strong><p>Подтверждение → чтение своей корзины → Order и OrderItem → commit → история пользователя.</p></div>
+<div class="lesson-body"><h2>Что происходит</h2><p>Оформление состоит из нескольких связанных изменений: создать заказ, сохранить позиции и очистить корзину. Транзакция объединяет их: либо сохраняются все шаги, либо ни один. На /checkout браузер собирает контактные данные для квитанции. Форма отправляет на сервер защитный токен и отпечаток корзины. Сервер проверяет, совпадают ли её состав и цены с показанными покупателю, и рассчитывает сумму. В OrderItem остаются название и цена на момент оформления, чтобы последующая правка каталога не переписала историю.</p>
+<div class="callout"><strong>Путь действия</strong><p>Корзина → выбор аптеки и ввод контактов на /checkout → Order и OrderItem → квитанция → история пользователя.</p></div>
 <h2>Где читать код</h2><p><code>app/shop.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
-<pre><code>def checkout(db, user):
+<pre><code>def checkout(db, user, *, expected_revision=None):
     # SQLite сериализует оформление: повторный запрос после первого увидит пустую корзину.
     # Чтение пользователя могло открыть транзакцию, поэтому начинаем write-транзакцию явно.
     user_id = user.id
@@ -634,6 +632,8 @@ def update_cart_item(db, user, identifier, data):
         current = cart(db, user)
         if not current[&quot;items&quot;]:
             raise HTTPException(409, &quot;Корзина пуста&quot;)
+        if expected_revision is not None and cart_revision(current) != expected_revision:
+            raise HTTPException(409, &quot;Состав или цена заказа изменились. Проверьте итог перед оформлением.&quot;)
         order = Order(user_id=user_id, total_tiyn=current[&quot;total_tiyn&quot;])
         db.add(order)
         db.flush()
@@ -644,11 +644,9 @@ def update_cart_item(db, user, identifier, data):
         db.execute(delete(CartItem).where(CartItem.user_id == user_id))
         db.commit()
         db.refresh(order)
-        return order
-    except Exception:
-        db.rollback()</code></pre>
-<h2>Практика</h2><p>На /cart подтвердите учебный характер заказа и оформите его. В /account откройте «Мои заказы», затем детали /orders/{id}. После изменения цены товара администратором снова откройте прежний заказ.</p>
-<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Историческая цена не меняется. Заказ не отправляется реальной аптеке, деньги не списываются. Пустую корзину оформить нельзя.</p>
+        return order</code></pre>
+<h2>Практика</h2><p>Добавьте товар в корзину и перейдите с /cart на /checkout. Выберите город, аптеку и способ оплаты при получении. Проверьте имя и заполните телефон. Оформите заказ и сравните сумму в квитанции с итогом корзины. Откройте тот же заказ через /account → «Мои заказы». После изменения цены товара администратором снова проверьте сохранённую цену.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>В истории сохраняются состав и цена на момент оформления. Аптека, контакты и комментарий отображаются в квитанции текущей вкладки. Деньги не списываются, заявка в аптеку не отправляется. Пустую корзину оформить нельзя.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-16" aria-labelledby="lesson-16-title">
 <p class="lesson-number">Урок 16 из 18</p><h1 id="lesson-16-title" tabindex="-1">Аптеки карта и происхождение данных</h1>

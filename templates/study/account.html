@@ -3,7 +3,7 @@
 <div class="commerce-account">
   <section class="study-panel commerce-account-profile">
     <div class="commerce-profile-icon">{{ icon('UserRound', 27) }}</div>
-    <div><p class="study-tag">{{ t('Вы вошли как') }}</p><h2>{{ user.username }}</h2><span class="commerce-role">{{ t('Администратор') if user.role == 'admin' else t('Покупатель') }}</span></div>
+    <div><h2 dir="auto">{{ user.display_name }}</h2></div>
     <form action="/logout" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="study-secondary">{{ t('Выйти') }}</button></form>
   </section>
   <div class="commerce-account-actions">

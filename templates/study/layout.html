@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
-{% block head %}<link rel="stylesheet" href="{{ static_url('/study.css') }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static_url('/study.css') }}">{% if commerce_section in ['checkout','orders'] %}<link rel="stylesheet" href="{{ static_url('/static/checkout.css') }}">{% endif %}{% endblock %}
 {% block content %}
 {% set section = commerce_section|default('catalog') %}
-{% set titles = {'catalog': 'Каталог товаров', 'product': 'Карточка товара', 'cart': 'Корзина', 'orders': 'Мои заказы', 'account': 'Личный кабинет', 'login': 'Вход', 'register': 'Регистрация', 'admin': 'Управление каталогом'} %}
+{% set titles = {'catalog': 'Каталог товаров', 'product': 'Карточка товара', 'cart': 'Корзина', 'checkout': 'Оформление заказа', 'orders': 'Мои заказы', 'account': 'Личный кабинет', 'login': 'Вход', 'register': 'Регистрация', 'admin': 'Управление каталогом'} %}
 <section class="study commerce-content">
-  <div class="study-heading"><div><a class="commerce-breadcrumb" href="/">{{ t('Главная') }}</a><h1>{{ t(titles.get(section, 'Каталог товаров')) }}</h1></div>{% if section in ['catalog', 'product'] %}<a class="study-secondary commerce-cart-shortcut" href="/cart">{{ icon('ShoppingCart', 18) }}{{ t('Корзина') }}<span data-cart-count {% if not cart_count|default(0) %}hidden{% endif %}>{{ number(cart_count) }}</span></a>{% endif %}</div>
-  {% if section in ['catalog', 'product', 'cart', 'orders'] %}<p class="study-notice">{{ icon('Info', 18) }}<span>{{ t('Цены условные. Заказ учебный: оплаты и передачи в аптеку нет. Цену и наличие в реальной аптеке уточняйте отдельно.') }}</span></p>{% endif %}
-  {% if section in ['catalog', 'product', 'cart', 'orders'] %}<nav class="study-nav commerce-steps" aria-label="{{ t('Оформление заказа') }}"><a href="/catalog" {% if section in ['catalog', 'product'] %}aria-current="step"{% endif %}><span>1</span>{{ t('Выбор товара') }}</a><a href="/cart" {% if section == 'cart' %}aria-current="step"{% endif %}><span>2</span>{{ t('Корзина') }}</a><a href="/orders" {% if section == 'orders' %}aria-current="step"{% endif %}><span>3</span>{{ t('Мои заказы') }}</a></nav>{% endif %}
+  {% if not order is defined %}
+  <div class="study-heading"><div>{% if section == 'checkout' %}<a class="commerce-breadcrumb" href="/cart">← {{ t('Корзина') }}</a>{% else %}<a class="commerce-breadcrumb" href="/">{{ t('Главная') }}</a>{% endif %}<h1>{{ t(titles.get(section, 'Каталог товаров')) }}</h1></div>{% if section in ['catalog', 'product'] %}<a class="study-secondary commerce-cart-shortcut" href="/cart">{{ icon('ShoppingCart', 18) }}{{ t('Корзина') }}<span data-cart-count {% if not cart_count|default(0) %}hidden{% endif %}>{{ number(cart_count) }}</span></a>{% endif %}</div>
+  {% endif %}
   {% block study_content %}{% endblock %}
 </section>
 {% endblock %}

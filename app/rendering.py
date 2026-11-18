@@ -118,7 +118,7 @@ def preferences(request):
 def context(request):
     locale, city = preferences(request)
     commerce_page = request.url.path.split('/')[1] in {
-        'study', 'catalog', 'products', 'login', 'register', 'account', 'cart', 'orders', 'admin',
+        'study', 'catalog', 'products', 'login', 'register', 'account', 'cart', 'checkout', 'orders', 'admin',
     }
 
     def translate(key, *values):
