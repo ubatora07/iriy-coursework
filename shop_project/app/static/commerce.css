@@ -1,0 +1,86 @@
+/* Единая навигация по справочнику, каталогу и личным заказам. */
+.desktop-nav.primary-site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 44px;
+  gap: 0 25px;
+  padding-block: 3px;
+}
+.desktop-nav.primary-site-nav > a,
+.desktop-nav.primary-site-nav > a:nth-child(4) {
+  display: inline-flex;
+  min-height: 40px;
+  flex-shrink: 0;
+}
+.primary-site-nav a:focus-visible { outline-offset: -3px; border-radius: 8px; }
+.header-account-nav > a { gap: 7px; }
+.header-account-nav svg { flex-shrink: 0; }
+.commerce-count, .commerce-nav-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding-inline: 5px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1;
+}
+.commerce-count { color: #254ebd; background: #fff; }
+.commerce-nav-count { color: #254ebd; background: #e9f0ff; }
+.mobile-nav.commerce-mobile-nav > :is(a, button) { width: 20%; min-width: 0; }
+
+[data-cart-count][hidden], [data-cart-content][hidden], [data-cart-empty][hidden] { display: none !important; }
+.quantity-control { display: inline-grid; grid-template-columns: 44px 44px 44px; align-items: stretch; border: 1px solid #dce5f4; border-radius: 9px; overflow: clip; background: #fff; }
+.quantity-control > button { min-height: 44px; padding: 0; color: #315cb9; background: linear-gradient(135deg, #f6f9ff, #edf4ff); font-size: 20px; }
+.quantity-control > button:is(:disabled, [aria-disabled="true"]) { color: #aab7ca; cursor: default; }
+.quantity-control > button:focus-visible { outline-offset: -3px; }
+.study .quantity-control > input[type=number] { width: 44px; min-width: 0; min-height: 44px; border: 0; border-radius: 0; padding: 4px; text-align: center; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
+.quantity-control input::-webkit-inner-spin-button, .quantity-control input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.commerce-cart-back { margin-top: 22px; }
+.cart-action-feedback { flex-basis: 100%; margin: 8px 0 0; color: #315f57; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.cart-action-feedback a { display: inline-flex; align-items: center; min-height: 32px; margin-inline-start: 7px; color: #254ebd; text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
+.cart-action-feedback--error { color: #a13740; }
+[data-cart-update] { width: 168px; max-width: 100%; flex: 0 1 168px; }
+[data-cart-fallback][hidden] { display: none; }
+.commerce-cart-layout [data-cart-subtotal] { min-width: 96px; text-align: end; }
+[data-cart-add] { flex-wrap: wrap; }
+[data-cart-add] button:disabled, [data-cart-remove] button:disabled { cursor: wait; opacity: .72; }
+[data-cart-subtotal] { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.study-product > div { min-width: 0; }
+.study-product :is(h2, p) { overflow-wrap: anywhere; }
+.password-control { position: relative; }
+.study .password-control input { width: 100%; padding-inline-end: 124px; }
+.password-control button { position: absolute; inset-block: 3px; inset-inline-end: 4px; padding: 6px 8px; border-radius: 6px; color: #254ebd; font-size: 11px; font-weight: 650; }
+.password-control button:focus-visible { outline-offset: -2px; }
+[data-submit-once][aria-busy=true] button:disabled { cursor: wait; opacity: .72; }
+
+@media (max-width: 1100px) {
+  .desktop-nav.primary-site-nav { gap: 0 20px; font-size: 11px; }
+}
+@media (max-width: 700px) {
+  .desktop-nav.primary-site-nav { gap: 0 18px; }
+}
+@media (max-width: 560px) {
+  .desktop-nav.primary-site-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #d2def4 transparent;
+    min-height: 44px;
+    padding-block: 1px 4px;
+  }
+  .desktop-nav.primary-site-nav > a { font-size: 11px; }
+  .desktop-nav.primary-site-nav > a.active:after { bottom: 0; }
+  .mobile-nav.commerce-mobile-nav { padding-inline: 4px; }
+  .mobile-nav.commerce-mobile-nav > :is(a, button) { font-size: 9px; gap: 4px; }
+  .mobile-nav.commerce-mobile-nav > :is(a, button) > svg { width: 20px; height: 20px; }
+}
+
+#main-content:not(.assistant-main) { padding-bottom: 30px; }
+@media (max-width: 560px) {
+  #main-content:not(.assistant-main) { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+}

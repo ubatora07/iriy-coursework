@@ -1,0 +1,23 @@
+{% extends 'study/layout.html' %}
+{% block study_content %}
+<form class="study-filters" action="/catalog" method="get" role="search">
+  <label class="study-search">{{ t('Название') }}<input name="q" type="search" maxlength="200" value="{{ filters.get('q', '') }}" placeholder="{{ t('Поиск товара') }}"></label>
+  <label>{{ t('Категория') }}<select name="category"><option value="all">{{ t('Все категории') }}</option>{% for category in study_categories %}<option value="{{ category.id }}" {% if filters.get('category') == category.id %}selected{% endif %}>{{ t(category.name) }}</option>{% endfor %}</select></label>
+  <label>{{ t('Цена от, ₸') }}<input name="min_price" type="number" min="0" max="1000000" step="0.01" value="{{ filters.get('min_price', '') }}"></label>
+  <label>{{ t('Цена до, ₸') }}<input name="max_price" type="number" min="0" max="1000000" step="0.01" value="{{ filters.get('max_price', '') }}"></label>
+  <button class="study-button">{{ t('Найти') }}</button><a href="/catalog">{{ t('Сбросить') }}</a>
+</form>
+<div class="study-section-title"><h2>{{ t('Товары') }}</h2><span>{{ t('Найдено: {0}', number(result.total)) }} · {{ t('Учебные цены') }}</span></div>
+<div class="study-grid">
+{% for product in result['items'] %}
+  <article class="study-card" id="product-{{ product.id }}">
+    <a href="/products/{{ product.id }}" class="study-image" aria-label="{{ product.name }}">{% if image_url(product.snapshot.get('imageUrl')) %}<img src="{{ image_url(product.snapshot.get('imageUrl')) }}" alt="{{ product.name }}" loading="lazy">{% else %}{{ icon('Cross', 50) }}{% endif %}</a>
+    <h3><a href="/products/{{ product.id }}">{{ product.name }}</a></h3>
+    <p class="study-description">{{ product.description }}</p><strong class="study-price">{{ money(product.price_tiyn) }}</strong>
+    <div class="study-card-actions"><a class="study-secondary" href="/products/{{ product.id }}">{{ t('Подробнее') }}</a>
+    {% if user %}<form action="/cart/items" method="post" data-cart-add><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="product_id" value="{{ product.id }}"><input type="hidden" name="quantity" value="1"><button class="study-button">{{ t('В корзину') }}</button></form>{% else %}<a class="study-button" href="/login?next={{ ('/products/' + product.id)|urlencode }}">{{ t('В корзину') }}</a>{% endif %}</div>
+  </article>
+{% else %}<p class="study-empty">{{ t('Ничего не найдено. Попробуйте изменить фильтры.') }}</p>{% endfor %}
+</div>
+{% if result.pages > 1 %}<nav class="study-pagination" aria-label="{{ t('Страницы каталога') }}">{% if result.page > 1 %}<a href="{{ page_url(result.page - 1) }}">← {{ t('Назад') }}</a>{% endif %}<span>{{ t('Страница {0} из {1}', result.page, result.pages) }}</span>{% if result.page < result.pages %}<a href="{{ page_url(result.page + 1) }}">{{ t('Далее') }} →</a>{% endif %}</nav>{% endif %}
+{% endblock %}

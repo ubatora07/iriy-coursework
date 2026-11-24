@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block head %}<link rel="stylesheet" href="{{ static_url('/study.css') }}">{% endblock %}
+{% block content %}
+<section class="study commerce-content">
+  <div class="study-panel study-auth">
+    <h1>{{ t('Действие не выполнено') }}</h1>
+    <p class="study-error" role="alert">{{ error }}</p>
+    <div class="study-inline">
+      {% if reference_error %}<a class="study-button" href="/">{{ t('Главная') }}</a>
+      {% else %}<a class="study-button" href="/catalog">{{ t('Каталог товаров') }}</a>
+        {% if user %}<a class="study-secondary" href="/cart">{{ t('Корзина') }}</a>{% else %}<a class="study-secondary" href="/login">{{ t('Войти') }}</a>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<div id="home-page" {% if page != 'home' %}hidden{% endif %}>
+  <section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><span class="hero-eyebrow"><span></span>{{ t('С заботой, рядом с вами') }}</span><h1 id="hero-title">{{ t('Нужное лекарство.') }}<br>{{ t('В вашей аптеке.') }}</h1><p>{{ t('Изучите средство и найдите аптеку рядом.') }}<br class="desktop-break">{{ t(' Цену и наличие уточните перед визитом.') }}</p><a class="hero-cta" href="#results" data-action="all">{{ t('Найти лекарство') }}{{ icon('ArrowRight', 17) }}</a><div class="hero-proof"><span>{{ icon('ShieldCheck', 14) }}{{ t('Сведения из источников') }}</span><span>{{ icon('MapPin', 14) }}{{ t('Реальные адреса аптек') }}</span></div></div><div class="hero-art"><img class="hero-still-life" src="/images/hero-medicines-dynamic.png" width="1376" height="1152" alt="" aria-hidden="true" fetchpriority="high"><div class="hero-glass"><span class="glass-pharmacy-icon">{{ icon('Cross', 21) }}</span><div><strong>{{ t('Всё нужное — рядом') }}</strong><span><i></i>{{ t('Найдите аптеку по пути') }}</span></div>{{ icon('ArrowUpRight', 19) }}</div></div></section>
+  <div class="popular-searches"><span>{{ t('Быстрый поиск') }}</span>{% for word in ['Парацетамол','Нурофен','Магний','Витамин D3'] %}<a href="/?q={{ word|urlencode }}#results" data-query="{{ word }}">{{ t(word) }}{{ icon('ArrowUpRight', 11) }}</a>{% endfor %}</div>
+  <a class="catalog-order-link" href="/catalog">{{ icon('ShoppingCart', 19) }}<span>{{ t('Каталог товаров') }}</span>{{ icon('ArrowRight', 17) }}</a>
+  {% include 'catalog.html' %}
+</div>
+<div id="pharmacies-page" {% if page != 'pharmacies' %}hidden{% endif %}>{% if page == 'pharmacies' %}{% include 'pharmacies.html' %}{% endif %}</div>
+{% endblock %}

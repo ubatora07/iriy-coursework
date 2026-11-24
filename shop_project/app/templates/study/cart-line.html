@@ -1,0 +1,6 @@
+{% from 'macros.html' import quantity with context %}
+<article class="study-line study-panel" data-cart-line="{{ line.id }}" data-product-id="{{ line.product.id }}">
+  <div class="study-line-name"><a href="/products/{{ line.product.id }}" data-cart-product-link>{{ line.product.name }}</a><small data-cart-unit-price>{{ money(line.product.price_tiyn) }}</small></div>
+  <form class="study-inline" action="/cart/items/{{ line.id }}" method="post" data-cart-update><input type="hidden" name="csrf" value="{{ csrf }}"><div class="commerce-field"><label for="cart-quantity-{{ line.id }}">{{ t('Количество') }}</label>{{ quantity(line.quantity, 'cart-quantity-' ~ line.id) }}</div><button class="study-secondary" data-cart-fallback>{{ t('Обновить') }}</button></form>
+  <strong data-cart-subtotal>{{ money(line.subtotal_tiyn) }}</strong><form action="/cart/items/{{ line.id }}/delete" method="post" data-cart-remove><input type="hidden" name="csrf" value="{{ csrf }}"><button class="study-text-button" data-cart-delete-label aria-label="{{ t('Удалить {0} из корзины', line.product.name) }}">{{ t('Удалить') }}</button></form>
+</article>
