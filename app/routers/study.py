@@ -10,10 +10,11 @@ from fastapi.routing import APIRoute
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .. import auth, schemas, shop
-from ..config import ACCESS_COOKIE
+from .. import auth, registration, schemas, shop
+from ..config import ACCESS_COOKIE, COOKIE_SECURE
 from ..database import get_db
 from ..models import Pharmacy
 from ..rendering import CITIES, preferences, render
@@ -199,19 +200,85 @@ async def register(request: Request, db: Session = Depends(get_db)):
     destination = "/account"
     username = ""
     display_name = ""
+    email = ""
     try:
         form = await form_data(request)
         username = str(form.get("username", ""))[:80]
         display_name = str(form.get("display_name", ""))[:80]
+        email = str(form.get("email", ""))[:254]
         destination = return_path(form.pop("next", None))
-        data = validate(schemas.UserCreate, form)
+        data = validate(schemas.RegistrationInput, form)
         auth.limit_login(request)
-        user = shop.register(db, data)
+        pending = await run_in_threadpool(registration.start, db, data)
     except HTTPException as error:
         return page(request, db, "auth.html", {"register": True, "next_path": destination,
-                    "username_value": username, "display_name_value": display_name, "error": error.detail}, error.status_code)
+                    "username_value": username, "display_name_value": display_name, "email_value": email,
+                    "error": error.detail}, error.status_code)
+    response = redirect("/register/verify?" + urlencode({"next": destination}))
+    set_registration_cookie(response, pending["registration_id"])
+    return response
+
+
+def set_registration_cookie(response, identifier):
+    response.set_cookie(registration.REGISTRATION_COOKIE, identifier, max_age=registration.CODE_LIFETIME,
+                        httponly=True, samesite="lax", secure=COOKIE_SECURE, path="/")
+
+
+def verification_page(request, db, destination, error=None, notice=None):
+    identifier = request.cookies.get(registration.REGISTRATION_COOKIE)
+    try:
+        pending = registration.current(db, identifier)
+    except HTTPException as expired:
+        problem = error or expired
+        response = page(request, db, "auth.html", {"register": True, "next_path": destination, "error": problem.detail},
+                        problem.status_code)
+        response.delete_cookie(registration.REGISTRATION_COOKIE, path="/")
+        return response
+    return page(request, db, "verify_email.html", {"email": pending.email, "next_path": destination,
+                "error": error.detail if error else None, "notice": notice}, error.status_code if error else 200)
+
+
+@router.get("/register/verify")
+def verify_page(request: Request, db: Session = Depends(get_db)):
+    destination = return_path(request.query_params.get("next"))
+    if not request.cookies.get(registration.REGISTRATION_COOKIE):
+        return redirect("/register?" + urlencode({"next": destination}))
+    return verification_page(request, db, destination)
+
+
+@router.post("/register/verify")
+async def verify_registration(request: Request, db: Session = Depends(get_db)):
+    destination = "/account"
+    try:
+        form = await form_data(request)
+        destination = return_path(form.pop("next", None))
+        identifier = request.cookies.get(registration.REGISTRATION_COOKIE)
+        if not identifier:
+            raise HTTPException(410, registration.EXPIRED)
+        data = validate(schemas.RegistrationCode, {**form, "registration_id": identifier})
+        auth.limit_login(request)
+        user = await run_in_threadpool(registration.verify, db, identifier, data.code)
+    except HTTPException as error:
+        return verification_page(request, db, destination, error=error)
     response = redirect(destination)
+    response.delete_cookie(registration.REGISTRATION_COOKIE, path="/")
     auth.set_login_cookie(response, user)
+    return response
+
+
+@router.post("/register/resend")
+async def resend_registration(request: Request, db: Session = Depends(get_db)):
+    destination = "/account"
+    identifier = request.cookies.get(registration.REGISTRATION_COOKIE)
+    try:
+        form = await form_data(request)
+        destination = return_path(form.get("next"))
+        auth.limit_login(request)
+        await run_in_threadpool(registration.resend, db, identifier)
+    except HTTPException as error:
+        return verification_page(request, db, destination, error=error)
+    response = verification_page(request, db, destination, notice="Новый код отправлен.")
+    set_registration_cookie(response, identifier)
     return response
 
 

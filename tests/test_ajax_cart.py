@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from app.config import ACCESS_COOKIE, CSRF_COOKIE, JWT_SECRET
 from app.models import CartItem, User
+from registration_helpers import register_form
 from test_core import system
 
 AJAX = {'Accept': 'application/json'}
@@ -17,9 +18,9 @@ AJAX = {'Accept': 'application/json'}
 def sign_in(client, name='ajax_buyer'):
     form = BeautifulSoup(client.get('/register').text, 'html.parser')
     csrf = form.select_one('input[name="csrf"]')['value']
-    response = client.post('/register', data={
+    response = register_form(client, {
         'csrf': csrf, 'username': name, 'password': 'local-ajax-password',
-    }, follow_redirects=False)
+    })
     assert response.status_code == 303
     return csrf
 

@@ -1,0 +1,25 @@
+{% extends 'study/layout.html' %}
+{% block study_content %}
+<div class="study-auth study-panel">
+  <h2>{{ t('Подтвердите почту') }}</h2>
+  <p class="verify-recipient">{{ t('Мы отправили код на {0}.', email) }}</p>
+  {% if error %}<p role="alert" class="study-error">{{ error }}</p>{% endif %}
+  {% if notice %}<p role="status" class="commerce-auth-return">{{ t(notice) }}</p>{% endif %}
+  <form action="/register/verify" method="post" class="study-form" data-submit-once data-submitting-label="{{ t('Проверяем код…') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ next_path }}">
+    <div class="commerce-field">
+      <label for="registration-code">{{ t('Код из письма') }}</label>
+      <input id="registration-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="code-hint" required>
+      <small id="code-hint">{{ t('Введите 6 цифр. Код действует 10 минут.') }}</small>
+    </div>
+    <button class="study-button">{{ t('Подтвердить и войти') }}</button>
+  </form>
+  <form action="/register/resend" method="post" class="verify-resend" data-submit-once data-submitting-label="{{ t('Отправляем код…') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ next_path }}">
+    <button class="study-secondary">{{ t('Отправить код ещё раз') }}</button>
+  </form>
+  <p class="commerce-auth-switch"><a href="/register?next={{ next_path|urlencode }}">{{ t('Указать другую почту') }}</a></p>
+</div>
+{% endblock %}

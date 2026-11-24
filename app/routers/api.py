@@ -7,7 +7,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
-from .. import auth, schemas, shop
+from .. import auth, registration, schemas, shop
 from ..database import get_db
 from ..models import User
 
@@ -24,7 +24,9 @@ def errors(*statuses):
                     403: "Действие доступно только администратору",
                     404: "Запись не найдена или недоступна этому пользователю",
                     409: "Конфликт с текущим состоянием данных",
-                    429: "Слишком много попыток входа или регистрации"}
+                    410: "Срок регистрации истёк",
+                    429: "Слишком много попыток входа или регистрации",
+                    503: "Не удалось отправить письмо"}
     return {status: {"model": schemas.ShopError, "description": descriptions[status]} for status in statuses}
 
 
@@ -40,11 +42,25 @@ cart_add_errors = {
 }
 
 
-@router.post("/auth/register", response_model=schemas.UserRead, status_code=201,
-             tags=["Авторизация"], responses=errors(409, 429))
-def register(data: schemas.UserCreate, request: Request, db: DB):
+@router.post("/auth/register", response_model=schemas.RegistrationPending, status_code=202,
+             tags=["Авторизация"], responses=errors(409, 429, 503))
+def register(data: schemas.RegistrationInput, request: Request, db: DB):
     auth.limit_login(request)
-    return shop.register(db, data)
+    return registration.start(db, data)
+
+
+@router.post("/auth/register/verify", response_model=schemas.UserRead, status_code=201,
+             tags=["Авторизация"], responses=errors(409, 410, 429))
+def verify_registration(data: schemas.RegistrationCode, request: Request, db: DB):
+    auth.limit_login(request)
+    return registration.verify(db, data.registration_id, data.code)
+
+
+@router.post("/auth/register/resend", response_model=schemas.RegistrationPending, status_code=202,
+             tags=["Авторизация"], responses=errors(410, 429, 503))
+def resend_registration(data: schemas.RegistrationId, request: Request, db: DB):
+    auth.limit_login(request)
+    return registration.resend(db, data.registration_id)
 
 
 @router.post("/auth/token", response_model=schemas.TokenRead, tags=["Авторизация"], responses=errors(401, 429))

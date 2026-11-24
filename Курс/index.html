@@ -141,7 +141,7 @@
 <a href="#lesson-14"><span class="toc-number">14</span><span class="toc-title">Корзина и количество</span><span class="done" aria-hidden="true"></span></a>
 <a href="#lesson-15"><span class="toc-number">15</span><span class="toc-title">Заказ транзакция и история</span><span class="done" aria-hidden="true"></span></a>
 <a href="#lesson-16"><span class="toc-number">16</span><span class="toc-title">Аптеки карта и происхождение данных</span><span class="done" aria-hidden="true"></span></a>
-<a href="#lesson-17"><span class="toc-number">17</span><span class="toc-title">Помощник внешние источники и секреты</span><span class="done" aria-hidden="true"></span></a>
+<a href="#lesson-17"><span class="toc-number">17</span><span class="toc-title">Ассистент, внешние источники и секреты</span><span class="done" aria-hidden="true"></span></a>
 <a href="#lesson-18"><span class="toc-number">18</span><span class="toc-title">Тестирование Swagger и защита</span><span class="done" aria-hidden="true"></span></a></nav>
       <p class="sidebar-note">Читайте код рядом с уроком.<br>Один небольшой эксперимент полезнее десяти выученных определений.</p>
     </aside>
@@ -682,10 +682,10 @@ async def details(request: Request, db=Depends(get_db)):
 <details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Нет случайной точки для неизвестного адреса. Подписи читаемы, логотип вписан в рамку, ссылка маршрута открывает реальный поиск или объект.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-17" aria-labelledby="lesson-17-title">
-<p class="lesson-number">Урок 17 из 18</p><h1 id="lesson-17-title" tabindex="-1">Помощник внешние источники и секреты</h1>
+<p class="lesson-number">Урок 17 из 18</p><h1 id="lesson-17-title" tabindex="-1">Ассистент, внешние источники и секреты</h1>
 <p class="summary">Разбираем действующий код и проверяем поведение своими руками.</p>
-<div class="lesson-body"><h2>Что происходит</h2><p>Ключ OpenAI нужен только серверу. Браузер передаёт текст в собственный API, сервер проверяет размер и частоту, обращается к провайдеру и сверяет ID с настоящим каталогом. Ответ не является диагнозом или рецептом. Если ключ не настроен либо источник недоступен, интерфейс показывает честное состояние. Фиктивный ответ не подставляется.</p>
-<div class="callout"><strong>Путь действия</strong><p>Сообщение → локальный API → проверка → OpenAI и разрешённые источники → проверенные карточки → чат.</p></div>
+<div class="lesson-body"><h2>Что происходит</h2><p>Ключ внешнего сервиса нужен только серверу. Браузер передаёт текст в собственный API, сервер проверяет размер и частоту, обращается к провайдеру и сверяет ID с настоящим каталогом. Ответ не является диагнозом или рецептом. Если ключ не настроен либо источник недоступен, интерфейс показывает честное состояние. Фиктивный ответ не подставляется.</p>
+<div class="callout"><strong>Путь действия</strong><p>Сообщение → локальный API → проверка → ассистент и разрешённые источники → проверенные карточки → чат.</p></div>
 <h2>Где читать код</h2><p><code>app/routers/reference.py</code>. Ниже первые 24 строки выбранного участка. Откройте файл в редакторе, чтобы прочитать функцию целиком.</p>
 <pre><code>async def assistant(request: Request, db=Depends(get_db)):
     try:
@@ -701,13 +701,11 @@ async def details(request: Request, db=Depends(get_db)):
         async def read_details(item):
             return await medicine_details(item.get(&quot;sourceUrl&quot;), items)
 
-        reply = create_assistant_reply(body, items, os.getenv(&quot;OPENAI_API_KEY&quot;), read_details,
-                                       model=os.getenv(&quot;OPENAI_MODEL&quot;) or &quot;gpt-5-mini&quot;)
-        return json_response(await until_disconnect(request, reply, 75), private=True)
-    except Exception as error:
-        return failure(error, private=True)</code></pre>
-<h2>Практика</h2><p>Без ключа откройте помощник и объясните его состояние. Изучите Stop, Retry и новый разговор. Проверьте, что ключ не виден в Network браузера.</p>
-<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Настоящие вызовы возможны только при серверном ключе. Остановка не добавляет поздний ответ в очищенную историю. Настройки сервера и ключ OpenAI остаются на сервере.</p>
+        # Дальше сервер загружает настройки ассистента, запрашивает
+        # ответ и возвращает пользователю текст и карточки каталога.
+        …</code></pre>
+<h2>Практика</h2><p>Без ключа откройте ассистента и объясните его состояние. Изучите Stop, Retry и новый разговор. Проверьте, что ключ не виден в Network браузера.</p>
+<details class="self-check"><summary>Ожидаемый результат и самопроверка</summary><p>Настоящие вызовы возможны только при серверном ключе. Остановка не добавляет поздний ответ в очищенную историю. Настройки сервера и ключ внешнего сервиса остаются на сервере.</p>
 <p>Объясните своими словами: какие данные вошли, какая функция их обработала, где хранится результат и что увидел пользователь?</p></details></div></section>
 <section class="lesson" id="lesson-18" aria-labelledby="lesson-18-title">
 <p class="lesson-number">Урок 18 из 18</p><h1 id="lesson-18-title" tabindex="-1">Тестирование Swagger и защита</h1>

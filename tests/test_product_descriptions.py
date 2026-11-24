@@ -44,7 +44,7 @@ def test_upgrade_only_replaces_untouched_pack_size(system):
         assert db.get(TrainingProduct, "training-vitamins-2").description == "Описание, которое написал администратор"
         assert db.get(TrainingProduct, "training-vitamins-3").description == "1000мг"
         assert db.get(TrainingProduct, "training-cold-3") is None
-        assert db.connection().exec_driver_sql("PRAGMA user_version").scalar_one() == 3
+        assert db.connection().exec_driver_sql("PRAGMA user_version").scalar_one() == 4
 
 
 def test_conflicting_leaflet_cannot_set_otc_in_search_or_details(system):

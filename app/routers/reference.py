@@ -9,7 +9,7 @@ from starlette.responses import JSONResponse, Response
 from app.catalog import medicine_dict
 from app.database import get_db
 from app.models import Medicine
-from app.integrations.assistant import Conversation, create_assistant_reply
+from app.integrations.assistant import DEFAULT_MODEL, Conversation, create_assistant_reply
 from app.integrations.common import IntegrationError, RateLimit, SourceQuery, check_origin, read_json, source_query, until_disconnect
 from app.integrations.contracts import AssistantReply, AssistantStatus, DirectoryStatus, MedicineDetails, PharmacyDirectory, ReferenceError
 from app.integrations.pharmacies import PharmacyQuery, search_pharmacies
@@ -106,12 +106,12 @@ async def image(request: Request):
         return failure(error)
 
 
-@router.get("/assistant", response_model=AssistantStatus, summary="Состояние подключения помощника")
+@router.get("/assistant", response_model=AssistantStatus, summary="Состояние подключения ассистента")
 def assistant_status():
-    return json_response({"enabled": bool(os.getenv("OPENAI_API_KEY")), "provider": "openai"}, private=True)
+    return json_response({"enabled": bool(os.getenv("OPENROUTER_API_KEY"))}, private=True)
 
 
-@router.post("/assistant", response_model=AssistantReply, summary="Отправить вопрос помощнику",
+@router.post("/assistant", response_model=AssistantReply, summary="Отправить вопрос ассистенту",
              openapi_extra=conversation_body, responses=error_responses(400, 403, 413, 415, 429, 499, 502, 503, 504))
 async def assistant(request: Request, db=Depends(get_db)):
     try:
@@ -127,8 +127,8 @@ async def assistant(request: Request, db=Depends(get_db)):
         async def read_details(item):
             return await medicine_details(item.get("sourceUrl"), items)
 
-        reply = create_assistant_reply(body, items, os.getenv("OPENAI_API_KEY"), read_details,
-                                       model=os.getenv("OPENAI_MODEL") or "gpt-5-mini")
+        reply = create_assistant_reply(body, items, os.getenv("OPENROUTER_API_KEY"), read_details,
+                                       model=os.getenv("OPENROUTER_MODEL") or DEFAULT_MODEL)
         return json_response(await until_disconnect(request, reply, 75), private=True)
     except Exception as error:
         return failure(error, private=True)

@@ -87,7 +87,11 @@ def initialize_database():
             if "display_name" not in {column["name"] for column in inspect(connection).get_columns("users")}:
                 connection.exec_driver_sql("ALTER TABLE users ADD COLUMN display_name VARCHAR(80) NOT NULL DEFAULT ''")
                 connection.exec_driver_sql("UPDATE users SET display_name = username")
-            connection.exec_driver_sql("PRAGMA user_version=3")
+        if version < 4:
+            if "email" not in {column["name"] for column in inspect(connection).get_columns("users")}:
+                connection.exec_driver_sql("ALTER TABLE users ADD COLUMN email VARCHAR(254)")
+            connection.exec_driver_sql("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_email ON users (email)")
+            connection.exec_driver_sql("PRAGMA user_version=4")
         db.commit()
 
 

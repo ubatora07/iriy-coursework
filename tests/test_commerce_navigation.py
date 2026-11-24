@@ -11,6 +11,7 @@ from app.config import ACCESS_COOKIE
 from app.database import get_db
 from app.models import Medicine, TrainingProduct, User
 from test_core import system
+from registration_helpers import register_form
 
 
 def form_csrf(client, path='/login'):
@@ -20,9 +21,9 @@ def form_csrf(client, path='/login'):
 
 def register(client, *, name='navigation_buyer', next_path='/account'):
     csrf = form_csrf(client, '/register')
-    result = client.post('/register', data={
+    result = register_form(client, {
         'csrf': csrf, 'username': name, 'password': 'navigation-password', 'next': next_path,
-    }, follow_redirects=False)
+    })
     assert result.status_code == 303, result.text
     return csrf, result
 
@@ -93,7 +94,8 @@ def test_return_path_rejects_external_or_unusable_targets_without_registering(sy
     for target in bad_targets:
         assert client.get('/login', params={'next': target}).status_code == 422
         result = client.post('/register', data={
-            'csrf': csrf, 'username': 'redirect_buyer', 'password': 'navigation-password', 'next': target,
+            'csrf': csrf, 'username': 'redirect_buyer', 'password': 'navigation-password',
+            'email': 'redirect@example.com', 'next': target,
         }, follow_redirects=False)
         assert result.status_code == 422
         assert 'location' not in result.headers

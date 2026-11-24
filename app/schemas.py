@@ -32,6 +32,8 @@ def validation_reason(item):
         "description": "Введите описание товара длиной от 1 до 6000 символов.",
         "username": "Проверьте длину и допустимые символы логина.",
         "display_name": "Введите имя длиной от 1 до 80 символов.",
+        "email": "Введите действительный адрес электронной почты.",
+        "code": "Введите шестизначный код из письма.",
         "password": "Проверьте длину пароля.",
         "category_id": "Выберите категорию из списка.",
         "price_tiyn": "Укажите положительную цену в пределах 1 000 000 тенге.",
@@ -155,6 +157,41 @@ class UserCreate(InputModel):
         if len(value.encode("utf-8")) > 72:
             raise ValueError("Пароль должен занимать не более 72 байт UTF-8")
         return value
+
+
+class RegistrationInput(UserCreate):
+    email: str = Field(min_length=3, max_length=254)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value):
+        address = value.strip(" ").lower()
+        local, separator, domain = address.partition("@")
+        try:
+            domain = domain.encode("idna").decode("ascii")
+        except UnicodeError:
+            domain = ""
+        address = local + "@" + domain
+        # Поддерживаем обычный адрес с метками «+» и международными доменами.
+        local_part = r"[a-z0-9!#$%&'*+/=?^_`{|}~-]+"
+        label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+        if (not separator or len(local) > 64 or len(address) > 254
+                or not re.fullmatch(rf"{local_part}(?:\.{local_part})*", local)
+                or not re.fullmatch(rf"{label}(?:\.{label})+", domain)):
+            raise ValueError("Введите действительный адрес электронной почты.")
+        return address
+
+
+class RegistrationId(InputModel):
+    registration_id: str = Field(min_length=1, max_length=64)
+
+
+class RegistrationPending(RegistrationId):
+    email: str
+
+
+class RegistrationCode(RegistrationId):
+    code: str = Field(pattern=r"^[0-9]{6}$")
 
 
 class LoginInput(InputModel):

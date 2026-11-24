@@ -120,7 +120,7 @@ async def fetch_limited(url, *, maximum=5 * 1024 * 1024, timeout=18,
 
 
 async def until_disconnect(request, awaitable, timeout):
-    """Закрытие вкладки отменяет и источник, и ожидающий запрос к OpenAI."""
+    """Закрытие вкладки отменяет и источник, и ожидающий запрос помощника."""
     work = asyncio.create_task(awaitable)
 
     async def watch():

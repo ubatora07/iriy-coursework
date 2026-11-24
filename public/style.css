@@ -5234,26 +5234,71 @@ h1,h2,h3,p {
 }
 
 @media (max-width:560px) {
-  .app-shell[data-page="assistant"] .header-search {
+  /* Шапка и меню занимают собственные строки, переписке остаётся середина. */
+  .app-shell[data-page="assistant"] {
+    position: fixed;
+    inset: var(--chat-viewport-top, 0px) 0 auto;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    height: 100vh;
+    height: var(--chat-viewport-height, 100dvh);
+    container: mobile-chat / size;
+  }
+  .app-shell[data-page="assistant"] :is(.header-search, .header-account-nav, .primary-site-nav, .utility-bar) {
     display: none;
   }
   .app-shell[data-page="assistant"] .header-inner {
-    padding-block: 13px;
+    padding-block: 9px;
+    min-height: 54px;
   }
-  .app-shell[data-page="assistant"] .utility-bar {
-    display: none;
+  .app-shell[data-page="assistant"] .mobile-nav {
+    position: relative;
+    inset: auto;
+    grid-row: 3;
+    margin: 0 14px max(10px, env(safe-area-inset-bottom, 0px));
   }
   .assistant-main {
     width: calc(100% - 28px);
+    grid-row: 2;
+    min-height: 0;
   }
   .chat-page {
-    height: calc(100dvh - 141px - env(safe-area-inset-bottom,0px));
-    min-height: 360px;
+    height: 100%;
+    min-height: 0;
     max-height: none;
   }
   .chat-toolbar {
     padding: 14px 0 13px;
     gap: 9px;
+  }
+  @container mobile-chat (max-height: 640px) {
+    .chat-page:has(textarea:focus) .chat-starters { display: none; }
+    .chat-composer textarea { max-height: min(110px, 18cqh); }
+  }
+  @container mobile-chat (max-height: 540px) {
+    .chat-starters { display: none; }
+    .chat-toolbar { padding-block: 6px; }
+    .chat-page .chat-log { padding-block: 6px; }
+    .chat-compose-area:has(.chat-privacy[open]) {
+      display: flex;
+      flex-direction: column;
+      max-height: 78%;
+      overflow-y: auto;
+    }
+    .chat-compose-area .chat-privacy[open] {
+      min-height: 1.6em;
+      overflow-y: auto;
+    }
+  }
+  @container mobile-chat (max-height: 400px) {
+    .site-header { display: none; }
+    .chat-page .chat-composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .chat-composer textarea { flex: 1; min-width: 0; }
+    .chat-page .chat-composer-bottom > span { display: none; }
   }
   .chat-identity {
     gap: 8px;
@@ -6070,7 +6115,7 @@ h1,h2,h3,p {
   background: #edf4ff;
 }
 
-.site-header:has(.language-menu, .api-docs[open]) {
+.site-header:has(.language-menu) {
   z-index: 65;
 }
 

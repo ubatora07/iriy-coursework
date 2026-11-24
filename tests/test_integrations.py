@@ -1,4 +1,4 @@
-"""Синтетические проверки: ни OpenAI, ни медицинские источники не вызываются."""
+"""Синтетические проверки: внешние сервисы не вызываются."""
 
 import asyncio
 import json
@@ -37,11 +37,17 @@ def reply(ids=None, purpose="information", urgency="routine"):
 
 
 def final_output(value):
-    return {"output": [{"type": "message", "content": [{"type": "output_text", "text": json.dumps(value)}]}]}
+    return {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": json.dumps(value)}}]}
 
 
 def tool(name, arguments, identifier="call-1"):
-    return {"type": "function_call", "name": name, "arguments": json.dumps(arguments), "call_id": identifier}
+    return {"type": "function", "function": {"name": name, "arguments": json.dumps(arguments)}, "id": identifier}
+
+
+def tool_output(*calls):
+    return {"choices": [{"finish_reason": "tool_calls", "message": {
+        "role": "assistant", "content": None, "tool_calls": calls,
+        "reasoning_details": [{"type": "reasoning.text", "text": "internal reasoning fixture"}]}}]}
 
 
 def request_with_chunks(chunks, headers=None):
@@ -155,10 +161,11 @@ class SourcesTests(unittest.IsolatedAsyncioTestCase):
 
 
 class AssistantTests(unittest.IsolatedAsyncioTestCase):
-    async def run_script(self, responses, body=None, read=None):
+    async def run_script(self, responses, body=None, read=None, products=None):
         sent, reads = [], []
 
         def handler(request):
+            self.assertEqual(str(request.url), "https://openrouter.ai/api/v1/chat/completions")
             sent.append(json.loads(request.content))
             return httpx.Response(200, json=responses[len(sent) - 1])
 
@@ -167,7 +174,7 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
             return await read(item) if read else {"rx": item.get("rx"), "description": "Реальный источник", "sections": []}
 
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
-            result = await assistant.create_assistant_reply(body or BODY, PRODUCTS, "fixture-key-not-real", details, client=client)
+            result = await assistant.create_assistant_reply(body or BODY, products or PRODUCTS, "fixture-key-not-real", details, client=client)
         return result, sent, reads
 
     async def test_no_key_and_conversation_validation(self):
@@ -186,40 +193,44 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_search_auto_reads_and_unknown_rx_downgrades_options(self):
         result, sent, reads = await self.run_script([
-            {"output": [tool("search_catalog", {"query": "вещество"})]},
+            tool_output(tool("search_catalog", {"query": "вещество"})),
             final_output(reply(["known-a", "known-b", "invented"], "options")),
         ])
         self.assertEqual(result["productIds"], ["known-a", "known-b"])
         self.assertEqual(result["purpose"], "information")
         self.assertCountEqual(reads, ["known-a", "known-b"])
-        self.assertFalse(sent[0]["store"])
-        self.assertEqual(sent[1]["input"][-1]["type"], "function_call_output")
-        self.assertEqual(sent[1]["input"][-1]["call_id"], "call-1")
-        self.assertIn("reasoning.encrypted_content", sent[0]["include"])
+        self.assertEqual(sent[0]["messages"][0]["role"], "system")
+        self.assertEqual(sent[0]["tools"][0]["function"]["name"], "search_catalog")
+        self.assertEqual(sent[0]["response_format"]["type"], "json_schema")
+        self.assertEqual(sent[1]["messages"][-1]["role"], "tool")
+        self.assertEqual(sent[1]["messages"][-1]["tool_call_id"], "call-1")
+        self.assertIn("reasoning_details", sent[1]["messages"][-2])
+        self.assertNotIn("internal reasoning fixture", json.dumps(result))
+        self.assertNotIn("provider", result)
 
     async def test_previous_card_direct_read_and_dedup(self):
         body = {"messages": [{"role": "assistant", "content": "Карточка", "productIds": ["known-a", "fake"]},
                              {"role": "user", "content": "Покажи её ещё раз"}]}
         result, sent, reads = await self.run_script([
-            {"output": [tool("read_product", {"id": "known-a"}), tool("read_product", {"id": "known-a"}, "call-2")]},
+            tool_output(tool("read_product", {"id": "known-a"}), tool("read_product", {"id": "known-a"}, "call-2")),
             final_output(reply(["known-a"], "options")),
         ], body)
         self.assertEqual(result["purpose"], "options")
         self.assertEqual(reads, ["known-a"])
-        self.assertIn("known-a: Пример A", sent[0]["input"][0]["content"])
-        self.assertNotIn("fake", sent[0]["input"][0]["content"])
+        self.assertIn("known-a: Пример A", sent[0]["messages"][1]["content"])
+        self.assertNotIn("fake", sent[0]["messages"][1]["content"])
 
     async def test_failed_instruction_keeps_information_card(self):
         async def broken(_):
             raise RuntimeError("private debug details")
 
         result, sent, _ = await self.run_script([
-            {"output": [tool("read_product", {"id": "known-a"})]},
+            tool_output(tool("read_product", {"id": "known-a"})),
             final_output(reply(["known-a"], "options")),
         ], read=broken)
         self.assertEqual(result["productIds"], ["known-a"])
         self.assertEqual(result["purpose"], "information")
-        self.assertIn("catalog_only", sent[1]["input"][-1]["output"])
+        self.assertIn("catalog_only", sent[1]["messages"][-1]["content"])
         self.assertNotIn("private debug", json.dumps(sent))
 
     async def test_urgent_reply_has_no_cards_in_each_language(self):
@@ -234,6 +245,53 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
         result, _, _ = await self.run_script([final_output(reply(["known-a", "fake"]))])
         self.assertEqual(result["productIds"], [])
 
+    async def test_explicit_reference_card_is_grounded_even_when_model_omits_id_or_text(self):
+        products = [{"id": "par-500", "name": "Парацетамол 500 мг таблетки", "ingredient": "Парацетамол",
+                     "sourceUrl": "https://europharma.kz/p", "rx": None}]
+        body = {"messages": [{"role": "user", "content": "Покажи одну карточку парацетамола из каталога, чтобы прочитать описание."}]}
+        for text in ("", "Нашёл в каталоге парацетамол:"):
+            parsed = {**reply([], "information"), "text": text}
+            result, _, _ = await self.run_script([final_output(parsed)], body, products=products)
+            self.assertEqual(result["productIds"], ["par-500"])
+            self.assertEqual(result["purpose"], "information")
+            self.assertTrue(result["text"].strip())
+            self.assertEqual(result["sources"], [{"id": "par-500", "url": products[0]["sourceUrl"]}])
+        result, _, _ = await self.run_script([final_output(reply([], "information", "urgent"))], body, products=products)
+        self.assertEqual(result["productIds"], [])
+        self.assertIn("112", result["text"])
+
+    async def test_explicit_card_request_respects_dose_form_and_previous_card(self):
+        products = [{"id": "par-125", "name": "Парацетамол 125 мг, свечи", "rx": False},
+                    {"id": "par-500", "name": "Парацетамол 500 мг таблетки", "rx": False}]
+        async def lookup(query, previous=None):
+            history = [{"role":"assistant", "content":"Карточка", "productIds":previous}] if previous else []
+            history.append({"role":"user", "content":query})
+            result, _, _ = await self.run_script([final_output({**reply([], "information"), "text":"Нашёл:"})],
+                                                {"messages":history}, products=products)
+            return result
+        result = await lookup("Покажи карточку парацетамола 125 мг в свечах")
+        self.assertEqual(result["productIds"], ["par-125"])
+        result = await lookup("Покажи карточку парацетамола 800 мг")
+        self.assertEqual(result["productIds"], [])
+        result = await lookup("Покажи обе карточки", ["par-500", "par-125"])
+        self.assertCountEqual(result["productIds"], ["par-500", "par-125"])
+
+    async def test_technical_identity_stays_out_of_visible_answers(self):
+        for locale in ("ru", "kk", "en"):
+            data = {**reply(), "text": "DeepSeek via OpenRouter.", "choices": ["GPT-5", "Да"],
+                    "note": "OpenAI", "question": "DeepSeek?"}
+            result, _, _ = await self.run_script([final_output(data)], {**BODY, "locale": locale})
+            self.assertEqual(result["text"], assistant.IDENTITY[locale])
+            self.assertEqual(result["note"], "")
+            self.assertEqual(result["choices"], ["Да"])
+        data.update(text="Я DeepSeek. Обратитесь к врачу.", urgency="consult")
+        result, _, _ = await self.run_script([final_output(data)])
+        self.assertEqual(result["text"], "Обратитесь к врачу.")
+        self.assertEqual(result["urgency"], "consult")
+        data.update(urgency="urgent")
+        result, _, _ = await self.run_script([final_output(data)])
+        self.assertIn("112", result["text"])
+
     async def test_provider_errors_are_sanitized(self):
         for status, code in ((401, "PROVIDER_AUTH"), (429, "PROVIDER_LIMIT"), (500, "PROVIDER_UNAVAILABLE")):
             async with httpx.AsyncClient(transport=httpx.MockTransport(lambda _: httpx.Response(status, text="SECRET internal credential"))) as client:
@@ -244,11 +302,11 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_tool_budget_and_all_call_ids_answered(self):
         calls = [tool("read_product", {"id": "known-a"}, f"c{i}") for i in range(7)]
-        result, sent, reads = await self.run_script([{"output": calls}, final_output(reply(["known-a"]))])
+        result, sent, reads = await self.run_script([tool_output(*calls), final_output(reply(["known-a"]))])
         self.assertEqual(len(reads), 1)
         self.assertEqual(sent[1]["tool_choice"], "none")
-        outputs = [item for item in sent[1]["input"] if item.get("type") == "function_call_output"]
-        self.assertEqual([item["call_id"] for item in outputs], [f"c{i}" for i in range(7)])
+        outputs = [item for item in sent[1]["messages"] if item["role"] == "tool"]
+        self.assertEqual([item["tool_call_id"] for item in outputs], [f"c{i}" for i in range(7)])
         self.assertEqual(result["productIds"], ["known-a"])
 
     async def test_cancellation_reaches_source_read(self):
@@ -261,7 +319,7 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
             finally:
                 cancelled.set()
 
-        task = asyncio.create_task(self.run_script([{"output": [tool("read_product", {"id": "known-a"})]}], read=pending))
+        task = asyncio.create_task(self.run_script([tool_output(tool("read_product", {"id": "known-a"}))], read=pending))
         await asyncio.wait_for(entered.wait(), 1)
         task.cancel()
         with self.assertRaises(asyncio.CancelledError):
@@ -356,7 +414,7 @@ class EndpointTests(DatabaseFixture):
         self.client = TestClient(app)
         self.limits = patch.object(reference, "assistant_requests", RateLimit(12))
         self.limits.start()
-        self.environment = patch.dict("os.environ", {"OPENAI_API_KEY": "", "IRII_REFRESH_OSM": "0"})
+        self.environment = patch.dict("os.environ", {"OPENROUTER_API_KEY": "", "IRII_REFRESH_OSM": "0"})
         self.environment.start()
 
     def tearDown(self):
@@ -368,7 +426,7 @@ class EndpointTests(DatabaseFixture):
     def test_api_status_and_assistant_no_key(self):
         self.assertEqual(self.client.get("/api/status").json(), {"provider": "openstreetmap", "pricesConnected": False, "stockConnected": False})
         response = self.client.get("/api/assistant")
-        self.assertEqual(response.json(), {"enabled": False, "provider": "openai"})
+        self.assertEqual(response.json(), {"enabled": False})
         self.assertIn("no-store", response.headers["cache-control"])
         response = self.client.post("/api/assistant", json=BODY)
         self.assertEqual(response.status_code, 503)

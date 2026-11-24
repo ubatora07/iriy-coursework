@@ -223,19 +223,27 @@ function renderNavigation() {
     if (active) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   }
-  const catalogActive = ['catalog', 'product'].includes(commerce.section)
-  const accountActive = ['account', 'orders', 'admin', 'login', 'register'].includes(commerce.section)
+  const section = state.page === 'assistant' ? '' : commerce.section
+  const catalogActive = ['catalog', 'product'].includes(section)
+  const accountActive = ['account', 'orders', 'admin', 'login', 'register'].includes(section)
   $('.mobile-nav').innerHTML = [
     { action: 'home', glyph: 'Home', label: 'Главная', active: homeActive },
     { href: '/catalog', glyph: 'LayoutGrid', label: 'Каталог', active: catalogActive },
-    { href: '/cart', glyph: 'ShoppingCart', label: 'Корзина', active: ['cart', 'checkout'].includes(commerce.section), badge: commerce.cartCount },
+    { href: '/cart', glyph: 'ShoppingCart', label: 'Корзина', active: ['cart', 'checkout'].includes(section), badge: commerce.cartCount },
+    { action: 'assistant-page', glyph: 'MessageCircle', label: 'Ассистент', active: state.page === 'assistant' },
     { href: '/account', glyph: 'UserRound', label: 'Кабинет', active: accountActive },
-    { action: 'assistant-page', glyph: 'MessageCircle', label: 'Помощник', active: state.page === 'assistant' },
   ].map(({ action, href, glyph, label, active, badge }) => {
     const tag = href ? 'a' : 'button'
       return `<${tag} ${href ? `href="${href}"` : `type="button" data-action="${action}"`} class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''}><span>${icon(glyph, 21)}${badge ? `<b data-cart-count>${badge}</b>` : ''}</span>${text(label)}</${tag}>`
   }).join('')
   restoreFocus()
+}
+function fitChatViewport() {
+  const viewport = window.visualViewport
+  if (!viewport || desktop() || state.page !== 'assistant' || viewport.scale !== 1) return
+  const style = $('.app-shell').style
+  style.setProperty('--chat-viewport-height', viewport.height + 'px')
+  style.setProperty('--chat-viewport-top', viewport.offsetTop + 'px')
 }
 function renderPage() {
   const page = desktop() && state.page === 'assistant' ? 'home' : state.page
@@ -243,16 +251,17 @@ function renderPage() {
   if ($('#home-page')) $('#home-page').hidden = page !== 'home'
   if ($('#pharmacies-page')) $('#pharmacies-page').hidden = page !== 'pharmacies'
   $('main').classList.toggle('assistant-main', page === 'assistant')
-  $('main').hidden = page === 'assistant' && !$('#home-page')
+  $('main').hidden = page === 'assistant'
+  fitChatViewport()
   const skip = $('.skip-link')
   const inCatalog = page === 'home' && $('#results')
   skip.href = inCatalog ? '#results' : page === 'assistant' ? '#iriy-assistant-widget' : '#main-content'
   skip.textContent = t(inCatalog ? 'Перейти к лекарствам' : 'Перейти к содержимому')
   const surface = $('#iriy-assistant-widget')
   surface.hidden = desktop() ? !state.chatOpen : state.page !== 'assistant'
-  if (desktop()) { surface.setAttribute('role', 'dialog'); surface.setAttribute('aria-modal', 'false'); surface.setAttribute('aria-label', t('Чат с помощником Ирий')) }
+  if (desktop()) { surface.setAttribute('role', 'dialog'); surface.setAttribute('aria-modal', 'false'); surface.setAttribute('aria-label', t('Чат с ассистентом Ирий')) }
   else { surface.removeAttribute('role'); surface.removeAttribute('aria-modal'); surface.removeAttribute('aria-label') }
-  $('.assistant-launcher').innerHTML = `${icon(state.chatOpen ? 'X' : 'MessageCircle', state.chatOpen ? 25 : 27, state.chatOpen ? '' : 'stroke-width="1.8"')}<span>${text('Помощник Ирий')}</span>`
+  $('.assistant-launcher').innerHTML = `${icon(state.chatOpen ? 'X' : 'MessageCircle', state.chatOpen ? 25 : 27, state.chatOpen ? '' : 'stroke-width="1.8"')}<span>${text('Ассистент Ирий')}</span>`
   $('.assistant-launcher').setAttribute('aria-expanded', state.chatOpen)
   renderNavigation()
   if (page === 'pharmacies') updatePharmacies()
@@ -455,16 +464,9 @@ document.addEventListener('click', event => {
 document.addEventListener('change', event => { if (event.target.id === 'catalog-sort') { state.sort = event.target.value; state.pageNumber = 1; renderCatalog() } })
 document.addEventListener('pointerdown', event => {
   if (!event.target.closest('.language-picker') && $('.language-menu')) renderLanguage()
-  if (!event.target.closest('.api-docs')) $('.api-docs[open]')?.removeAttribute('open')
 })
 document.addEventListener('keydown', event => {
   if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName) && !$('dialog[open]')) { event.preventDefault(); $('#medicine-search').focus() }
-  const docs = $('.api-docs[open]')
-  if (event.key === 'Escape' && docs) {
-    docs.open = false
-    docs.querySelector('summary').focus()
-    return
-  }
   const menu = event.target.closest('.language-menu')
   if (menu) {
     const buttons = [...menu.querySelectorAll('button')], index = buttons.indexOf(event.target.closest('button'))
@@ -501,3 +503,5 @@ if (!migrated) {
   if (['ru', 'kk', 'en'].includes(oldLocale) && oldLocale !== initial.locale) void changeLanguage(oldLocale)
 }
 window.addEventListener('popstate', () => { state.page = readPage(); renderPage() })
+window.visualViewport?.addEventListener('resize', fitChatViewport)
+window.visualViewport?.addEventListener('scroll', fitChatViewport)

@@ -80,46 +80,6 @@
   .mobile-nav.commerce-mobile-nav > :is(a, button) > svg { width: 20px; height: 20px; }
 }
 
-.api-docs { position: relative; flex: none; }
-.api-docs summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 0 5px;
-  border-radius: 7px;
-  color: var(--blue-deep);
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-.api-docs summary::-webkit-details-marker { display: none; }
-.api-docs[open] summary { background: #ebf3ff; }
-.api-docs[open] summary svg { transform: rotate(180deg); }
-.api-docs-links {
-  position: absolute;
-  z-index: 65;
-  top: calc(100% + 4px);
-  right: 0;
-  width: max-content;
-  min-width: 128px;
-  padding: 4px;
-  border: 1px solid #d8e4f3;
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 5px 14px #203b6617;
-}
-.api-docs-links a {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 4px 12px;
-  border-radius: 7px;
-  font-size: 13px;
-  color: var(--blue-deep);
-}
-.api-docs-links a:is(:hover, :focus-visible) { background: #eff5ff; }
 #main-content:not(.assistant-main) { padding-bottom: 30px; }
 @media (max-width: 560px) {
   #main-content:not(.assistant-main) { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }

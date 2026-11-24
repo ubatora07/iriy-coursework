@@ -18,6 +18,7 @@ from app.config import ACCESS_COOKIE, JWT_SECRET
 from app.database import Base, get_db
 from app.models import CartItem, Medicine, Order, OrderItem, Pharmacy, TrainingCategory, TrainingProduct, User
 from app.routers import api, study
+from registration_helpers import register_api
 
 
 @pytest.fixture
@@ -47,7 +48,7 @@ def system(tmp_path, monkeypatch):
 def account(system, name="testbuyer", admin=False):
     client, factory = system
     data = {"username": name, "password": "test-local-password"}
-    response = client.post("/api/auth/register", json=data)
+    response = register_api(client, data)
     assert response.status_code == 201, response.text
     assert set(response.json()) == {"id", "username", "display_name", "role"}
     assert response.json()["display_name"] == name
@@ -89,7 +90,7 @@ def test_seed_and_deleted_products_survive_restart(system):
     client, factory = system
     source = setup.read_import("catalog.json")
     with factory() as db:
-        assert len(Base.metadata.tables) == 8
+        assert len(Base.metadata.tables) == 9
         assert db.scalar(select(func.count()).select_from(Medicine)) == len(source)
         assert db.scalar(select(func.count()).select_from(TrainingProduct)) == 24
         assert db.scalar(select(func.count()).select_from(TrainingCategory)) == 6
@@ -216,7 +217,9 @@ def test_atomic_order_keeps_price_snapshot_and_ownership(system):
 def test_jwt_expiry_logout_and_private_user_fields(system):
     client, factory = system
     bearer = account(system)
-    assert client.post("/api/auth/register", json={"username": "hacker", "password": "12345678", "role": "admin"}).status_code == 422
+    assert client.post("/api/auth/register", json={
+        "username": "hacker", "password": "12345678", "email": "role@example.com", "role": "admin",
+    }).status_code == 422
     assert client.post("/api/auth/token", data={"username": "testbuyer", "password": "wrong"}).status_code == 401
     with factory() as db:
         user = db.scalar(select(User))
@@ -349,10 +352,12 @@ def test_ssr_admin_edits_only_training_catalog(system):
 def test_password_exact_bytes_and_login_rate_limit(system):
     client, _ = system
     password = " spaces-count "
-    assert client.post("/api/auth/register", json={"username": "space_test", "password": password}).status_code == 201
+    assert register_api(client, {"username": "space_test", "password": password}).status_code == 201
     assert client.post("/api/auth/token", data={"username": "space_test", "password": password}).status_code == 200
     assert client.post("/api/auth/token", data={"username": "space_test", "password": password.strip()}).status_code == 401
-    assert client.post("/api/auth/register", json={"username": "long_test", "password": "я" * 37}).status_code == 422
+    assert client.post("/api/auth/register", json={
+        "username": "long_test", "email": "long@example.com", "password": "я" * 37,
+    }).status_code == 422
     assert client.post("/api/auth/token", data={"username": "space_test", "password": "я" * 37}).status_code == 422
     auth.login_attempts.clear()
     for _ in range(30):
@@ -364,14 +369,17 @@ def test_password_with_null_byte_is_a_validation_error(system):
     """Недопустимый для bcrypt пароль не должен приводить к HTTP 500."""
     client, factory = system
     invalid = {"username": "null_test", "password": "valid-pass\x00suffix"}
-    response = client.post("/api/auth/register", json=invalid)
+    response = client.post("/api/auth/register", json={**invalid, "email": "null@example.com"})
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"][-1] == "password"
     assert client.post("/api/auth/token", data=invalid).status_code == 422
 
     csrf_token = csrf(client, "/study/register")
     for path in ("/study/register", "/study/login"):
-        response = client.post(path, data={**invalid, "csrf": csrf_token})
+        fields = {**invalid, "csrf": csrf_token}
+        if path.endswith("/register"):
+            fields["email"] = "null@example.com"
+        response = client.post(path, data=fields)
         assert response.status_code == 422
         assert "нулевой символ" in response.text
     with factory() as db:

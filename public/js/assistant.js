@@ -1,6 +1,6 @@
 /*
- * Чат помощника. В браузере хранятся только состояние разговора и ввод.
- * Сообщения отправляются на /api/assistant; ключ OpenAI находится на сервере.
+ * Чат ассистента. В браузере хранятся только состояние разговора и ввод.
+ * Сообщения отправляются на /api/assistant; ключ находится на сервере.
  * createAssistant создаёт один чат, refresh обновляет его, destroy очищает ресурсы.
  */
 import { escapeHtml as h, icon, medicineImage } from './utils.js'
@@ -153,10 +153,10 @@ export function createAssistant(
     const focusedAction = focused?.dataset.chatAction
     const focusedProduct = focused?.dataset.chatProduct
     const focusedMessage = focused?.closest('[data-message-id]')?.dataset.messageId
-    toolbar.innerHTML = `<div class="chat-identity"><span class="chat-avatar" aria-hidden="true">${icon('Cross', 20)}</span><div><h1 id="assistant-title">${tr('Помощник Ирий')}</h1><span>${tr('Рядом, чтобы разобраться')}</span></div><span class="chat-demo">${enabled === false ? tr('Не подключён') : 'OpenAI'}</span></div><div class="chat-header-actions"><button class="chat-new" data-chat-action="restart" aria-label="${tr('Начать новый разговор')}">${icon('Plus', 18)}<span>${tr('Новый разговор')}</span></button>${onClose && desktop.matches ? `<button class="chat-close" data-chat-action="close" aria-label="${tr('Свернуть чат')}">${icon('X', 19)}</button>` : ''}</div>`
+    toolbar.innerHTML = `<div class="chat-identity"><span class="chat-avatar" aria-hidden="true">${icon('Cross', 20)}</span><div><h1 id="assistant-title">${tr('Ассистент Ирий')}</h1><span>${tr('Рядом, чтобы разобраться')}</span></div>${enabled === false ? `<span class="chat-demo">${tr('Не подключён')}</span>` : ''}</div><div class="chat-header-actions"><button class="chat-new" data-chat-action="restart" aria-label="${tr('Начать новый разговор')}">${icon('Plus', 18)}<span>${tr('Новый разговор')}</span></button>${onClose && desktop.matches ? `<button class="chat-close" data-chat-action="close" aria-label="${tr('Свернуть чат')}">${icon('X', 19)}</button>` : ''}</div>`
     starters.setAttribute('aria-label', t('Подсказки для разговора'))
     starters.innerHTML = `<span>${tr(messages.length > 1 ? 'Начать с другой темы' : 'Можно начать так')}</span><div>${topics.map((topic, index) => `<button data-chat-action="topic" data-topic-index="${index}" ${busy ? 'disabled' : ''}>${tr(topic)}${icon('ArrowUpRight', 13)}</button>`).join('')}</div>`
-    log.setAttribute('aria-label', t('Переписка с помощником'))
+    log.setAttribute('aria-label', t('Переписка с ассистентом'))
     form.querySelector('label').textContent = t('Ваше сообщение')
     input.placeholder = t('Напишите, что вас беспокоит…')
     form.querySelector('.chat-composer-bottom > span').innerHTML =
@@ -165,7 +165,7 @@ export function createAssistant(
       `${icon('ShieldCheck', 12)}<span>${tr('Ирий может ошибаться. Подбор уточните у врача или фармацевта.')}</span>`
     container.querySelector('.chat-privacy summary').textContent = t('О сообщениях')
     container.querySelector('.chat-privacy p').textContent = t(
-      'Сообщения обрабатываются OpenAI. Не указывайте ИИН и другие личные данные. Сайт не сохраняет переписку на сервере; после перезагрузки чат очистится.',
+      'Сообщения обрабатывает внешний сервис. Не указывайте ИИН и другие личные данные. Сайт не сохраняет переписку на сервере; после перезагрузки чат очистится.',
     )
     renderLog()
     renderSendButton()
@@ -197,7 +197,7 @@ export function createAssistant(
   }
 
   // Сохраняем беседу для retry и отправляем её как JSON. Вместе с прошлым
-  // ответом передаём productIds, чтобы помощник понимал «покажи эти упаковки».
+  // ответом передаём productIds, чтобы ассистент понимал «покажи эти упаковки».
   // Номер ticket и AbortController защищают от поздних ответов после отмены.
   async function requestReply(conversation) {
     if (busy || destroyed) return
@@ -326,9 +326,13 @@ export function createAssistant(
   input.addEventListener('input', inputChanged)
   input.addEventListener('keydown', keydown)
   log.addEventListener('scroll', scroll)
+  const logResize = new ResizeObserver(() => {
+    if (stickToBottom && log.clientHeight) log.scrollTop = log.scrollHeight
+  })
+  logResize.observe(log)
   desktop.addEventListener('change', refresh)
   refresh()
-  // GET проверяет только доступность помощника. Генерация начинается
+  // GET проверяет только доступность ассистента. Генерация начинается
   // отдельным POST после явной отправки пользователем.
   fetch('/api/assistant', { signal: statusController.signal, cache: 'no-store' })
     .then((response) => (response.ok ? response.json() : Promise.reject()))
@@ -358,6 +362,7 @@ export function createAssistant(
       input.removeEventListener('input', inputChanged)
       input.removeEventListener('keydown', keydown)
       log.removeEventListener('scroll', scroll)
+      logResize.disconnect()
       desktop.removeEventListener('change', refresh)
       container.replaceChildren()
     },

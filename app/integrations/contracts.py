@@ -60,7 +60,6 @@ class MedicineDetails(BaseModel):
 
 class AssistantStatus(BaseModel):
     enabled: bool
-    provider: Literal["openai"]
 
 
 class ReplySource(BaseModel):
@@ -76,4 +75,3 @@ class AssistantReply(BaseModel):
     urgency: Literal["routine", "consult", "urgent"]
     note: str
     sources: list[ReplySource]
-    provider: Literal["openai"]

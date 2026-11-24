@@ -2,7 +2,7 @@
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
@@ -13,6 +13,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
 from app.database import get_db
+from app.auth import page_user
 from app.schemas import validation_message, validation_reason
 from app.setup import initialize_database
 from app.models import Medicine
@@ -34,6 +35,7 @@ app = FastAPI(
     version='1.0.0',
     docs_url=None,
     redoc_url=None,
+    openapi_url=None,
     lifespan=lifespan,
 )
 app.include_router(api.router)
@@ -46,12 +48,26 @@ app.include_router(pages.router)
 @app.middleware('http')
 async def revalidate_own_assets(request, call_next):
     response = await call_next(request)
-    if own_asset_path(request.url.path) and response.status_code in (200, 206, 304):
+    if request.url.path in ('/docs', '/redoc', '/openapi.json'):
+        response.headers['Cache-Control'] = 'private, no-store'
+    elif own_asset_path(request.url.path) and response.status_code in (200, 206, 304):
         response.headers['Cache-Control'] = 'no-cache, must-revalidate'
     return response
 
 
-@app.get('/docs', include_in_schema=False)
+def docs_admin(request: Request, db: Session = Depends(get_db)):
+    page_user(request, db, admin=True)
+
+
+docs_router = APIRouter(dependencies=[Depends(docs_admin)], include_in_schema=False)
+
+
+@docs_router.get('/openapi.json')
+def openapi_schema():
+    return JSONResponse(app.openapi())
+
+
+@docs_router.get('/docs')
 def swagger():
     from fastapi.openapi.docs import get_swagger_ui_html
     return get_swagger_ui_html(
@@ -62,7 +78,7 @@ def swagger():
     )
 
 
-@app.get('/redoc', include_in_schema=False)
+@docs_router.get('/redoc')
 def redoc():
     from fastapi.openapi.docs import get_redoc_html
     return get_redoc_html(
@@ -72,9 +88,12 @@ def redoc():
     )
 
 
+app.include_router(docs_router)
+
+
 def commerce_page(path):
     return (path.startswith('/study') or path in ('/catalog', '/login', '/register', '/logout', '/account', '/cart', '/checkout', '/orders', '/admin')
-            or path.startswith(('/products/', '/cart/', '/orders/', '/admin/')))
+            or path.startswith(('/register/', '/products/', '/cart/', '/orders/', '/admin/')))
 
 
 def reference_page(path):

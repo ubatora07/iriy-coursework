@@ -99,6 +99,9 @@
 .study-auth .commerce-auth-switch { margin: 22px 0 0; font-size: 13px; }
 .commerce-auth-switch a { font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
 .study-auth .commerce-auth-return { border-radius: 9px; padding: 10px 12px; background: #eef4ff; color: #35557e; }
+.verify-recipient { overflow-wrap: anywhere; }
+.verify-resend { margin-top: 12px; }
+.verify-resend button { width: 100%; }
 .commerce-account { max-width: 1000px; margin-top: 24px; }
 .commerce-account-profile { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .commerce-account-profile > div:nth-child(2) { flex: 1; min-width: 140px; }

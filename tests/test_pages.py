@@ -9,6 +9,8 @@ from app import setup
 from app.config import ACCESS_COOKIE
 from app.database import get_db
 from app.main import app
+from app.models import User
+from registration_helpers import register_form
 
 
 @pytest.fixture
@@ -43,15 +45,38 @@ def test_real_ssr_and_no_javascript_category(client):
         assert client.get(path).status_code == 422
 
 
-def test_docs_local_assets_and_unique_operations(client):
+def test_docs_are_only_in_admin_and_schema_has_unique_operations(client):
     home = BeautifulSoup(client.get('/').text, 'html.parser')
     assert not home.select_one('footer, [data-action="coursework"]')
-    menu = home.select_one('header details.api-docs')
-    assert menu.select_one('summary')
-    assert {link['href'] for link in menu.select('a')} == {'/docs', '/redoc'}
+    docs = ('/docs', '/redoc', '/openapi.json')
+    links = ', '.join(f'a[href="{url}"]' for url in docs)
+
+    def assert_private_docs():
+        assert not BeautifulSoup(client.get('/').text, 'html.parser').select_one(links)
+        for address in docs:
+            response = client.get(address)
+            assert response.status_code == 403
+            assert 'no-store' in response.headers['cache-control']
+
+    assert_private_docs()
+    form = BeautifulSoup(client.get('/register').text, 'html.parser')
+    assert register_form(client, {'username': 'docs_reader', 'password': 'test-docs-password',
+                                  'csrf': form.select_one('input[name="csrf"]')['value']}).status_code == 303
+    assert_private_docs()
+    assert client.get('/admin').status_code == 403
+    assert client.get('/api/study/products').status_code == 200
+
+    with setup.SessionLocal() as db:
+        db.query(User).filter_by(username='docs_reader').one().role = 'admin'
+        db.commit()
+    assert not BeautifulSoup(client.get('/').text, 'html.parser').select_one(links)
+    admin = BeautifulSoup(client.get('/admin').text, 'html.parser')
+    assert not admin.select_one('header').select_one(links)
+    assert {link['href'] for link in admin.select_one('main').select(links)} == set(docs)
     for address in ('/docs', '/redoc'):
         response = client.get(address)
         assert response.status_code == 200
+        assert 'no-store' in response.headers['cache-control']
         assert '/vendor/api-docs/' in response.text
         assert 'cdn.jsdelivr.net' not in response.text
     assert client.get('/vendor/api-docs/swagger-ui-bundle.js').status_code == 200
@@ -93,20 +118,22 @@ def test_main_header_registration_and_authenticated_navigation(client):
     register_url = guest.select_one('a[href="/register"]')['href']
     form = BeautifulSoup(client.get(register_url).text, 'html.parser').select_one('.study-auth form')
     assert form.select_one('input[name="display_name"][required][autocomplete="given-name"]')
+    assert form.select_one('input[name="email"][type="email"][required]')
     assert form.select_one('input[name="username"]')
     assert form.select_one('input[name="password"]')
     csrf = form.select_one('input[name="csrf"]')['value']
     credentials = {
         'csrf': csrf, 'username': 'header_buyer', 'password': 'test-header-password',
     }
-    invalid = client.post(register_url, data={**credentials, 'display_name': '   '})
+    registration = {**credentials, 'email': 'header_buyer@example.com'}
+    invalid = client.post(register_url, data={**registration, 'display_name': '   '})
     assert invalid.status_code == 422
-    retry = client.post(register_url, data={**credentials, 'username': '?', 'display_name': 'Әсем Гүл'})
+    retry = client.post(register_url, data={**registration, 'username': '?', 'display_name': 'Әсем Гүл'})
     assert retry.status_code == 422
     retry_form = BeautifulSoup(retry.text, 'html.parser').select_one('.study-auth form')
     assert retry_form.select_one('input[name="display_name"]')['value'] == 'Әсем Гүл'
     assert not retry_form.select_one('input[name="password"]').get('value')
-    response = client.post(register_url, data={**credentials, 'display_name': ' Әсем   Гүл '}, follow_redirects=False)
+    response = register_form(client, {**credentials, 'display_name': ' Әсем   Гүл '}, register_url)
     assert response.status_code == 303
 
     medicine_id = client.get('/api/study/products').json()['items'][0]['source_medicine_id']
@@ -139,9 +166,9 @@ def test_medicine_card_has_visible_order_path_and_real_form(client):
     assert panel.select_one('a.primary-button')['href'].startswith('/login?next=')
     form = BeautifulSoup(client.get('/register').text, 'html.parser').select_one('.study-auth form')
     csrf = form.select_one('input[name="csrf"]')['value']
-    assert client.post('/register', data={
+    assert register_form(client, {
         'csrf': csrf, 'username': 'medicine_buyer', 'password': 'medicine-test-password',
-    }).status_code == 200
+    }).status_code == 303
     page = BeautifulSoup(client.get('/medicine/' + source_id).text, 'html.parser')
     form = page.select_one('.medicine-purchase-panel form')
     data = {node['name']: node['value'] for node in form.select('input[name]')}

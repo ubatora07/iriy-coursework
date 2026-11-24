@@ -35,10 +35,6 @@
     <div class="header-actions">
       <button class="city-button" data-action="city">{{ icon('MapPin', 19) }}<span>{{ t(city) }}</span>{{ icon('ChevronDown', 14) }}</button>
       <div class="language-picker"><button type="button" class="language-trigger" data-action="language" aria-label="{{ t('Язык интерфейса') }}" aria-haspopup="menu" aria-expanded="false">{{ icon('Globe2', 16) }}<span>{{ {'ru':'RU','kk':'ҚАЗ','en':'EN'}[locale] }}</span>{{ icon('ChevronDown', 11) }}</button></div>
-      <details class="api-docs">
-        <summary aria-label="{{ t('Документация API') }}" title="{{ t('Документация API') }}">API {{ icon('ChevronDown', 11) }}</summary>
-        <nav class="api-docs-links" aria-label="{{ t('Документация API') }}"><a href="/docs">Swagger UI</a><a href="/redoc">ReDoc</a></nav>
-      </details>
       <span class="header-divider"></span><button class="favorite-nav" data-action="favorites" aria-label="{{ t('Избранное: {0}', favorites|length) }}">{{ icon('Heart', 21) }}<span>{{ t('Избранное') }}</span></button>
     </div>
     <nav class="header-account-nav" aria-label="{{ t('Учётная запись') }}">
@@ -61,8 +57,8 @@
   </nav></header>
   <main id="main-content" class="container" tabindex="-1">{% block content %}{% endblock %}</main>
   <div tabindex="-1" id="iriy-assistant-widget" class="container assistant-main assistant-surface" hidden></div>
-  <button class="assistant-launcher" data-action="chat" aria-label="{{ t('Чат с помощником') }}" aria-expanded="false" aria-controls="iriy-assistant-widget">{{ icon('MessageCircle', 27, 'stroke-width="1.8"') }}<span>{{ t('Помощник Ирий') }}</span></button>
-  <nav class="mobile-nav commerce-mobile-nav" aria-label="{{ t('Мобильная навигация') }}"><a href="/">{{ icon('Home', 21) }}{{ t('Главная') }}</a><a href="/catalog">{{ icon('LayoutGrid', 21) }}{{ t('Каталог') }}</a><a href="/cart">{{ icon('ShoppingCart', 21) }}{{ t('Корзина') }}</a><a href="/account">{{ icon('UserRound', 21) }}{{ t('Кабинет') }}</a><button data-action="assistant-page">{{ icon('MessageCircle', 21) }}{{ t('Помощник') }}</button></nav>
+  <button class="assistant-launcher" data-action="chat" aria-label="{{ t('Чат с ассистентом') }}" aria-expanded="false" aria-controls="iriy-assistant-widget">{{ icon('MessageCircle', 27, 'stroke-width="1.8"') }}<span>{{ t('Ассистент Ирий') }}</span></button>
+  <nav class="mobile-nav commerce-mobile-nav" aria-label="{{ t('Мобильная навигация') }}"><a href="/">{{ icon('Home', 21) }}{{ t('Главная') }}</a><a href="/catalog">{{ icon('LayoutGrid', 21) }}{{ t('Каталог') }}</a><a href="/cart">{{ icon('ShoppingCart', 21) }}{{ t('Корзина') }}</a><button data-action="assistant-page">{{ icon('MessageCircle', 21) }}{{ t('Ассистент') }}</button><a href="/account">{{ icon('UserRound', 21) }}{{ t('Кабинет') }}</a></nav>
   <div class="toast-region" role="status" aria-live="polite"></div>
 </div></div>
 <script id="iriy-state" type="application/json">{{ initial_state|tojson }}</script>

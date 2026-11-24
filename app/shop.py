@@ -8,9 +8,8 @@ from fastapi import HTTPException
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
-from .auth import hash_password
 from . import auth
-from .models import CartItem, Order, OrderItem, TrainingCategory, TrainingProduct, User
+from .models import CartItem, Order, OrderItem, TrainingCategory, TrainingProduct
 
 
 def site_context(request, db):
@@ -36,14 +35,6 @@ def commit(db):
     except IntegrityError:
         db.rollback()
         raise HTTPException(409, "Такая запись уже существует или используется другими данными")
-
-
-def register(db, data):
-    user = User(username=data.username, display_name=data.display_name or data.username,
-                password_hash=hash_password(data.password), role="buyer")
-    db.add(user)
-    commit(db)
-    return user
 
 
 def categories(db):
