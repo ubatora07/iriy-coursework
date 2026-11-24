@@ -1,0 +1,23 @@
+{% extends 'study/layout.html' %}
+{% block study_content %}
+<a class="commerce-breadcrumb" href="/orders">← {{ t('Мои заказы') }}</a>
+<article class="checkout-receipt study-panel" data-checkout-receipt data-owner="{{ user.id }}" data-order="{{ order.id }}">
+  <header class="receipt-header">
+    <span class="receipt-check">{{ icon('Check', 27) }}</span>
+    <div><h1>{{ t('Заказ №{0} оформлен', order.id) }}</h1><time datetime="{{ order.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ order.created_at.strftime('%d.%m.%Y %H:%M') }} UTC</time></div>
+  </header>
+  <div class="receipt-body">
+    <div class="receipt-local" data-receipt-local hidden>
+      <section><h2>{{ icon('MapPin', 18) }}{{ t('Самовывоз из аптеки') }}</h2><strong data-receipt-place></strong><p data-receipt-address></p></section>
+      <section><h2>{{ icon('UserRound', 18) }}{{ t('Получатель') }}</h2><strong data-receipt-name></strong><p data-receipt-phone></p></section>
+      <section data-receipt-payment-field hidden><h2>{{ t('Оплата при получении') }}</h2><strong data-receipt-payment></strong></section>
+      <section data-receipt-note hidden><h2>{{ icon('MessageCircle', 18) }}{{ t('Комментарий к заказу') }}</h2><p data-receipt-comment></p></section>
+    </div>
+    <section class="receipt-items"><h2>{{ t('Состав заказа') }}</h2>
+      <ul class="checkout-lines">{% for item in order.items %}<li><div><span class="checkout-item-name">{{ item.name }}</span><small>{{ item.quantity }} × {{ money(item.price_tiyn) }}</small></div><strong>{{ money(item.quantity * item.price_tiyn) }}</strong></li>{% endfor %}</ul>
+      <div class="checkout-total"><span>{{ t('Итого') }}</span><strong>{{ money(order.total_tiyn) }}</strong></div>
+    </section>
+  </div>
+</article>
+<div class="receipt-actions"><a class="study-button" href="/orders">{{ t('Мои заказы') }}</a><a class="study-secondary" href="/catalog" data-catalog-return>{{ t('Продолжить выбор') }}</a></div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{
+  "europharma-207": {
+    "sourceUrl": "https://europharma.kz/maksigrippin-poroshok-med-limon-5-g-no-10-sashe",
+    "description": "Медово-лимонный порошок для приготовления раствора. В состав входят парацетамол, хлорфенамина малеат и аскорбиновая кислота. В коробке 10 отдельных пакетиков по 5 г."
+  },
+  "europharma-208": {
+    "sourceUrl": "https://europharma.kz/maksigrippin-so-vkusom-maliny-no-10-tabl-shipuch",
+    "description": "МаксиГриппин в форме шипучих таблеток, 10 штук в упаковке. В заголовке Europharma указан вкус малины, а в составе приложенной инструкции упомянут ароматизатор лайма. Состав ароматизаторов для этой упаковки следует сверить с её вкладышем.",
+    "sourceConflict": true
+  },
+  "europharma-43149": {
+    "sourceUrl": "https://europharma.kz/ibuprofen-400-mg-no-20-tabl-po",
+    "description": "Противовоспалительное средство с ибупрофеном в таблетках, покрытых оболочкой. Каждая таблетка содержит 400 мг ибупрофена. В упаковке 20 таблеток, производитель — «Синтез», Курган."
+  },
+  "europharma-3325": {
+    "sourceUrl": "https://europharma.kz/ketonal-5-30-gr-krem",
+    "description": "Кетонал выпускается в форме крема для наружного применения. Действующее вещество — кетопрофен. В 1 г крема содержится 50 мг кетопрофена, что соответствует концентрации 5 %. В тубе 30 г крема."
+  },
+  "europharma-57939": {
+    "sourceUrl": "https://europharma.kz/magnetab-no50",
+    "additionalSource": "https://tab.103.kz/magnetab-instruktsiya/",
+    "description": "В таблетках «Магнетаб» сочетаются магния лактат и пиридоксин (витамин B6). В одной таблетке содержится 34 мг магния в пересчёте на элементарный магний и 5 мг пиридоксина гидрохлорида. Упаковка «Рубикон» содержит пять блистеров по десять таблеток."
+  },
+  "europharma-52224": {
+    "sourceUrl": "https://europharma.kz/nb-vitamin-d3-400-me-no100-tab",
+    "additionalSource": "https://naturesbounty.kz/products/vitamin-d3-400-me/",
+    "description": "Пищевая добавка Nature’s Bounty содержит витамин D3 в форме холекальциферола. На одну таблетку приходится 400 МЕ витамина D3. В упаковке 100 таблеток."
+  },
+  "europharma-54887": {
+    "sourceUrl": "https://europharma.kz/now-omega-3-30-kaps-1000mg",
+    "additionalSource": "https://www.nowfoods.com/products/supplements/omega-3-fish-oil-molecularly-distilled-softgels?SKU=326",
+    "description": "Мягкие капсулы NOW содержат концентрат рыбьего жира. На капсулу приходится 1000 мг концентрата, в том числе 180 мг эйкозапентаеновой (EPA) и 120 мг докозагексаеновой (DHA) жирных кислот. Этот вариант выпускается во флаконе по 30 капсул."
+  },
+  "europharma-505": {
+    "sourceUrl": "https://europharma.kz/vitamin-e-400-mg-no30-kaps",
+    "additionalSource": "https://aptekaplus.kz/catalog/product/vitamin-e-400-mg-30-kaps-1172586517",
+    "description": "Капсулы витамина Е производства «Минскинтеркапс» содержат альфа-токоферилацетат. В упаковке 30 капсул по 400 мг. В Europharma к этой позиции приложена инструкция «Витамин Е Зентива», поэтому состав оболочки и вспомогательные вещества нужно сверять по вкладышу «Минскинтеркапс».",
+    "sourceConflict": true
+  },
+  "europharma-49596": {
+    "sourceUrl": "https://europharma.kz/tsetrin-forte-no30-tabletki",
+    "additionalSource": "https://www.myqaz.kz/reference/drugs/tsetrin-forte",
+    "description": "Цетрин Форте — комбинированный препарат Dr. Reddy’s в таблетках с плёночной оболочкой. В составе левоцетиризин и монтелукаст, в упаковке 30 таблеток. Листок-вкладыш в Казахстане указывает отпуск по рецепту, а отметка каталога аптеки с ним расходится.",
+    "sourceConflict": true
+  },
+  "europharma-51745": {
+    "sourceUrl": "https://europharma.kz/bepanten-derma-gel-dlya-dusha-200-ml",
+    "description": "Очищающий гель для душа серии Бепантен Derma предназначен для ежедневного ухода за сухой и чувствительной кожей. По описанию производителя, в составе нет мыла и отдушек. Объём упаковки — 200 мл."
+  },
+  "europharma-223": {
+    "sourceUrl": "https://europharma.kz/afloderm-005-20-gr-krem",
+    "description": "Афлодерм — крем для наружного применения с алклометазона дипропионатом. На 1 г крема приходится 0,5 мг действующего вещества. В этой упаковке одна алюминиевая туба с 20 г крема."
+  },
+  "europharma-228": {
+    "sourceUrl": "https://europharma.kz/belogent-15-gr-krem",
+    "description": "В креме Белогент сочетаются два действующих вещества — бетаметазон и гентамицин. Крем предназначен для наружного применения. Эта позиция Belupo содержит 15 г крема."
+  },
+  "europharma-2459": {
+    "sourceUrl": "https://europharma.kz/akva-maris-plyus-30-ml-sprey-nazalnyy",
+    "description": "Аква Марис Плюс — назальный спрей на основе морской воды с декспантенолом. Спрей предназначен для увлажнения слизистой оболочки носа. Объём флакона с распылителем — 30 мл."
+  },
+  "europharma-10205": {
+    "sourceUrl": "https://europharma.kz/strepsils-plus-no24-tabl",
+    "description": "Стрепсилс Плюс — таблетки для рассасывания с амилметакрезолом, 2,4-дихлорбензиловым спиртом и лидокаином. По описанию в инструкции, у таблеток запах ментола. В пачке три блистера по восемь таблеток."
+  },
+  "europharma-7249": {
+    "sourceUrl": "https://europharma.kz/panadol-detskiy-125-mg5ml-100-ml-suspenziya-dlya-priyema-vnutr",
+    "description": "Детский Панадол — суспензия парацетамола для приёма внутрь, объём флакона 100 мл. В названии у Europharma указано 125 мг/5 мл, а приложенная инструкция относится к 120 мг/5 мл. Концентрацию конкретной упаковки необходимо сверять с маркировкой флакона.",
+    "sourceConflict": true
+  }
+}

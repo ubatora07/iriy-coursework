@@ -1,0 +1,16 @@
+{% extends 'study/layout.html' %}
+{% block study_content %}
+<div class="commerce-account">
+  <section class="study-panel commerce-account-profile">
+    <div class="commerce-profile-icon">{{ icon('UserRound', 27) }}</div>
+    <div><h2 dir="auto">{{ user.display_name }}</h2></div>
+    <form action="/logout" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="study-secondary">{{ t('Выйти') }}</button></form>
+  </section>
+  <div class="commerce-account-actions">
+    <a class="study-panel commerce-account-card" href="/cart">{{ icon('ShoppingCart', 25) }}<div><h3>{{ t('Корзина') }}</h3><p data-cart-summary>{{ t('Товаров: {0}', cart_count|default(0)) }}</p></div>{{ icon('ArrowUpRight', 19) }}</a>
+    <a class="study-panel commerce-account-card" href="/orders">{{ icon('FileText', 25) }}<div><h3>{{ t('Мои заказы') }}</h3><p>{{ t('Заказов: {0}', order_count|default(0)) }}</p></div>{{ icon('ArrowUpRight', 19) }}</a>
+    <a class="study-panel commerce-account-card" href="/catalog">{{ icon('LayoutGrid', 25) }}<div><h3>{{ t('Каталог товаров') }}</h3><p>{{ t('Выбрать товары и оформить заказ') }}</p></div>{{ icon('ArrowUpRight', 19) }}</a>
+    {% if user.role == 'admin' %}<a class="study-panel commerce-account-card commerce-admin-card" href="/admin">{{ icon('ShieldCheck', 25) }}<div><h3>{{ t('Управление каталогом') }}</h3><p>{{ t('Товары и категории') }}</p></div>{{ icon('ArrowUpRight', 19) }}</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

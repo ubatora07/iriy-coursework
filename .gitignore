@@ -1,0 +1,9 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.cache/
+data/*.sqlite3*
+data/.jwt-secret
+data/pharmacy-refresh.json
+private_data/

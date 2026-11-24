@@ -1,0 +1,14 @@
+{% extends 'study/layout.html' %}
+{% block study_content %}
+<nav class="study-nav" aria-label="{{ t('Документация API') }}">
+  <strong>{{ t('Документация API') }}</strong>
+  <a href="/docs">Swagger UI</a>
+  <a href="/redoc">ReDoc</a>
+  <a href="/openapi.json">OpenAPI JSON</a>
+</nav>
+<div class="study-section-title"><h2>{{ t('Товары') }}</h2><a class="study-button" href="/admin/products/new">{{ t('Добавить товар') }}</a></div>
+<div class="study-list">{% for product in result['items'] %}<article class="study-line study-panel"><a class="study-line-name" href="/admin/products/{{ product.id }}/edit">{{ product.name }}</a><span>{{ money(product.price_tiyn) }}</span><a class="study-secondary" href="/admin/products/{{ product.id }}/edit">{{ t('Изменить') }}</a><form action="/admin/products/{{ product.id }}/delete" method="post" data-submit-once data-submitting-label="{{ t('Удаляем…') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="study-text-button">{{ t('Удалить') }}</button></form></article>{% endfor %}</div>
+{% if result.pages > 1 %}<nav class="study-pagination">{% if result.page > 1 %}<a href="/admin?page={{ result.page - 1 }}">← {{ t('Назад') }}</a>{% endif %}<span>{{ result.page }} / {{ result.pages }}</span>{% if result.page < result.pages %}<a href="/admin?page={{ result.page + 1 }}">{{ t('Далее') }} →</a>{% endif %}</nav>{% endif %}
+<h2 class="study-spaced">{{ t('Категории') }}</h2><div class="study-list">{% for category in study_categories %}<div class="study-line study-panel"><code>{{ category.id }}</code><form class="study-inline study-grow" action="/admin/categories/{{ category.id }}" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="study-grow">{{ t('Название категории') }}<input name="name" value="{{ category.name }}" required maxlength="100"></label><button class="study-secondary">{{ t('Сохранить') }}</button></form><form action="/admin/categories/{{ category.id }}/delete" method="post" data-submit-once data-submitting-label="{{ t('Удаляем…') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="study-text-button">{{ t('Удалить') }}</button></form></div>{% endfor %}</div>
+<form class="study-form study-panel study-category-create" action="/admin/categories" method="post"><h3>{{ t('Новая категория') }}</h3><input type="hidden" name="csrf" value="{{ csrf }}"><label>{{ t('Код категории') }}<input name="id" pattern="[a-z][a-z0-9\-]*" maxlength="60" required placeholder="example-category"></label><label>{{ t('Название') }}<input name="name" maxlength="100" required></label><button class="study-button">{{ t('Добавить категорию') }}</button></form>
+{% endblock %}

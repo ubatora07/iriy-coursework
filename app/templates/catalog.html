@@ -1,0 +1,25 @@
+{% from 'macros.html' import card, shelf with context %}
+<nav class="categories" aria-label="{{ t('Категории лекарств') }}">{% for item in categories %}{% set active = category == item.id and not favorites_only %}<a class="category category-{{ item.id }} {% if active %}selected{% endif %}" href="{{ catalog_url(category=item.id, q='', favorites=none) }}#results" data-category="{{ item.id }}" aria-pressed="{{ 'true' if active else 'false' }}"><span class="category-symbol">{{ icon(item.icon,25,'stroke-width="1.65"') }}</span><span>{{ t(item.label) }}</span></a>{% endfor %}</nav>
+<section id="results" tabindex="-1" class="catalog" aria-labelledby="catalog-title">
+  <div class="catalog-heading"><div class="catalog-title-row"><h2 id="catalog-title">{{ t(catalog_title) }}</h2><span class="result-count" aria-live="polite">{{ number(total) }}</span></div><a class="map-link" href="/pharmacies" data-action="map" aria-label="{{ t('Посмотреть аптеки на карте') }}">{{ icon('Map',17) }}<span>{{ t('Посмотреть аптеки на карте') }}</span>{{ icon('ArrowUpRight',16) }}</a></div>
+  <p class="catalog-caption">{% if query.strip() %}{{ t('По запросу «') }}{{ query.strip() }}» · {% endif %}{{ t('Источник: ') }}<a href="https://europharma.kz/catalog" target="_blank" rel="noreferrer">Europharma ↗</a>. <span>{{ t('Цены и наличие уточняйте в аптеке.') }}</span></p>
+  {% if intent_labels %}<p class="keyword-context"><strong>{{ t('По теме: ') }}{% for label in intent_labels %}{{ t(label) }}{% if not loop.last %}, {% endif %}{% endfor %}</strong><span>{{ t('Справочная подборка из каталога. Она не определяет причину симптомов и не заменяет консультацию фармацевта.') }}</span></p>{% endif %}
+  <form class="filters" action="/" method="get" data-filter-form>
+    <input type="hidden" name="q" value="{{ query }}"><input type="hidden" name="category" value="{{ category }}"><input type="hidden" name="photos_only" value="{{ 'true' if photos_only else 'false' }}">
+    <div class="filter-buttons">{% for value,label in [('all','Все средства'),('otc','Без рецепта'),('rx','По рецепту')] %}<button type="submit" name="prescription" value="{{ value }}" class="filter-chip {% if prescription == value %}selected{% endif %}" data-prescription="{{ value }}" aria-pressed="{{ 'true' if prescription == value else 'false' }}">{% if prescription == value %}{{ icon('Check',14) }}{% endif %}{{ t(label) }}</button>{% endfor %}<a class="filter-chip {% if photos_only %}selected{% endif %}" href="{{ catalog_url(photos_only=not photos_only) }}#results" data-action="photos" aria-pressed="{{ 'true' if photos_only else 'false' }}">{{ t('С фото') }}</a></div>
+    <label class="sort-control"><span class="sr-only">{{ t('Сортировка') }}</span><select id="catalog-sort" name="sort"><option value="source" {% if sort == 'source' %}selected{% endif %}>{{ t('Порядок каталога') }}</option><option value="name" {% if sort == 'name' %}selected{% endif %}>{{ t('По названию А–Я') }}</option></select>{{ icon('ChevronDown',14) }}</label>
+    <noscript><button class="filter-chip" type="submit">{{ t('Найти лекарство') }}</button></noscript>
+  </form>
+  {% if not total %}
+    <div class="empty-state"><span class="empty-icon">{{ icon('Heart' if favorites_only else 'Search',30) }}</span><h3>{{ t('Здесь будет ваша аптечка' if favorites_only else 'Такого средства пока нет') }}</h3><p>{{ t('Сохраните средство сердечком в карточке.' if favorites_only else 'Проверьте название или измените фильтры. Каталог может содержать не все товары.') }}</p><a href="/" class="primary-button" data-action="reset">{{ t('Сбросить поиск') }}</a></div>
+  {% else %}
+    {% if shelves %}<div class="catalog-shelves catalog-desktop-shelves">{% for group in shelves %}{{ shelf(group) }}{% endfor %}</div>{% endif %}
+    <div class="catalog-grid-view {% if shelves %}catalog-mobile-grid{% endif %}">
+      <div class="medicine-grid">{% for medicine in items %}{{ card(medicine) }}{% endfor %}</div>
+      {% if shown < total %}<a class="load-more" href="{{ catalog_url(page=page_number+1) }}#results" data-action="more">{{ t('Показать ещё ') }}{{ [24,total-shown]|min }}{{ icon('ChevronDown',17) }}</a>{% endif %}
+      <p class="catalog-total">{{ t('Показано ') }}{{ shown }}{{ t(' из ') }}{{ number(total) }}{{ t('. Всего в каталоге: ') }}{{ number(catalog_count) }}.</p>
+    </div>
+  {% endif %}
+  <script type="application/json" class="catalog-data">{{ catalog_data|tojson }}</script>
+</section>
+

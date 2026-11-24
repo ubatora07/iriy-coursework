@@ -1,0 +1,3 @@
+{% extends 'study/layout.html' %}
+{% block study_content %}<div class="study-list">
+{% for order in orders %}<a class="study-panel study-order-link" href="/orders/{{ order.id }}"><div><strong>{{ t('Заказ') }} №{{ order.id }}</strong><span>{{ order.created_at.strftime('%d.%m.%Y %H:%M') }} UTC</span></div><b>{{ money(order.total_tiyn) }}</b>{{ icon('ArrowUpRight', 19) }}</a>{% else %}<div class="study-panel commerce-empty"><div class="commerce-profile-icon">{{ icon('FileText', 30) }}</div><h2>{{ t('Заказов пока нет') }}</h2><p>{{ t('После оформления здесь появятся ваши заказы.') }}</p><a class="study-button" href="/catalog">{{ t('Перейти в каталог') }}</a></div>{% endfor %}</div>{% endblock %}

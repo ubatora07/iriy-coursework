@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3868f0">
+  <meta name="description" content="Ирий — каталог лекарств и аптек Казахстана. Цены и наличие уточняйте в аптеке.">
+  <title>{{ t('Ирий — лекарства и аптеки Казахстана') }}</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/fonts.css">
+  <link rel="stylesheet" href="/vendor/reset.css">
+  <link rel="stylesheet" href="{{ static_url('/style.css') }}">
+  <link rel="stylesheet" href="{{ static_url('/static/commerce.css') }}">
+  <link rel="stylesheet" href="/vendor/leaflet.css">
+  {% block head %}{% endblock %}
+  {% block styles %}{% endblock %}
+  <script src="/vendor/leaflet.js" defer></script>
+  <script type="importmap">{{ import_map|tojson }}</script>
+  <script type="module" src="{{ static_url('/js/app.js') }}"></script>
+</head>
+<body>
+{% from 'macros.html' import brand with context %}
+<div id="root"><div class="app-shell" data-page="{{ page }}">
+  <a class="skip-link" href="{{ '#results' if page == 'home' else '#main-content' }}" data-action="skip">{{ t('Перейти к лекарствам' if page == 'home' else 'Перейти к содержимому') }}</a>
+  <header class="site-header"><div class="container header-inner">
+    {{ brand() }}
+    <div class="header-search">
+      <form class="search-box" action="/" method="get" role="search">
+        {{ icon('Search', 23, 'class="lucide lucide-search search-icon" stroke-width="1.7"') }}
+        <input id="medicine-search" name="q" value="{{ query }}" type="search" autocomplete="off" placeholder="{{ t('Лекарство, вещество или симптом') }}" aria-label="{{ t('Поиск лекарства') }}" role="combobox" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="false">
+        <button type="button" class="search-clear icon-button" data-action="clear-search" aria-label="{{ t('Очистить поиск') }}" {% if not query %}hidden{% endif %}>{{ icon('X', 19) }}</button>
+        <kbd class="search-shortcut">/</kbd><button class="search-button" type="submit" aria-label="{{ t('Найти лекарство') }}"><span>{{ t('Найти лекарство') }}</span>{{ icon('Search', 20) }}</button>
+      </form>
+    </div>
+    <div class="header-actions">
+      <button class="city-button" data-action="city">{{ icon('MapPin', 19) }}<span>{{ t(city) }}</span>{{ icon('ChevronDown', 14) }}</button>
+      <div class="language-picker"><button type="button" class="language-trigger" data-action="language" aria-label="{{ t('Язык интерфейса') }}" aria-haspopup="menu" aria-expanded="false">{{ icon('Globe2', 16) }}<span>{{ {'ru':'RU','kk':'ҚАЗ','en':'EN'}[locale] }}</span>{{ icon('ChevronDown', 11) }}</button></div>
+      <span class="header-divider"></span><button class="favorite-nav" data-action="favorites" aria-label="{{ t('Избранное: {0}', favorites|length) }}">{{ icon('Heart', 21) }}<span>{{ t('Избранное') }}</span></button>
+    </div>
+    <nav class="header-account-nav" aria-label="{{ t('Учётная запись') }}">
+      {% if user %}
+      <a class="header-account-link" href="/account" aria-label="{{ t('Личный кабинет') }}: {{ user.display_name }}" title="{{ user.display_name }}">{{ icon('UserRound', 17) }}<span class="header-account-name" dir="auto">{{ user.display_name }}</span></a>
+      <a class="header-account-primary" href="/cart">{{ icon('ShoppingCart', 17) }}{{ t('Корзина') }}<span class="commerce-count" data-cart-count {% if not cart_count|default(0) %}hidden{% endif %}>{{ number(cart_count) }}</span></a>
+      {% else %}
+      <a class="header-account-link" href="/login{% if next_path %}?next={{ next_path|urlencode }}{% endif %}">{{ t('Войти') }}</a>
+      <a class="header-account-primary" href="/register{% if next_path %}?next={{ next_path|urlencode }}{% endif %}">{{ t('Регистрация') }}</a>
+      {% endif %}
+    </nav>
+  </div>{% set section = commerce_section|default('') %}<nav class="container desktop-nav primary-site-nav" aria-label="{{ t('Основная навигация') }}">
+    <a href="/" {% if not section and page != 'pharmacies' %}class="active" aria-current="page"{% endif %}>{{ icon('Cross', 16) }}{{ t('Лекарства') }}</a>
+    <a href="/catalog" {% if section in ['catalog', 'product'] %}class="active" aria-current="page"{% endif %}>{{ icon('LayoutGrid', 16) }}{{ t('Каталог товаров') }}</a>
+    <a href="/pharmacies" {% if page == 'pharmacies' %}class="active" aria-current="page"{% endif %}>{{ icon('MapPin', 16) }}{{ t('Аптеки') }}</a>
+    <a href="/cart" {% if section in ['cart', 'checkout'] %}class="active" aria-current="page"{% endif %}>{{ icon('ShoppingCart', 16) }}{{ t('Корзина') }}<span class="commerce-nav-count" data-cart-count {% if not cart_count|default(0) %}hidden{% endif %}>{{ number(cart_count) }}</span></a>
+    <a href="/account" {% if section in ['account', 'orders', 'login', 'register'] %}class="active" aria-current="page"{% endif %}>{{ icon('UserRound', 16) }}{{ t('Личный кабинет') }}</a>
+    {% if user and user.role == 'admin' %}<a href="/admin" {% if section == 'admin' %}class="active" aria-current="page"{% endif %}>{{ icon('ShieldCheck', 16) }}{{ t('Управление каталогом') }}</a>{% endif %}
+    <a href="/?favorites=" data-action="favorites">{{ icon('Heart', 16) }}{{ t('Избранное') }}</a>
+  </nav></header>
+  <main id="main-content" class="container" tabindex="-1">{% block content %}{% endblock %}</main>
+  <div tabindex="-1" id="iriy-assistant-widget" class="container assistant-main assistant-surface" hidden></div>
+  <button class="assistant-launcher" data-action="chat" aria-label="{{ t('Чат с ассистентом') }}" aria-expanded="false" aria-controls="iriy-assistant-widget">{{ icon('MessageCircle', 27, 'stroke-width="1.8"') }}<span>{{ t('Ассистент Ирий') }}</span></button>
+  <nav class="mobile-nav commerce-mobile-nav" aria-label="{{ t('Мобильная навигация') }}"><a href="/">{{ icon('Home', 21) }}{{ t('Главная') }}</a><a href="/catalog">{{ icon('LayoutGrid', 21) }}{{ t('Каталог') }}</a><a href="/cart">{{ icon('ShoppingCart', 21) }}{{ t('Корзина') }}</a><button data-action="assistant-page">{{ icon('MessageCircle', 21) }}{{ t('Ассистент') }}</button><a href="/account">{{ icon('UserRound', 21) }}{{ t('Кабинет') }}</a></nav>
+  <div class="toast-region" role="status" aria-live="polite"></div>
+</div></div>
+<script id="iriy-state" type="application/json">{{ initial_state|tojson }}</script>
+{% block scripts %}{% endblock %}
+</body></html>
+
+
