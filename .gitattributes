@@ -1,0 +1,2 @@
+# Сохраняем CRLF в самом файле, в том числе при скачивании ZIP с GitHub.
+/DEMO.cmd -text whitespace=cr-at-eol

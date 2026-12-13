@@ -415,6 +415,7 @@
   "Мои заказы": "My orders",
   "Вход": "Sign in",
   "Войти в аккаунт": "Sign in to your account",
+  "Выберите роль для входа в демоверсию. При перезапуске сервера изменения сбросятся.": "Choose a role to try the demo. Changes are cleared when the server restarts.",
   "Перейти к оформлению": "Proceed to checkout",
   "Самовывоз из аптеки": "Pharmacy pickup",
   "Город получения": "Pickup city",

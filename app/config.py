@@ -12,8 +12,9 @@ DATA_DIR.mkdir(exist_ok=True)
 load_dotenv(BASE_DIR / ".env")
 DATABASE_URL = os.getenv("IRII_DATABASE_URL", f"sqlite:///{(DATA_DIR / 'iriy.sqlite3').as_posix()}")
 COOKIE_SECURE = os.getenv("IRII_COOKIE_SECURE", "false").lower() == "true"
-ACCESS_COOKIE = "iriy_access"
-CSRF_COOKIE = "iriy_csrf"
+COOKIE_PREFIX = os.getenv("IRII_COOKIE_PREFIX", "iriy")
+ACCESS_COOKIE = f"{COOKIE_PREFIX}_access"
+CSRF_COOKIE = f"{COOKIE_PREFIX}_csrf"
 ACCESS_MINUTES = 30
 
 

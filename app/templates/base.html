@@ -37,15 +37,19 @@
       <div class="language-picker"><button type="button" class="language-trigger" data-action="language" aria-label="{{ t('Язык интерфейса') }}" aria-haspopup="menu" aria-expanded="false">{{ icon('Globe2', 16) }}<span>{{ {'ru':'RU','kk':'ҚАЗ','en':'EN'}[locale] }}</span>{{ icon('ChevronDown', 11) }}</button></div>
       <span class="header-divider"></span><button class="favorite-nav" data-action="favorites" aria-label="{{ t('Избранное: {0}', favorites|length) }}">{{ icon('Heart', 21) }}<span>{{ t('Избранное') }}</span></button>
     </div>
+    {% if user or not request.app.state.demo_accounts or commerce_section != 'login' %}
     <nav class="header-account-nav" aria-label="{{ t('Учётная запись') }}">
       {% if user %}
       <a class="header-account-link" href="/account" aria-label="{{ t('Личный кабинет') }}: {{ user.display_name }}" title="{{ user.display_name }}">{{ icon('UserRound', 17) }}<span class="header-account-name" dir="auto">{{ user.display_name }}</span></a>
       <a class="header-account-primary" href="/cart">{{ icon('ShoppingCart', 17) }}{{ t('Корзина') }}<span class="commerce-count" data-cart-count {% if not cart_count|default(0) %}hidden{% endif %}>{{ number(cart_count) }}</span></a>
+      {% elif request.app.state.demo_accounts %}
+      <a class="header-account-primary" href="/login{% if next_path %}?next={{ next_path|urlencode }}{% endif %}">{{ t('Войти') }}</a>
       {% else %}
       <a class="header-account-link" href="/login{% if next_path %}?next={{ next_path|urlencode }}{% endif %}">{{ t('Войти') }}</a>
       <a class="header-account-primary" href="/register{% if next_path %}?next={{ next_path|urlencode }}{% endif %}">{{ t('Регистрация') }}</a>
       {% endif %}
     </nav>
+    {% endif %}
   </div>{% set section = commerce_section|default('') %}<nav class="container desktop-nav primary-site-nav" aria-label="{{ t('Основная навигация') }}">
     <a href="/" {% if not section and page != 'pharmacies' %}class="active" aria-current="page"{% endif %}>{{ icon('Cross', 16) }}{{ t('Лекарства') }}</a>
     <a href="/catalog" {% if section in ['catalog', 'product'] %}class="active" aria-current="page"{% endif %}>{{ icon('LayoutGrid', 16) }}{{ t('Каталог товаров') }}</a>

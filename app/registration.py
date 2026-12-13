@@ -8,13 +8,13 @@ from fastapi import HTTPException
 from sqlalchemy import delete, select
 
 from . import auth, mail_delivery
-from .config import JWT_SECRET
+from .config import COOKIE_PREFIX, JWT_SECRET
 from .models import PendingRegistration, User
 
 CODE_LIFETIME = 600
 SEND_INTERVAL = 60
 MAX_ATTEMPTS = 5
-REGISTRATION_COOKIE = "iriy_registration"
+REGISTRATION_COOKIE = f"{COOKIE_PREFIX}_registration"
 EXPIRED = "Регистрация истекла. Заполните форму заново."
 COOLDOWN = "Новое письмо можно запросить через минуту."
 LOCKED = "Попытки закончились. Запросите новый код."

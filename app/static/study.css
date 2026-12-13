@@ -48,6 +48,11 @@
 .study-auth { max-width: 440px; margin: 20px auto 60px; padding: 30px; }
 .study-auth > p { color: #65748c; line-height: 1.6; margin-bottom: 22px; font-size: 14px; }
 .study-auth > a { display: inline-block; margin-top: 22px; font-size: 14px; }
+.study-auth .demo-hint { margin-bottom: 12px; color: #50617c; }
+.demo-logins { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid #e0e8f3; }
+.demo-logins form { flex: 1 0 auto; max-width: 100%; }
+.demo-logins button { width: 100%; padding-inline: 9px; overflow-wrap: anywhere; }
+.demo-logins button:active { background: #dce8ff; }
 .study-error { border: 1px solid #f1c3c3; border-radius: 10px; background: #fff5f5; color: #9b2727 !important; padding: 12px; overflow-wrap: anywhere; }
 .study-list { display: grid; gap: 12px; }
 .study-line { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
